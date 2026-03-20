@@ -30,9 +30,12 @@ export const authController = {
   async requestOtp(req: Request, res: Response): Promise<void> {
     const parse = requestOtpSchema.safeParse(req.body);
     if (!parse.success) {
+      console.error('[DEBUG] OTP request body:', JSON.stringify(req.body));
+      console.error('[DEBUG] OTP request Zod errors:', JSON.stringify(parse.error.format()));
       res.status(400).json({ error: 'Validation failed', details: parse.error.format() });
       return;
     }
+    console.log('[DEBUG] OTP request phone:', parse.data.phone);
     try {
       await otpService.sendOtp(parse.data.phone, parse.data.purpose);
       res.status(200).json({ message: 'OTP sent' });
