@@ -46,6 +46,8 @@ export const authController = {
   async verifyOtp(req: Request, res: Response): Promise<void> {
     const parse = verifyOtpSchema.safeParse(req.body);
     if (!parse.success) {
+      console.error('[DEBUG] OTP verify body:', JSON.stringify(req.body));
+      console.error('[DEBUG] Zod errors:', JSON.stringify(parse.error.format()));
       res.status(400).json({ error: 'Validation failed', details: parse.error.format() });
       return;
     }
