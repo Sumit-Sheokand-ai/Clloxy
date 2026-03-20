@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
+import { tokenRevocationService } from '../services/token-revocation.service';
 
 export interface AuthPayload {
   sub: string;    // userId
@@ -18,7 +19,7 @@ declare global {
   }
 }
 
-export function authenticate(req: Request, res: Response, next: NextFunction): void {
+export async function authenticate(req: Request, res: Response, next: NextFunction): Promise<void> {
   const authHeader = req.headers.authorization;
 
   if (!authHeader?.startsWith('Bearer ')) {
@@ -30,6 +31,15 @@ export function authenticate(req: Request, res: Response, next: NextFunction): v
 
   try {
     const payload = jwt.verify(token, env.JWT_SECRET) as AuthPayload;
+
+    // Check if all tokens for this user have been revoked after a logout-all or token reuse event.
+    // iat is in seconds; revokeAllBefore is stored in milliseconds.
+    const revokeAllBefore = await tokenRevocationService.getRevokeAllBefore(payload.sub);
+    if (revokeAllBefore && payload.iat * 1000 < revokeAllBefore) {
+      res.status(401).json({ error: 'Token revoked', code: 'TOKEN_REVOKED' });
+      return;
+    }
+
     req.user = payload;
     next();
   } catch (err) {

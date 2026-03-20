@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt';
 import twilio from 'twilio';
 import { env } from '../config/env';
 import { query, execute } from '../db/connection';
+import { logger } from '../config/logger';
 
 const client = twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN);
 
@@ -44,7 +45,7 @@ export const otpService = {
     await sendSms(phone, OTP_BODY_TEMPLATE(code, env.OTP_EXPIRY_MINUTES));
 
     if (env.NODE_ENV !== 'production') {
-      console.log(`[OTP] Sent ${purpose} OTP to ${phone}`);
+      logger.debug({ phone, purpose }, '[OTP] Sent OTP');
     }
   },
 

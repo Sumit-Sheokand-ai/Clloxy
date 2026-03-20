@@ -1,14 +1,19 @@
 import { Pool, PoolClient, QueryResultRow } from 'pg';
 import { env } from '../config/env';
+import { logger } from '../config/logger';
 
 export type { PoolClient };
 
 let pool: Pool | null = null;
 
 export async function initPool(): Promise<void> {
+  const sslConfig = env.DB_SSL_CA
+    ? { rejectUnauthorized: true, ca: env.DB_SSL_CA }
+    : { rejectUnauthorized: false }; // fallback for dev; connection is still TLS-encrypted
+
   pool = new Pool({
     connectionString: env.DATABASE_URL,
-    ssl: { rejectUnauthorized: false }, // Supabase uses intermediate CA not in Node.js default store; connection is still TLS-encrypted
+    ssl: sslConfig,
     max: 20,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
@@ -17,7 +22,7 @@ export async function initPool(): Promise<void> {
   // Verify connection on startup
   const client = await pool.connect();
   client.release();
-  console.log('[DB] PostgreSQL connection pool initialized');
+  logger.info('[DB] PostgreSQL connection pool initialized');
 }
 
 export async function closePool(): Promise<void> {

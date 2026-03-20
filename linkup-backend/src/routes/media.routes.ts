@@ -8,9 +8,22 @@ const router = Router();
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100 MB
 
+// Clients MUST encrypt media before upload and send it as application/octet-stream.
+// Allowing readable MIME types (image/jpeg, video/mp4 etc.) would mean unencrypted
+// content reaches the server, breaking E2E confidentiality guarantees.
+const ALLOWED_MIME_TYPES = new Set([
+  'application/octet-stream',
+  'application/x-signal-encrypted', // explicit signal convention
+]);
+
 router.post('/upload-url', authenticate, async (req, res) => {
   const parse = z.object({
-    mimeType: z.string().default('application/octet-stream'),
+    mimeType: z.string()
+      .default('application/octet-stream')
+      .refine(
+        (v) => ALLOWED_MIME_TYPES.has(v),
+        { message: 'Media must be client-encrypted and uploaded as application/octet-stream' },
+      ),
     fileSize: z.number().int().positive().max(MAX_FILE_SIZE, 'File exceeds 100 MB limit'),
   }).safeParse(req.body);
   if (!parse.success) {

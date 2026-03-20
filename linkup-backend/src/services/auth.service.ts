@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { query, execute, transaction, PoolClient } from '../db/connection';
 import { env } from '../config/env';
 import { AuthPayload } from '../middleware/authenticate';
+import { tokenRevocationService } from './token-revocation.service';
 
 const BCRYPT_ROUNDS = 12;
 const REFRESH_TOKEN_BYTES = 32;
@@ -57,9 +58,10 @@ export const authService = {
     );
     if (existing.length) throw new Error('USER_ALREADY_EXISTS');
 
+    const phoneHash = crypto.createHash('sha256').update(phone).digest('hex');
     const rows = await query<{ id: string }>(
-      `INSERT INTO users (phone, display_name) VALUES ($1, $2) RETURNING id`,
-      [phone, displayName],
+      `INSERT INTO users (phone, display_name, phone_hash) VALUES ($1, $2, $3) RETURNING id`,
+      [phone, displayName, phoneHash],
     );
     return { userId: rows[0].id };
   },
@@ -113,6 +115,8 @@ export const authService = {
         `UPDATE refresh_tokens SET revoked_at = NOW() WHERE family_id = $1`,
         [matched.family_id],
       );
+      // Revoke all live access tokens for this user immediately
+      await tokenRevocationService.setRevokeAllBefore(matched.user_id, Date.now());
       throw new Error('REFRESH_TOKEN_REUSE_DETECTED');
     }
 
@@ -154,5 +158,7 @@ export const authService = {
       `UPDATE refresh_tokens SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL`,
       [userId],
     );
+    // Immediately invalidate all live access tokens — no waiting for 15m expiry
+    await tokenRevocationService.setRevokeAllBefore(userId, Date.now());
   },
 };

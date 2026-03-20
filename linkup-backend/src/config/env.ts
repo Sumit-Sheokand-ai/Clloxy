@@ -31,7 +31,9 @@ const envSchema = z.object({
   FIREBASE_CLIENT_EMAIL: z.string().optional(),
   APNS_KEY_ID: z.string().optional(),
   APNS_TEAM_ID: z.string().optional(),
-  APNS_KEY_PATH: z.string().optional(),
+  APNS_KEY_CONTENT: z.string().optional(), // base64-encoded .p8 key (replaces file path)
+  APNS_BUNDLE_ID: z.string().default('com.clloxy.app'),
+  APNS_PRODUCTION: z.string().default('false'),
   // Resend Email
   RESEND_API_KEY: z.string().optional(),
   RESEND_FROM_EMAIL: z.string().default('no-reply@clloxy.com'),
@@ -39,6 +41,15 @@ const envSchema = z.object({
   // Rate limiting
   RATE_LIMIT_WINDOW_MS: z.string().default('900000'),
   RATE_LIMIT_MAX_REQUESTS: z.string().default('100'),
+  // Upstash Redis (distributed rate limiting + presence + token revocation)
+  UPSTASH_REDIS_REST_URL: z.string().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
+  // Logging
+  LOG_LEVEL: z.string().default('info'),
+  // DB SSL
+  DB_SSL_CA: z.string().optional(), // Supabase root CA PEM
+  // Sentry
+  SENTRY_DSN: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

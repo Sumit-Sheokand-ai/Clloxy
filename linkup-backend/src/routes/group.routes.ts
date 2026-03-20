@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { authenticate } from '../middleware/authenticate';
 import { query, execute, transaction } from '../db/connection';
+import { sendToUser } from '../websocket/server';
 import crypto from 'crypto';
 
 const router = Router();
@@ -119,6 +120,83 @@ router.post('/:id/sender-key', async (req, res) => {
 
     res.status(204).send();
   } catch (err) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Leave group
+router.post('/:id/leave', async (req, res) => {
+  const groupId = req.params.id;
+  const userId = req.user!.sub;
+
+  try {
+    // Prevent last admin from leaving if other members exist
+    const adminRows = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members
+       WHERE group_id = $1 AND role = 'ADMIN' AND removed_at IS NULL`,
+      [groupId],
+    );
+    const isLastAdmin = adminRows.length === 1 && adminRows[0].user_id === userId;
+    if (isLastAdmin) {
+      const others = await query<{ user_id: string }>(
+        `SELECT user_id FROM group_members
+         WHERE group_id = $1 AND user_id != $2 AND removed_at IS NULL LIMIT 1`,
+        [groupId, userId],
+      );
+      if (others.length) {
+        res.status(400).json({ error: 'Promote another member to ADMIN before leaving' });
+        return;
+      }
+    }
+
+    await execute(
+      `UPDATE group_members SET removed_at = NOW() WHERE group_id = $1 AND user_id = $2`,
+      [groupId, userId],
+    );
+    await execute(
+      `DELETE FROM sender_keys WHERE group_id = $1 AND device_id IN
+       (SELECT id FROM devices WHERE user_id = $2)`,
+      [groupId, userId],
+    );
+
+    // Notify remaining members
+    const members = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND removed_at IS NULL`,
+      [groupId],
+    );
+    for (const m of members) {
+      sendToUser(m.user_id, 'group:member_left', { groupId, userId });
+    }
+
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Change member role (caller must be ADMIN)
+router.put('/:id/members/:userId/role', async (req, res) => {
+  const schema = z.object({ role: z.enum(['ADMIN', 'MEMBER']) });
+  const parse = schema.safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  try {
+    const callerRole = await query<{ role: string }>(
+      `SELECT role FROM group_members
+       WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!callerRole.length || callerRole[0].role !== 'ADMIN') {
+      res.status(403).json({ error: 'Only admins can change member roles' });
+      return;
+    }
+
+    await execute(
+      `UPDATE group_members SET role = $1 WHERE group_id = $2 AND user_id = $3`,
+      [parse.data.role, req.params.id, req.params.userId],
+    );
+    res.json({ ok: true });
+  } catch {
     res.status(500).json({ error: 'Internal server error' });
   }
 });

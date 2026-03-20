@@ -2,9 +2,14 @@ import express from 'express';
 import { createServer } from 'http';
 import helmet from 'helmet';
 import cors from 'cors';
+import pinoHttp from 'pino-http';
 import { env } from './config/env';
+import { logger } from './config/logger';
+import { initSentry, Sentry } from './config/sentry';
 import { getFirebaseApp } from './config/firebase';
-import { initPool } from './db/connection';
+import { initPool, closePool, query } from './db/connection';
+import { getRedis } from './config/redis';
+import { requestId } from './middleware/requestId';
 import { globalRateLimiter } from './middleware/rateLimiter';
 import { initWebSocketServer } from './websocket/server';
 import authRoutes from './routes/auth.routes';
@@ -13,52 +18,127 @@ import messageRoutes from './routes/message.routes';
 import groupRoutes from './routes/group.routes';
 import mediaRoutes from './routes/media.routes';
 import userRoutes from './routes/user.routes';
+import wsTicketRoutes from './routes/ws-ticket.routes';
+import webhookRoutes from './routes/webhooks.routes';
+
+// Initialize error tracking early so it catches startup errors
+initSentry();
 
 const app = express();
 const httpServer = createServer(app);
 
-app.use(helmet());
+// Trust Railway's TLS-terminating proxy so req.protocol and req.ip are accurate
+app.set('trust proxy', 1);
+
+// Security headers — explicit CSP: deny everything by default, no framing
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+  }),
+);
+
 // CORS: mobile native requests don't send Origin, so CORS only affects browser/devtools.
 // In production, deny all cross-origin browser requests.
-// In development, allow localhost origins for testing.
 const allowedOrigins =
   env.NODE_ENV === 'production'
     ? []
     : ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:8080'];
+
 app.use(
   cors({
     origin: (origin, cb) => {
-      // Native mobile requests send no Origin — always allow.
-      if (!origin) return cb(null, true);
+      if (!origin) return cb(null, true); // native mobile — no Origin header
       if (allowedOrigins.includes(origin)) return cb(null, true);
       cb(new Error(`CORS: origin ${origin} not allowed`));
     },
     credentials: false,
   }),
 );
+
+// Request ID header (X-Request-ID) — before HTTP logger so it appears in logs
+app.use(requestId);
+
+// Structured HTTP request logging — redact anything that could expose plaintext or identify users
+app.use(
+  pinoHttp({
+    logger,
+    redact: [
+      'req.headers.authorization',
+      'req.body.password',
+      'req.body.code',          // OTP codes
+      'req.body.ciphertext',    // never log encrypted payloads
+      'req.body.phoneHashes',   // contact discovery hashes
+      'res.body',               // never log response bodies
+    ],
+    // Strip sender/recipient IDs from the URL path to reduce metadata in logs.
+    // E.g. /api/devices/uuid/prekey-bundle → /api/devices/[id]/prekey-bundle
+    customReceivedMessage: (req) =>
+      `${req.method} ${req.url?.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[id]')}`,
+    customSuccessMessage: (req, res) =>
+      `${req.method} ${req.url?.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '[id]')} ${res.statusCode}`,
+    customErrorMessage: (_req, res, err) => `${res.statusCode} ${err.message}`,
+  }),
+);
+
 app.use(express.json({ limit: '1mb' }));
 app.use(globalRateLimiter);
 
+// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/devices', deviceRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/groups', groupRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/ws', wsTicketRoutes);
+app.use('/api/webhooks', webhookRoutes);
 
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+// Enhanced health check — verifies DB and Redis connectivity
+app.get('/health', async (_req, res) => {
+  const checks: Record<string, boolean> = {};
+
+  try {
+    await query('SELECT 1');
+    checks.db = true;
+  } catch {
+    checks.db = false;
+  }
+
+  const redis = getRedis();
+  if (redis) {
+    try {
+      await redis.ping();
+      checks.redis = true;
+    } catch {
+      checks.redis = false;
+    }
+  }
+
+  const healthy = Object.values(checks).every(Boolean);
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? 'ok' : 'degraded',
+    checks,
+    timestamp: new Date().toISOString(),
+  });
 });
 
-// Global error handler — return JSON instead of HTML stack traces
+// Sentry error handler (must be before global error handler)
+if (env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app);
+}
+
+// Global error handler — return JSON, never HTML stack traces
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (err.message?.startsWith('CORS:')) {
     res.status(403).json({ error: 'Forbidden' });
     return;
   }
-  if (env.NODE_ENV !== 'production') {
-    console.error('[Error]', err.message);
-  }
+  logger.error({ err: err.message }, '[Error] Unhandled exception');
   res.status(500).json({ error: 'Internal server error' });
 });
 
@@ -69,12 +149,38 @@ getFirebaseApp();
 initPool().then(() => {
   const wss = initWebSocketServer(httpServer);
   const port = parseInt(env.PORT);
+
   httpServer.listen(port, () => {
-    console.log(`Clloxy backend on port ${port} (${env.NODE_ENV})`);
-    console.log(`WebSocket endpoint: ws://localhost:${port}/ws?token=<jwt>`);
+    logger.info({ port, env: env.NODE_ENV }, 'Clloxy backend started');
+    logger.info('WebSocket endpoint: use POST /api/ws/ticket then connect with Sec-WebSocket-Protocol header');
   });
+
+  // Graceful shutdown — Railway sends SIGTERM on deploy/scale
+  function shutdown(signal: string) {
+    logger.info({ signal }, 'Shutdown signal received');
+    const forceExit = setTimeout(() => {
+      logger.error('Forced exit after 10s timeout');
+      process.exit(1);
+    }, 10_000);
+    forceExit.unref();
+
+    wss.close(() => {
+      closePool()
+        .then(() => {
+          logger.info('Shutdown complete');
+          process.exit(0);
+        })
+        .catch((err) => {
+          logger.error({ err }, 'Error during shutdown');
+          process.exit(1);
+        });
+    });
+  }
+
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }).catch((err) => {
-  console.error('Failed to initialize DB:', err);
+  logger.error({ err }, 'Failed to initialize DB');
   process.exit(1);
 });
 
