@@ -1,0 +1,31 @@
+# IDE / OS
+.vs/
+*.vsidx
+*.user
+*.suo
+*.tmp
+*.log
+*.DS_Store
+.claude/
+.wrangler/
+
+# Secrets — NEVER commit these
+clloxy-firebase-adminsdk-*.json
+linkup-backend/.env
+linkup-backend/.env.*
+
+# Node
+linkup-backend/node_modules/
+linkup-backend/dist/
+mcp-servers/oracle-mcp/node_modules/
+mcp-servers/oracle-mcp/dist/
+mcp-servers/twilio-mcp/node_modules/
+mcp-servers/twilio-mcp/dist/
+mcp-servers/resend-mcp/node_modules/
+mcp-servers/resend-mcp/dist/
+
+# .NET / MAUI build artifacts
+**/bin/
+**/obj/
+LinkUp.Android.Signal/bin/
+LinkUp.Android.Signal/obj/

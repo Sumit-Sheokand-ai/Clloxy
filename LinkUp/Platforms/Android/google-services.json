@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "686306824315",
+    "project_id": "clloxy",
+    "storage_bucket": "clloxy.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:686306824315:android:21853e233c7df2d99a52de",
+        "android_client_info": {
+          "package_name": "com.clloxy.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCikr66X1uzlSGXxo6QO_JR3l3ZTAmwuYA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.StorageDataPage"
+    x:DataType="vm:StorageDataViewModel"
+    Title="Storage and Data">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+
+            <!-- ── STORAGE USAGE ── -->
+            <Label Text="STORAGE USAGE" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="🗄" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Database" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Messages and chat history" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="{Binding DatabaseSize}" FontSize="14" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="📁" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Cached Media" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Photos, videos and files" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="{Binding CacheSize}" FontSize="14" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="{StaticResource Background}" />
+
+            <!-- ── AUTO-DOWNLOAD ── -->
+            <Label Text="AUTO-DOWNLOAD" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="📶" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Auto-Download on Wi-Fi" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Automatically save media when on Wi-Fi" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="2" IsToggled="{Binding AutoDownloadWifi}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="📱" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Auto-Download on Mobile Data" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="May use mobile data allowance" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="2" IsToggled="{Binding AutoDownloadMobile}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="{StaticResource Background}" />
+
+            <!-- ── MANAGE ── -->
+            <Label Text="MANAGE" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding ClearCacheCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Grid.Column="0" Text="🗑" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Clear Cache" FontSize="16" TextColor="{StaticResource Error}" />
+                        <Label Text="Delete all locally cached media files" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                </Grid>
+
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Call"
+    x:Class="LinkUp.Pages.Call.VideoCallPage"
+    x:DataType="vm:VideoCallViewModel"
+    Title=""
+    BackgroundColor="Black"
+    Shell.NavBarIsVisible="False">
+
+    <Grid>
+        <!-- Full-screen remote video placeholder -->
+        <BoxView BackgroundColor="#111" />
+        <Label
+            Text="Connecting..."
+            TextColor="White"
+            FontSize="18"
+            HorizontalOptions="Center"
+            VerticalOptions="Center" />
+
+        <!-- Local camera preview (picture-in-picture) -->
+        <Border
+            StrokeShape="RoundRectangle 12"
+            Stroke="#444444"
+            StrokeThickness="1"
+            WidthRequest="100"
+            HeightRequest="140"
+            HorizontalOptions="End"
+            VerticalOptions="Start"
+            Margin="16,60"
+            BackgroundColor="#1A1A1A">
+            <BoxView BackgroundColor="#222" />
+        </Border>
+
+        <!-- Controls overlay (bottom) -->
+        <VerticalStackLayout VerticalOptions="End" Margin="0,0,0,48" Spacing="16">
+
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="28">
+
+                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Border StrokeShape="Ellipse" BackgroundColor="#CC0D0D0D" Stroke="{StaticResource SurfaceDark}" StrokeThickness="1" WidthRequest="56" HeightRequest="56">
+                        <ImageButton
+                            Source="mic_icon.png"
+                            WidthRequest="24"
+                            HeightRequest="24"
+                            Command="{Binding ToggleMuteCommand}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Mute" TextColor="White" FontSize="11" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <!-- End call -->
+                <Border StrokeShape="Ellipse" BackgroundColor="{StaticResource Error}" WidthRequest="68" HeightRequest="68">
+                    <ImageButton
+                        Source="end_call_icon.png"
+                        WidthRequest="28"
+                        HeightRequest="28"
+                        Command="{Binding HangUpCommand}"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Border StrokeShape="Ellipse" BackgroundColor="#CC0D0D0D" Stroke="{StaticResource SurfaceDark}" StrokeThickness="1" WidthRequest="56" HeightRequest="56">
+                        <ImageButton
+                            Source="camera_icon.png"
+                            WidthRequest="24"
+                            HeightRequest="24"
+                            Command="{Binding ToggleCameraCommand}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Camera" TextColor="White" FontSize="11" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Border StrokeShape="Ellipse" BackgroundColor="#CC0D0D0D" Stroke="{StaticResource SurfaceDark}" StrokeThickness="1" WidthRequest="56" HeightRequest="56">
+                        <ImageButton
+                            Source="flip_camera_icon.png"
+                            WidthRequest="24"
+                            HeightRequest="24"
+                            Command="{Binding FlipCameraCommand}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Flip" TextColor="White" FontSize="11" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Border StrokeShape="Ellipse" BackgroundColor="#CC0D0D0D" Stroke="{StaticResource SurfaceDark}" StrokeThickness="1" WidthRequest="56" HeightRequest="56">
+                        <ImageButton
+                            Source="speaker_icon.png"
+                            WidthRequest="24"
+                            HeightRequest="24"
+                            Command="{Binding ToggleSpeakerCommand}"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </Border>
+                    <Label Text="Audio" TextColor="White" FontSize="11" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/clloxy_icon"
+        android:roundIcon="@mipmap/clloxy_icon"
+        android:supportsRtl="true"
+        android:label="Clloxy">
+        <activity
+            android:name="com.linkup.app.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Maui.SplashTheme" />
+    </application>
+
+    <!-- Network -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Audio recording for voice notes and calls -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Camera for video calls and QR scanning -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Bluetooth audio output for calls -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Wake lock for incoming calls -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- FCM push notifications -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Vibration for notifications -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Post notifications (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Hardware features (not required — device may lack camera) -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+</manifest>

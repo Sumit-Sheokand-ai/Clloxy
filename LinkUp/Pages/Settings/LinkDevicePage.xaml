@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="LinkUp.Pages.Settings.LinkDevicePage"
+    Title="Link Device">
+
+    <VerticalStackLayout Padding="32" Spacing="24" VerticalOptions="Center">
+        <Label Text="Link a New Device" Style="{StaticResource TitleLabel}" HorizontalOptions="Center" />
+        <Label
+            Text="Open Clloxy on the device you want to link, go to Settings → Linked Devices → Link New Device, then scan this QR code."
+            Style="{StaticResource SubtitleLabel}"
+            HorizontalTextAlignment="Center" />
+
+        <!-- QR code display placeholder -->
+        <Border
+            StrokeShape="RoundRectangle 12"
+            BackgroundColor="{StaticResource Surface}"
+            Stroke="{StaticResource SurfaceDark}"
+            StrokeThickness="1"
+            Padding="16"
+            HorizontalOptions="Center">
+            <BoxView
+                WidthRequest="200"
+                HeightRequest="200"
+                BackgroundColor="{StaticResource SurfaceDark}"
+                HorizontalOptions="Center" />
+        </Border>
+
+        <Label
+            Text="Or enter this code manually:"
+            Style="{StaticResource SubtitleLabel}"
+            HorizontalOptions="Center" />
+
+        <!-- Manual code box styled like email OTP -->
+        <Border
+            StrokeShape="RoundRectangle 12"
+            BackgroundColor="#1A1A73E8"
+            Stroke="{StaticResource Primary}"
+            StrokeThickness="1.5"
+            Padding="24,16"
+            HorizontalOptions="Center">
+            <Label
+                Text="1234-5678"
+                FontSize="32"
+                FontFamily="OpenSansSemibold"
+                TextColor="{StaticResource Primary}"
+                CharacterSpacing="4" />
+        </Border>
+
+        <!-- Expiry countdown -->
+        <Label
+            Text="This code expires in 3 minutes"
+            TextColor="{StaticResource Error}"
+            FontSize="13"
+            HorizontalOptions="Center" />
+    </VerticalStackLayout>
+</ContentPage>

@@ -1,0 +1,22 @@
+<!--
+  Metadata transformations for the libsignal Android binding.
+  Renames Java packages to clean C# namespaces.
+
+  Reference: https://github.com/signalapp/libsignal/tree/main/java/client/src/main/java/org/signal
+-->
+<metadata>
+  <!-- Map org.signal.libsignal.* → LibSignal.* in C# -->
+  <attr path="/api/package[@name='org.signal.libsignal.protocol']"
+        name="managedName">LibSignal.Protocol</attr>
+  <attr path="/api/package[@name='org.signal.libsignal.protocol.state']"
+        name="managedName">LibSignal.Protocol.State</attr>
+  <attr path="/api/package[@name='org.signal.libsignal.protocol.message']"
+        name="managedName">LibSignal.Protocol.Message</attr>
+  <attr path="/api/package[@name='org.signal.libsignal.protocol.groups']"
+        name="managedName">LibSignal.Protocol.Groups</attr>
+  <attr path="/api/package[@name='org.signal.libsignal.protocol.ecc']"
+        name="managedName">LibSignal.Protocol.Ecc</attr>
+
+  <!-- Remove internal/implementation classes from binding -->
+  <remove-node path="/api/package[@name='org.signal.libsignal.internal']" />
+</metadata>

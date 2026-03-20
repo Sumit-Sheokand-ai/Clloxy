@@ -1,0 +1,195 @@
+// This is your Prisma schema file.
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// Auth Models (Phase 1)
+// ============================================================
+
+model User {
+  id          String   @id @default(uuid())
+  phone       String   @unique // E.164 format e.g. +1234567890
+  displayName String
+  avatarUrl   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  refreshTokens RefreshToken[]
+  devices       Device[]
+  sentMessages  Message[]       @relation("SentMessages")
+  receivedMessages Message[]    @relation("ReceivedMessages")
+  groupMembers  GroupMember[]
+  mediaUploads  MediaAttachment[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique // bcrypt(rawToken, 12)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId  String?
+  issuedAt  DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  ipAddress String?
+  familyId  String    // For reuse-detection: all tokens in a rotation chain share familyId
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+// ============================================================
+// Device & Signal Protocol Models (Phase 2)
+// ============================================================
+
+enum PushPlatform {
+  FCM
+  APNS
+}
+
+model Device {
+  id                    String        @id @default(uuid())
+  userId                String
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  registrationId        Int
+  identityKeyPublic     Bytes         // 32-byte Curve25519 public key
+  signedPreKeyId        Int
+  signedPreKeyPublic    Bytes         // 32-byte Curve25519 public key
+  signedPreKeySignature Bytes         // 64-byte Ed25519 signature
+  pushToken             String?
+  pushPlatform          PushPlatform?
+  createdAt             DateTime      @default(now())
+  linkedAt              DateTime?     // For QR-linked devices
+
+  oneTimePreKeys  OneTimePreKey[]
+  senderKeys      SenderKey[]
+  sentMessages    Message[]        @relation("SentDeviceMessages")
+  receivedMessages Message[]       @relation("ReceivedDeviceMessages")
+
+  @@map("devices")
+}
+
+model OneTimePreKey {
+  id        String    @id @default(uuid())
+  keyId     Int
+  publicKey Bytes
+  deviceId  String
+  device    Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  usedAt    DateTime?
+
+  @@unique([deviceId, keyId])
+  @@map("one_time_pre_keys")
+}
+
+// ============================================================
+// Messaging Models (Phase 3)
+// ============================================================
+
+enum SignalMessageType {
+  WHISPER   // Normal Signal message
+  PREKEY    // Pre-key message (session establishment)
+}
+
+model Message {
+  id                String           @id @default(uuid())
+  senderId          String
+  sender            User             @relation("SentMessages", fields: [senderId], references: [id])
+  recipientId       String
+  recipient         User             @relation("ReceivedMessages", fields: [recipientId], references: [id])
+  senderDeviceId    String
+  senderDevice      Device           @relation("SentDeviceMessages", fields: [senderDeviceId], references: [id])
+  recipientDeviceId String
+  recipientDevice   Device           @relation("ReceivedDeviceMessages", fields: [recipientDeviceId], references: [id])
+  ciphertext        Bytes            // Signal ciphertext ONLY — server NEVER sees plaintext
+  messageType       SignalMessageType
+  serverTimestamp   DateTime         @default(now())
+  deliveredAt       DateTime?
+  mediaAttachmentId String?
+  mediaAttachment   MediaAttachment? @relation(fields: [mediaAttachmentId], references: [id])
+
+  @@index([recipientId, deliveredAt])
+  @@index([senderId])
+  @@map("messages")
+}
+
+// ============================================================
+// Media Models (Phase 4)
+// ============================================================
+
+model MediaAttachment {
+  id            String    @id @default(uuid())
+  uploaderId    String
+  uploader      User      @relation(fields: [uploaderId], references: [id])
+  storageKey    String    // S3/R2 object key
+  encryptedSize Int       // Size of encrypted blob in bytes
+  mimeType      String?   // e.g. "audio/ogg; codecs=opus"
+  createdAt     DateTime  @default(now())
+  expiresAt     DateTime? // For auto-deletion
+
+  messages Message[]
+  // NOTE: mediaKey is NEVER stored — it travels inside the E2EE Signal message
+
+  @@map("media_attachments")
+}
+
+// ============================================================
+// Group Chat Models (Phase 7)
+// ============================================================
+
+enum GroupMemberRole {
+  ADMIN
+  MEMBER
+}
+
+model Group {
+  id        String        @id @default(uuid())
+  name      String
+  avatarUrl String?
+  createdBy String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  members    GroupMember[]
+  senderKeys SenderKey[]
+
+  @@map("groups")
+}
+
+model GroupMember {
+  id        String          @id @default(uuid())
+  groupId   String
+  group     Group           @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      GroupMemberRole @default(MEMBER)
+  joinedAt  DateTime        @default(now())
+  removedAt DateTime?
+
+  @@unique([groupId, userId])
+  @@map("group_members")
+}
+
+model SenderKey {
+  id             String @id @default(uuid())
+  groupId        String
+  group          Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  deviceId       String
+  device         Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  distributionId String
+  // chainKey encrypted per-recipient (stored as individual distribution messages)
+  distributionMessage Bytes // SenderKeyDistributionMessage ciphertext
+
+  @@unique([groupId, deviceId])
+  @@map("sender_keys")
+}

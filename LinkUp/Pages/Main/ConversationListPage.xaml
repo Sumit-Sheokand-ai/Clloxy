@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Chat"
+    xmlns:models="clr-namespace:LinkUp.Models"
+    x:Class="LinkUp.Pages.Main.ConversationListPage"
+    x:DataType="vm:ConversationListViewModel"
+    BackgroundColor="{StaticResource Background}">
+
+    <!-- Custom title with logo -->
+    <Shell.TitleView>
+        <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+            <Image Source="clloxy_logo.png" WidthRequest="28" HeightRequest="28" Aspect="AspectFit" />
+            <Label Text="Clloxy" FontFamily="OpenSansSemibold" FontSize="20" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+        </HorizontalStackLayout>
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Search bar -->
+        <Border
+            Grid.Row="0"
+            StrokeShape="RoundRectangle 14"
+            Stroke="{StaticResource InputBorder}"
+            BackgroundColor="{StaticResource Surface}"
+            Margin="14,10,14,6"
+            Padding="10,0">
+            <HorizontalStackLayout Spacing="8">
+                <Label Text="⌕" FontSize="18" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                <Entry
+                    Text="{Binding SearchQuery}"
+                    Placeholder="Search conversations…"
+                    HeightRequest="46"
+                    HorizontalOptions="FillAndExpand" />
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- Conversation list -->
+        <CollectionView
+            Grid.Row="1"
+            ItemsSource="{Binding Conversations}"
+            SelectionMode="None">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="14" Padding="40,0">
+                    <Image Source="clloxy_logo.png" WidthRequest="64" HeightRequest="64" HorizontalOptions="Center" Opacity="0.4" />
+                    <Label Text="No conversations yet" Style="{StaticResource TitleLabel}" FontSize="18" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    <Label Text="Start a new conversation to begin secure messaging" Style="{StaticResource SubtitleLabel}" HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Conversation">
+                    <Grid>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ConversationListViewModel}}, Path=OpenChatCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+
+                        <VerticalStackLayout Spacing="0">
+                            <Grid ColumnDefinitions="72,*,Auto" Padding="14,12" ColumnSpacing="0">
+
+                                <!-- Avatar -->
+                                <Grid Grid.Column="0" WidthRequest="52" HeightRequest="52" HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Border
+                                        StrokeShape="Ellipse"
+                                        StrokeThickness="0"
+                                        WidthRequest="52"
+                                        HeightRequest="52"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
+                                                <GradientStop Color="{StaticResource PrimaryLight}" Offset="1.0" />
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Label
+                                            Text="{Binding PeerDisplayName, Converter={StaticResource InitialsConverter}}"
+                                            TextColor="White"
+                                            FontFamily="OpenSansSemibold"
+                                            FontSize="17"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    </Border>
+                                    <!-- Online dot -->
+                                    <Ellipse
+                                        Fill="{StaticResource OnlineDot}"
+                                        WidthRequest="12"
+                                        HeightRequest="12"
+                                        HorizontalOptions="End"
+                                        VerticalOptions="End"
+                                        Margin="0,0,2,2"
+                                        IsVisible="{Binding IsOnline}" />
+                                </Grid>
+
+                                <!-- Name + preview -->
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="3" Margin="4,0,0,0">
+                                    <Label
+                                        Text="{Binding PeerDisplayName}"
+                                        FontFamily="OpenSansSemibold"
+                                        FontSize="15"
+                                        TextColor="{StaticResource TextPrimary}"
+                                        LineBreakMode="TailTruncation" />
+                                    <Label
+                                        Text="{Binding LastMessagePreview}"
+                                        Style="{StaticResource SubtitleLabel}"
+                                        FontSize="13"
+                                        LineBreakMode="TailTruncation"
+                                        MaxLines="1" />
+                                </VerticalStackLayout>
+
+                                <!-- Time + unread -->
+                                <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="6" HorizontalOptions="End">
+                                    <Label
+                                        Text="{Binding LastMessageAt, StringFormat='{0:HH:mm}'}"
+                                        Style="{StaticResource SubtitleLabel}"
+                                        FontSize="11" />
+                                    <Border
+                                        StrokeShape="Ellipse"
+                                        StrokeThickness="0"
+                                        BackgroundColor="{StaticResource Primary}"
+                                        WidthRequest="22"
+                                        HeightRequest="22"
+                                        IsVisible="{Binding UnreadCount, Converter={StaticResource GreaterThanZeroConverter}}"
+                                        HorizontalOptions="Center">
+                                        <Label
+                                            Text="{Binding UnreadCount}"
+                                            TextColor="White"
+                                            FontSize="11"
+                                            FontFamily="OpenSansSemibold"
+                                            HorizontalOptions="Center"
+                                            VerticalOptions="Center" />
+                                    </Border>
+                                </VerticalStackLayout>
+
+                            </Grid>
+                            <BoxView HeightRequest="1" BackgroundColor="{StaticResource Surface2}" Margin="72,0,0,0" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Loading overlay -->
+        <ActivityIndicator
+            Grid.Row="1"
+            IsRunning="{Binding IsLoading}"
+            IsVisible="{Binding IsLoading}"
+            VerticalOptions="Center"
+            HorizontalOptions="Center" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>UIDeviceFamily</key>
+    <array>
+        <integer>1</integer>
+        <integer>2</integer>
+    </array>
+    <key>UIRequiredDeviceCapabilities</key>
+    <array>
+        <string>arm64</string>
+    </array>
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>XSAppIconAssets</key>
+    <string>Assets.xcassets/appicon.appiconset</string>
+
+    <!-- Privacy usage descriptions (required by App Store) -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Clloxy needs microphone access to record voice notes and make voice/video calls.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Clloxy needs camera access for video calls and to scan QR codes when linking devices.</string>
+    <key>NSFaceIDUsageDescription</key>
+    <string>Clloxy uses Face ID to protect your messages when the app is in the background.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Clloxy needs photo library access to send image attachments.</string>
+    <key>NSContactsUsageDescription</key>
+    <string>Clloxy can use your contacts to help you find people to message.</string>
+
+    <!-- Background modes for push and audio -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>remote-notification</string>
+        <string>audio</string>
+        <string>voip</string>
+    </array>
+</dict>
+</plist>

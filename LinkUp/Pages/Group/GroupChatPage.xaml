@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
+    xmlns:controls="clr-namespace:LinkUp.Controls"
+    x:Class="LinkUp.Pages.Group.GroupChatPage"
+    x:DataType="vm:GroupChatViewModel"
+    BackgroundColor="{StaticResource ChatBackground}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Info" Command="{Binding GroupInfoCommand}" IconImageSource="info.png" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+        <!-- Encryption badge strip -->
+        <Border
+            Grid.Row="0"
+            BackgroundColor="{StaticResource Surface}"
+            StrokeThickness="0"
+            Padding="8,5">
+            <Label
+                Text="🔒  End-to-end encrypted"
+                TextColor="{StaticResource TextSecondary}"
+                FontSize="11"
+                HorizontalOptions="Center" />
+        </Border>
+
+        <!-- Messages -->
+        <CollectionView
+            Grid.Row="1"
+            x:Name="MessageList"
+            ItemsSource="{Binding Messages}"
+            ItemsUpdatingScrollMode="KeepLastItemInView"
+            Margin="8,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:GroupMessageItem">
+                    <controls:MessageBubble />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Typing indicator -->
+        <controls:TypingIndicator
+            Grid.Row="2"
+            Margin="12,4"
+            IsVisible="{Binding IsPeerTyping}" />
+
+        <!-- Input bar -->
+        <Grid
+            Grid.Row="3"
+            ColumnDefinitions="Auto,*,Auto"
+            Padding="8"
+            ColumnSpacing="8"
+            BackgroundColor="{StaticResource Surface}">
+            <Grid.Shadow>
+                <Shadow Brush="{StaticResource SurfaceDark}" Offset="0,-1" Opacity="1" Radius="0" />
+            </Grid.Shadow>
+
+            <!-- Voice note -->
+            <Button
+                Grid.Column="0"
+                Text="🎤"
+                FontSize="20"
+                BackgroundColor="Transparent"
+                Command="{Binding RecordVoiceCommand}"
+                WidthRequest="44" HeightRequest="44" />
+
+            <!-- Text input -->
+            <Border Grid.Column="1" StrokeShape="RoundRectangle 22" Stroke="{StaticResource SurfaceDark}" BackgroundColor="{StaticResource Surface}" Padding="0">
+                <Editor
+                    Text="{Binding DraftText}"
+                    Placeholder="Message"
+                    AutoSize="TextChanges"
+                    MaximumHeightRequest="120"
+                    Margin="14,8" />
+            </Border>
+
+            <!-- Send button -->
+            <Button
+                Grid.Column="2"
+                Text="➤"
+                FontSize="18"
+                Command="{Binding SendMessageCommand}"
+                WidthRequest="44" HeightRequest="44"
+                CornerRadius="22" />
+        </Grid>
+    </Grid>
+</ContentPage>

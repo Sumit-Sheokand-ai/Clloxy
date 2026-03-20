@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:models="clr-namespace:LinkUp.Models"
+    x:Class="LinkUp.Controls.MessageBubble"
+    x:DataType="models:ChatMessage">
+
+    <Grid Padding="4,2">
+        <!-- Sent message (right-aligned) -->
+        <Border
+            BackgroundColor="{StaticResource SentBubble}"
+            StrokeShape="RoundRectangle 16,16,4,16"
+            StrokeThickness="0"
+            Padding="12,8"
+            MaximumWidthRequest="300"
+            HorizontalOptions="End"
+            IsVisible="{Binding IsSentByMe}">
+            <VerticalStackLayout Spacing="4">
+                <!-- Sender name (for group chats, not shown for sent) -->
+                <Label
+                    Text="{Binding SenderName}"
+                    TextColor="{StaticResource PrimaryLight}"
+                    FontSize="12"
+                    FontFamily="OpenSansSemibold"
+                    IsVisible="False" />
+                <Label
+                    Text="{Binding DecryptedText}"
+                    TextColor="White"
+                    FontSize="15"
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToTextVisibleConverter}}" />
+                <HorizontalStackLayout
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToVoiceVisibleConverter}}"
+                    Spacing="8">
+                    <ImageButton Source="play_icon.png" WidthRequest="32" HeightRequest="32" />
+                    <Slider WidthRequest="120" Minimum="0" Maximum="1" />
+                    <Label Text="{Binding VoiceNoteDurationSeconds, StringFormat='{0}s'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout HorizontalOptions="End" Spacing="4">
+                    <Label
+                        Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
+                        TextColor="{StaticResource TextSecondary}"
+                        FontSize="10" />
+                    <Label
+                        Text="{Binding Status, Converter={StaticResource MessageStatusToIconConverter}}"
+                        FontSize="10"
+                        TextColor="{StaticResource Primary}" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Received message (left-aligned) -->
+        <Border
+            BackgroundColor="{StaticResource ReceivedBubble}"
+            StrokeShape="RoundRectangle 16,16,16,4"
+            Stroke="{StaticResource SurfaceDark}"
+            StrokeThickness="1"
+            Padding="12,8"
+            MaximumWidthRequest="300"
+            HorizontalOptions="Start"
+            IsVisible="{Binding IsSentByMe, Converter={StaticResource InvertedBoolConverter}}">
+            <VerticalStackLayout Spacing="4">
+                <!-- Sender name (for group chats) -->
+                <Label
+                    Text="{Binding SenderName}"
+                    TextColor="{StaticResource PrimaryLight}"
+                    FontSize="12"
+                    FontFamily="OpenSansSemibold"
+                    IsVisible="{Binding SenderName, Converter={StaticResource NotEmptyToBoolConverter}}" />
+                <Label
+                    Text="{Binding DecryptedText}"
+                    TextColor="White"
+                    FontSize="15"
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToTextVisibleConverter}}" />
+                <HorizontalStackLayout
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToVoiceVisibleConverter}}"
+                    Spacing="8">
+                    <ImageButton Source="play_icon.png" WidthRequest="32" HeightRequest="32" />
+                    <Slider WidthRequest="120" Minimum="0" Maximum="1" />
+                    <Label Text="{Binding VoiceNoteDurationSeconds, StringFormat='{0}s'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                </HorizontalStackLayout>
+                <Label
+                    Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
+                    TextColor="{StaticResource TextSecondary}"
+                    FontSize="10"
+                    HorizontalOptions="End" />
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>

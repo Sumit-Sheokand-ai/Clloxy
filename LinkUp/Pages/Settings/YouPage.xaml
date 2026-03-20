@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.YouPage"
+    x:DataType="vm:YouViewModel"
+    Title="You">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+
+            <!-- ── PROFILE HERO ── -->
+            <Grid
+                BackgroundColor="{StaticResource Surface}"
+                Padding="20"
+                RowDefinitions="Auto,Auto,Auto,Auto"
+                RowSpacing="6">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding EditDisplayNameCommand}" />
+                </Grid.GestureRecognizers>
+
+                <!-- Avatar with camera overlay -->
+                <Grid Grid.Row="0" WidthRequest="100" HeightRequest="100" HorizontalOptions="Start" Margin="0,0,0,8">
+                    <!-- Photo/initials circle -->
+                    <Border
+                        StrokeShape="Ellipse"
+                        Stroke="{StaticResource Primary}"
+                        StrokeThickness="2"
+                        BackgroundColor="{StaticResource Primary}"
+                        WidthRequest="100"
+                        HeightRequest="100">
+                        <!-- Profile photo (shown when HasAvatar) -->
+                        <Image
+                            IsVisible="{Binding HasAvatar}"
+                            Source="{Binding AvatarUrl}"
+                            Aspect="AspectFill" />
+                    </Border>
+                    <!-- Initials fallback (shown when no avatar) -->
+                    <Label
+                        IsVisible="{Binding HasAvatar, Converter={StaticResource InvertedBoolConverter}}"
+                        Text="{Binding Initials}"
+                        TextColor="White"
+                        FontSize="36"
+                        FontFamily="OpenSansSemibold"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center" />
+                    <!-- Camera icon overlay -->
+                    <Border
+                        BackgroundColor="{StaticResource Primary}"
+                        StrokeShape="Ellipse"
+                        Stroke="White"
+                        StrokeThickness="2"
+                        WidthRequest="32"
+                        HeightRequest="32"
+                        VerticalOptions="End"
+                        HorizontalOptions="End">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ChangeAvatarCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="📷" FontSize="14" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <Label
+                    Grid.Row="1"
+                    Text="{Binding DisplayName}"
+                    TextColor="{StaticResource TextPrimary}"
+                    FontSize="20"
+                    FontFamily="OpenSansSemibold" />
+
+                <Label
+                    Grid.Row="2"
+                    Text="{Binding PhoneNumber}"
+                    TextColor="{StaticResource TextSecondary}"
+                    FontSize="14" />
+
+                <Label
+                    Grid.Row="3"
+                    Text="Tap to edit name"
+                    TextColor="{StaticResource Primary}"
+                    FontSize="12" />
+            </Grid>
+
+            <BoxView HeightRequest="8" BackgroundColor="{StaticResource Background}" />
+
+            <!-- ── PRIVACY ── -->
+            <Label Text="PRIVACY" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <!-- App Lock -->
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="🔒" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="App Lock" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Require biometric or PIN after 30s" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="2" IsToggled="{Binding IsAppLockEnabled}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+
+                <!-- Read Receipts -->
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="👁" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Read Receipts" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Let others know when you've read messages" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="2" IsToggled="{Binding IsReadReceiptsEnabled}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+
+                <!-- Message Previews -->
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="💬" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Message Previews" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Show message content in notifications" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="2" IsToggled="{Binding IsMessagePreviewEnabled}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="{StaticResource Background}" />
+
+            <!-- ── NOTIFICATIONS ── -->
+            <Label Text="NOTIFICATIONS" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <!-- Messages -->
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="🔔" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Messages" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Notify for new direct messages" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="2" IsToggled="{Binding IsMessageNotificationsEnabled}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+
+                <!-- Groups -->
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="👥" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Groups" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Notify for new group messages" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="2" IsToggled="{Binding IsGroupNotificationsEnabled}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="{StaticResource Background}" />
+
+            <!-- ── CUSTOMIZATION ── -->
+            <Label Text="CUSTOMIZATION" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <!-- Chat Wallpaper -->
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToWallpaperPickerCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Grid.Column="0" Text="🖼" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Chat Wallpaper" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Customize your chat background" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="›" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+
+                <!-- Theme -->
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding PickThemeCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Grid.Column="0" Text="🎨" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Theme" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="{Binding CurrentTheme}" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="›" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="{StaticResource Background}" />
+
+            <!-- ── STORAGE &amp; DATA ── -->
+            <Label Text="STORAGE &amp; DATA" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToStorageDataCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Grid.Column="0" Text="💾" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Storage and Data" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Manage storage usage and downloads" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="›" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="{StaticResource Background}" />
+
+            <!-- ── SECURITY ── -->
+            <Label Text="SECURITY" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <!-- Linked Devices -->
+                <Grid ColumnDefinitions="40,*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding GoToLinkedDevicesCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Grid.Column="0" Text="📱" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Linked Devices" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Manage linked devices" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                    <Label Grid.Column="2" Text="›" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+
+                <!-- E2E info row (non-nav) -->
+                <Grid ColumnDefinitions="40,*" Style="{StaticResource SettingsRowStyle}">
+                    <Label Grid.Column="0" Text="🔐" FontSize="22" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="End-to-End Encrypted" FontSize="16" TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="Messages secured by Signal Protocol" Style="{StaticResource SubtitleLabel}" FontSize="13" />
+                    </VerticalStackLayout>
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <BoxView HeightRequest="8" BackgroundColor="{StaticResource Background}" />
+
+            <!-- ── ACCOUNT ── -->
+            <Label Text="ACCOUNT" Style="{StaticResource SectionHeaderStyle}" Margin="16,12,16,6" />
+
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}" Spacing="0">
+
+                <!-- Log Out -->
+                <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding LogoutCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Grid.Column="0" Text="Log Out" FontSize="16" TextColor="{StaticResource Error}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+
+                <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+
+                <!-- Log Out All Devices -->
+                <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding LogoutAllCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Grid.Column="0" Text="Log Out All Devices" FontSize="16" TextColor="{StaticResource Error}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="›" FontSize="20" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+
+            </VerticalStackLayout>
+
+            <!-- Version footer -->
+            <Label
+                Text="Clloxy v1.0 — Messages secured by Signal Protocol"
+                Style="{StaticResource SubtitleLabel}"
+                FontSize="12"
+                Opacity="0.6"
+                HorizontalOptions="Center"
+                Margin="0,24,0,48" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

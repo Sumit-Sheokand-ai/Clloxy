@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="LinkUp.Controls.VoiceNotePlayer">
+
+    <Border
+        StrokeShape="RoundRectangle 22"
+        BackgroundColor="{StaticResource Surface}"
+        Stroke="{StaticResource SurfaceDark}"
+        StrokeThickness="1"
+        Padding="12,8"
+        MinimumWidthRequest="200">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+            <!-- Play/Pause button -->
+            <Border
+                Grid.Column="0"
+                StrokeShape="Ellipse"
+                BackgroundColor="{StaticResource Primary}"
+                WidthRequest="40"
+                HeightRequest="40">
+                <ImageButton
+                    x:Name="PlayPauseButton"
+                    Source="play_icon.png"
+                    WidthRequest="18"
+                    HeightRequest="18"
+                    BackgroundColor="Transparent"
+                    Clicked="OnPlayPauseClicked"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center" />
+            </Border>
+
+            <!-- Progress bar -->
+            <Slider
+                Grid.Column="1"
+                x:Name="ProgressSlider"
+                Minimum="0"
+                Maximum="1"
+                Value="0"
+                ThumbColor="{StaticResource Primary}"
+                MinimumTrackColor="{StaticResource Primary}"
+                MaximumTrackColor="{StaticResource SurfaceDark}"
+                ValueChanged="OnSliderValueChanged" />
+
+            <!-- Duration -->
+            <Label
+                Grid.Column="2"
+                x:Name="DurationLabel"
+                Text="0:00"
+                Style="{StaticResource SubtitleLabel}"
+                FontSize="12"
+                VerticalOptions="Center" />
+        </Grid>
+    </Border>
+</ContentView>

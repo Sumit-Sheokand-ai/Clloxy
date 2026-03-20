@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Chat"
+    xmlns:models="clr-namespace:LinkUp.Models"
+    xmlns:controls="clr-namespace:LinkUp.Controls"
+    x:Class="LinkUp.Pages.Main.ChatPage"
+    x:DataType="vm:ChatViewModel"
+    Title="{Binding PeerName}"
+    BackgroundColor="{StaticResource ChatBackground}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem IconImageSource="phone_icon.png"
+                     Command="{Binding StartCallCommand}"
+                     CommandParameter="False" />
+        <ToolbarItem IconImageSource="video_icon.png"
+                     Command="{Binding StartCallCommand}"
+                     CommandParameter="True" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+        <!-- Encryption badge strip -->
+        <Border
+            Grid.Row="0"
+            BackgroundColor="{StaticResource Surface}"
+            StrokeThickness="0"
+            Padding="8,5">
+            <Label
+                Text="🔒  End-to-end encrypted"
+                TextColor="{StaticResource TextSecondary}"
+                FontSize="11"
+                HorizontalOptions="Center" />
+        </Border>
+
+        <!-- Message list -->
+        <CollectionView
+            x:Name="MessageList"
+            Grid.Row="1"
+            ItemsSource="{Binding Messages}"
+            SelectionMode="None"
+            Margin="8,0">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <controls:MessageBubble />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Error banner -->
+        <Label
+            Grid.Row="1"
+            Text="{Binding ErrorMessage}"
+            BackgroundColor="{StaticResource Error}"
+            TextColor="White"
+            Padding="12,8"
+            IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToBoolConverter}}"
+            VerticalOptions="End" />
+
+        <!-- Typing indicator -->
+        <controls:TypingIndicator
+            Grid.Row="2"
+            Margin="12,4"
+            IsVisible="{Binding IsPeerTyping}" />
+
+        <!-- Input bar -->
+        <Border
+            Grid.Row="3"
+            BackgroundColor="{StaticResource Surface}"
+            Padding="8,6"
+            StrokeThickness="1"
+            Stroke="{StaticResource SurfaceDark}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+
+                <!-- Voice note button -->
+                <ImageButton
+                    Grid.Column="0"
+                    Source="mic_icon.png"
+                    WidthRequest="40"
+                    HeightRequest="40"
+                    CornerRadius="20"
+                    BackgroundColor="{StaticResource SurfaceDark}"
+                    Command="{Binding StartVoiceRecordingCommand}"
+                    IsVisible="{Binding MessageText, Converter={StaticResource EmptyToBoolConverter}}" />
+
+                <!-- Text input -->
+                <Border
+                    Grid.Column="1"
+                    StrokeShape="RoundRectangle 22"
+                    Stroke="{StaticResource SurfaceDark}"
+                    BackgroundColor="{StaticResource Surface}"
+                    Padding="12,0">
+                    <Entry
+                        Text="{Binding MessageText}"
+                        Placeholder="Message..."
+                        ReturnType="Send"
+                        ReturnCommand="{Binding SendTextCommand}"
+                        MaxLength="4096"
+                        MinimumHeightRequest="44"
+                        VerticalOptions="Center" />
+                </Border>
+
+                <!-- Send button -->
+                <ImageButton
+                    Grid.Column="2"
+                    Source="send_icon.png"
+                    WidthRequest="44"
+                    HeightRequest="44"
+                    CornerRadius="22"
+                    BackgroundColor="{StaticResource Primary}"
+                    Command="{Binding SendTextCommand}"
+                    IsVisible="{Binding MessageText, Converter={StaticResource NotEmptyToBoolConverter}}" />
+
+            </Grid>
+        </Border>
+
+    </Grid>
+</ContentPage>

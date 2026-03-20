@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
+    x:Class="LinkUp.Pages.Group.CreateGroupPage"
+    x:DataType="vm:CreateGroupViewModel"
+    Title="New Group">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Create" Command="{Binding CreateCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="20" Spacing="20">
+
+                <!-- Group name -->
+                <Label Text="Group Name" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                <Border StrokeShape="RoundRectangle 10" Stroke="{StaticResource SurfaceDark}" BackgroundColor="{StaticResource Surface}" Padding="0">
+                    <Entry
+                        Text="{Binding GroupName}"
+                        Placeholder="Enter group name"
+                        HeightRequest="52"
+                        Margin="12,0" />
+                </Border>
+
+                <!-- Error -->
+                <Label
+                    Text="{Binding ErrorMessage}"
+                    TextColor="{StaticResource Error}"
+                    IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToBoolConverter}}" />
+
+                <!-- Members section -->
+                <Label Text="Add Members" FontFamily="OpenSansSemibold" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+
+                <!-- Phone input for adding members -->
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Border Grid.Column="0" StrokeShape="RoundRectangle 10" Stroke="{StaticResource SurfaceDark}" BackgroundColor="{StaticResource Surface}" Padding="0">
+                        <Entry
+                            Text="{Binding MemberPhone}"
+                            Placeholder="+1234567890"
+                            Keyboard="Telephone"
+                            HeightRequest="48"
+                            Margin="12,0" />
+                    </Border>
+                    <Button
+                        Grid.Column="1"
+                        Text="Add"
+                        Command="{Binding AddMemberCommand}"
+                        HeightRequest="48"
+                        Padding="16,0" />
+                </Grid>
+
+                <!-- Member list -->
+                <CollectionView
+                    ItemsSource="{Binding SelectedMembers}"
+                    HeightRequest="200">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Padding="0,8" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                <!-- Initials avatar -->
+                                <Border
+                                    Grid.Column="0"
+                                    StrokeShape="Ellipse"
+                                    BackgroundColor="{StaticResource Primary}"
+                                    WidthRequest="32"
+                                    HeightRequest="32">
+                                    <Label
+                                        Text="{Binding Phone, Converter={StaticResource InitialsConverter}}"
+                                        TextColor="White"
+                                        FontSize="12"
+                                        FontFamily="OpenSansSemibold"
+                                        HorizontalOptions="Center"
+                                        VerticalOptions="Center" />
+                                </Border>
+                                <Label
+                                    Grid.Column="1"
+                                    Text="{Binding Phone}"
+                                    VerticalOptions="Center"
+                                    TextColor="{StaticResource TextPrimary}" />
+                                <ImageButton
+                                    Grid.Column="2"
+                                    Source="close_icon.png"
+                                    WidthRequest="24"
+                                    HeightRequest="24"
+                                    BackgroundColor="Transparent"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CreateGroupViewModel}}, Path=RemoveMemberCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Loading overlay -->
+        <ActivityIndicator
+            IsRunning="{Binding IsLoading}"
+            IsVisible="{Binding IsLoading}"
+            VerticalOptions="Center"
+            HorizontalOptions="Center"
+            BackgroundColor="{StaticResource Background}" />
+    </Grid>
+</ContentPage>
