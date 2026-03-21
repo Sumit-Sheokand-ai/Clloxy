@@ -3,42 +3,90 @@ name: Claude Code Review
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
-    # Optional: Only run on specific file changes
-    # paths:
-    #   - "src/**/*.ts"
-    #   - "src/**/*.tsx"
-    #   - "src/**/*.js"
-    #   - "src/**/*.jsx"
 
 jobs:
   claude-review:
-    # Optional: Filter by PR author
-    # if: |
-    #   github.event.pull_request.user.login == 'external-contributor' ||
-    #   github.event.pull_request.user.login == 'new-developer' ||
-    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
-
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: read
-      issues: read
+      pull-requests: write
+      issues: write
       id-token: write
+      actions: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
 
       - name: Run Claude Code Review
         id: claude-review
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
-          plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
+          direct_prompt: |
+            You are an expert code reviewer, bug finder, and solution provider. Review this pull request thoroughly and provide a structured analysis.
 
+            ## Your Tasks
+
+            ### 1. Code Review
+            - Review code quality, readability, and maintainability
+            - Check for adherence to best practices and design patterns
+            - Identify any code smells or anti-patterns
+            - Review naming conventions, code structure, and organization
+
+            ### 2. Bug Detection
+            Look for the following types of bugs:
+            - **Logic bugs**: Incorrect conditions, off-by-one errors, wrong operator usage
+            - **Security vulnerabilities**: SQL injection, XSS, CSRF, insecure data handling, hardcoded credentials, improper authentication/authorization
+            - **Null/undefined errors**: Missing null checks, unhandled edge cases
+            - **Race conditions**: Concurrent access issues, missing locks or synchronization
+            - **Memory issues**: Memory leaks, resource not properly closed/disposed
+            - **Error handling**: Missing try-catch, unhandled promise rejections, swallowed exceptions
+            - **Type errors**: Type mismatches, improper casting
+            - **Performance issues**: N+1 queries, inefficient algorithms, unnecessary re-renders
+
+            ### 3. Solutions & Fixes
+            For every bug or issue found, provide:
+            - Clear explanation of what the bug is and why it's a problem
+            - Concrete code fix with before/after code snippets
+            - Explanation of why the fix works
+
+            ## Output Format
+
+            Post your review as a PR comment with this structure:
+
+            ---
+            ## 🤖 Claude Code Review
+
+            ### Summary
+            Brief overview of the changes and overall assessment.
+
+            ### 🐛 Bugs Found
+            For each bug:
+            **Bug N: [Bug Title]**
+            - **File**: `path/to/file.ts` (line X)
+            - **Severity**: 🔴 Critical | 🟠 High | 🟡 Medium | 🟢 Low
+            - **Description**: What the bug is
+            - **Fix**:
+            ```language
+            // Before (buggy)
+            ...
+
+            // After (fixed)
+            ...
+            ```
+
+            ### ⚠️ Code Quality Issues
+            List any non-bug issues (code smells, anti-patterns, etc.)
+
+            ### ✅ What's Done Well
+            Positive feedback on good practices observed.
+
+            ### 📋 Summary of Recommendations
+            Prioritized list of all recommended changes.
+            ---
+
+            Be thorough but constructive. Always provide actionable solutions, not just problem descriptions.
+          allowed_tools: "Bash,Read,Glob,Grep"
