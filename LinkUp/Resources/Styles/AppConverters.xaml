@@ -16,5 +16,16 @@
     <conv:MessageTypeToVoiceVisibleConverter x:Key="MessageTypeToVoiceVisibleConverter" />
     <conv:MessageStatusToIconConverter x:Key="MessageStatusToIconConverter" />
     <conv:BoolToMicIconConverter x:Key="BoolToMicIconConverter" />
+    <conv:MessageTypeToImageVisibleConverter x:Key="MessageTypeToImageVisibleConverter" />
+    <conv:MessageTypeToVideoVisibleConverter x:Key="MessageTypeToVideoVisibleConverter" />
+    <conv:MessageTypeToDocumentVisibleConverter x:Key="MessageTypeToDocumentVisibleConverter" />
+    <conv:MessageTypeToStickerVisibleConverter x:Key="MessageTypeToStickerVisibleConverter" />
+    <conv:MessageTypeToContactVisibleConverter x:Key="MessageTypeToContactVisibleConverter" />
+    <conv:BoolToCallIconConverter x:Key="BoolToCallIconConverter" />
+    <conv:BoolToMissedColorConverter x:Key="BoolToMissedColorConverter" />
+    <conv:BoolToStatusRingColorConverter x:Key="BoolToColorConverter" />
+    <conv:MessageStatusToColorConverter x:Key="MessageStatusToColorConverter" />
+    <conv:MessageTypeDateSeparatorVisibleConverter x:Key="MessageTypeDateSeparatorVisibleConverter" />
+    <conv:MessageTypeIsNotDateSeparatorConverter x:Key="MessageTypeIsNotDateSeparatorConverter" />
 
 </ResourceDictionary>

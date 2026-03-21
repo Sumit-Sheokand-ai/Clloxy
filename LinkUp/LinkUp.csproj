@@ -79,6 +79,9 @@
 
         <!-- Biometric authentication (TouchID / FaceID / Android BiometricPrompt) -->
         <PackageReference Include="Plugin.Fingerprint" Version="2.1.0" />
+
+        <!-- Real Signal Protocol crypto: Curve25519, Ed25519, AES-CBC, HKDF via BouncyCastle -->
+        <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
     </ItemGroup>
 
 </Project>

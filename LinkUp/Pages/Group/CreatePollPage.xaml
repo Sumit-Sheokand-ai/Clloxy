@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
+    x:Class="LinkUp.Pages.Group.CreatePollPage"
+    x:DataType="vm:CreatePollViewModel"
+    Title="New Poll"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="16" Padding="16,16">
+
+            <!-- Question -->
+            <Border StrokeShape="RoundRectangle 14" Stroke="{StaticResource InputBorder}"
+                    BackgroundColor="{StaticResource Surface}" Padding="16,12">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Question" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Entry Text="{Binding Question}" Placeholder="Ask a question..." MaxLength="500" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Options -->
+            <Label Text="OPTIONS" Style="{StaticResource SectionHeaderStyle}" Margin="4,0" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}" Spacing="10">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource InputBorder}"
+                                BackgroundColor="{StaticResource Surface}" Padding="14,10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Entry Grid.Column="0" Text="{Binding .}" Placeholder="Option text" />
+                                <Label Grid.Column="1" Text="✕" FontSize="16"
+                                       TextColor="{StaticResource Error}" VerticalOptions="Center" Margin="8,0" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Button Text="+ Add Option" Command="{Binding AddOptionCommand}"
+                    BackgroundColor="Transparent" TextColor="{StaticResource Primary}"
+                    FontFamily="OpenSansSemibold" />
+
+            <!-- Allow multiple answers -->
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0" Text="Allow multiple answers" FontSize="15"
+                       TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding AllowMultiple}"
+                        OnColor="{StaticResource Primary}" />
+            </Grid>
+
+            <!-- Create button -->
+            <Button Text="Create Poll" Command="{Binding CreatePollCommand}"
+                    IsEnabled="{Binding CanCreate}"
+                    CornerRadius="12" FontFamily="OpenSansSemibold">
+                <Button.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Button.Background>
+            </Button>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

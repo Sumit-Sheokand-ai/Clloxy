@@ -1,8 +1,10 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
+import bcrypt from 'bcrypt';
 import { authService } from '../services/auth.service';
 import { otpService } from '../services/otp.service';
 import { emailService } from '../services/email.service';
+import { query, execute } from '../db/connection';
 
 const phoneSchema = z.string().regex(/^\+[1-9]\d{1,14}$/, 'Phone must be E.164 format');
 
@@ -24,6 +26,20 @@ const verifyOtpSchema = z.object({
 
 const refreshSchema = z.object({ refreshToken: z.string().min(1) });
 const logoutSchema = z.object({ refreshToken: z.string().min(1) });
+
+const enableTwoStepSchema = z.object({
+  pin: z.string().length(6).regex(/^\d{6}$/, 'PIN must be exactly 6 digits'),
+  hint: z.string().max(100).optional(),
+});
+
+const disableTwoStepSchema = z.object({
+  pin: z.string().length(6).regex(/^\d{6}$/, 'PIN must be exactly 6 digits'),
+});
+
+const verifyTwoStepPinSchema = z.object({
+  userId: z.string().uuid(),
+  pin: z.string().length(6).regex(/^\d{6}$/, 'PIN must be exactly 6 digits'),
+});
 
 export const authController = {
   // Step 1: Send OTP (works for both register and login)
@@ -139,6 +155,88 @@ export const authController = {
       res.status(204).send();
     } catch (err) {
       console.error('Logout all error:', err);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  },
+
+  async enableTwoStep(req: Request, res: Response): Promise<void> {
+    if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
+    const parse = enableTwoStepSchema.safeParse(req.body);
+    if (!parse.success) {
+      res.status(400).json({ error: 'Validation failed', details: parse.error.format() });
+      return;
+    }
+    const { pin, hint } = parse.data;
+    try {
+      const pinHash = await bcrypt.hash(pin, 10);
+      await execute(
+        `UPDATE users SET two_step_pin_hash = $1, two_step_hint = $2, two_step_enabled_at = NOW() WHERE id = $3`,
+        [pinHash, hint ?? null, req.user.sub],
+      );
+      res.status(200).json({ success: true });
+    } catch (err) {
+      console.error('Enable two-step error:', err);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  },
+
+  async disableTwoStep(req: Request, res: Response): Promise<void> {
+    if (!req.user) { res.status(401).json({ error: 'Unauthorized' }); return; }
+    const parse = disableTwoStepSchema.safeParse(req.body);
+    if (!parse.success) {
+      res.status(400).json({ error: 'Validation failed', details: parse.error.format() });
+      return;
+    }
+    const { pin } = parse.data;
+    try {
+      const rows = await query<{ two_step_pin_hash: string | null }>(
+        `SELECT two_step_pin_hash FROM users WHERE id = $1`,
+        [req.user.sub],
+      );
+      if (!rows.length || !rows[0].two_step_pin_hash) {
+        res.status(400).json({ error: 'Two-step verification is not enabled' });
+        return;
+      }
+      const valid = await bcrypt.compare(pin, rows[0].two_step_pin_hash);
+      if (!valid) {
+        res.status(401).json({ error: 'Invalid PIN' });
+        return;
+      }
+      await execute(
+        `UPDATE users SET two_step_pin_hash = NULL, two_step_hint = NULL, two_step_enabled_at = NULL WHERE id = $1`,
+        [req.user.sub],
+      );
+      res.status(200).json({ success: true });
+    } catch (err) {
+      console.error('Disable two-step error:', err);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  },
+
+  async verifyTwoStepPin(req: Request, res: Response): Promise<void> {
+    const parse = verifyTwoStepPinSchema.safeParse(req.body);
+    if (!parse.success) {
+      res.status(400).json({ error: 'Validation failed', details: parse.error.format() });
+      return;
+    }
+    const { userId, pin } = parse.data;
+    try {
+      const rows = await query<{ two_step_pin_hash: string | null }>(
+        `SELECT two_step_pin_hash FROM users WHERE id = $1`,
+        [userId],
+      );
+      if (!rows.length || !rows[0].two_step_pin_hash) {
+        res.status(400).json({ error: 'Two-step verification is not enabled for this user' });
+        return;
+      }
+      const valid = await bcrypt.compare(pin, rows[0].two_step_pin_hash);
+      if (!valid) {
+        res.status(401).json({ error: 'Invalid PIN' });
+        return;
+      }
+      res.status(200).json({ verified: true });
+    } catch (err) {
+      console.error('Verify two-step PIN error:', err);
       res.status(500).json({ error: 'Internal server error' });
     }
   },

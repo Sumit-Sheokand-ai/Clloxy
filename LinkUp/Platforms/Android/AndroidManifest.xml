@@ -6,7 +6,8 @@
         android:icon="@mipmap/clloxy_icon"
         android:roundIcon="@mipmap/clloxy_icon"
         android:supportsRtl="true"
-        android:label="Clloxy">
+        android:label="Clloxy"
+        android:networkSecurityConfig="@xml/network_security_config">
         <activity
             android:name="com.linkup.app.MainActivity"
             android:exported="true"

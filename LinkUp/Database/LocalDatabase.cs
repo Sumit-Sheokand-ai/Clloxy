@@ -43,6 +43,7 @@ namespace LinkUp.Database
                 await _db.CreateTableAsync<LocalMessage>();
                 await _db.CreateTableAsync<LocalConversation>();
                 await _db.CreateTableAsync<SignalSessionRecord>();
+                await _db.CreateTableAsync<OutboxMessage>();
 
                 return _db;
             }
@@ -74,6 +75,24 @@ namespace LinkUp.Database
             var keyHex = Convert.ToHexString(derivedKey);
             await _secureStorage.SetAsync(Constants.SqlCipherKeyKey, keyHex);
             return keyHex;
+        }
+
+        /// <summary>Close the DB connection without deleting data (for backup/restore).</summary>
+        public async Task CloseAsync()
+        {
+            await _initLock.WaitAsync();
+            try
+            {
+                if (_db != null)
+                {
+                    await _db.CloseAsync();
+                    _db = null;
+                }
+            }
+            finally
+            {
+                _initLock.Release();
+            }
         }
 
         public async Task WipeAndRecreateAsync()

@@ -6,20 +6,42 @@
     x:Class="LinkUp.Pages.Auth.VerificationPage"
     x:DataType="vm:VerificationViewModel"
     Title=""
-    Shell.NavBarIsVisible="False"
-    BackgroundColor="{StaticResource Background}">
+    Shell.NavBarIsVisible="False">
+
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+            <GradientStop Color="#160F30" Offset="0" />
+            <GradientStop Color="#0C0B16" Offset="0.55" />
+            <GradientStop Color="#0A0A14" Offset="1" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
 
     <ScrollView>
-        <VerticalStackLayout Padding="32,56,32,40" Spacing="0" VerticalOptions="Center">
+        <VerticalStackLayout Padding="28,60,28,44" Spacing="0" VerticalOptions="Center">
 
-            <!-- Clloxy Logo -->
-            <Image
-                Source="clloxy_logo.png"
-                WidthRequest="84"
-                HeightRequest="84"
-                HorizontalOptions="Center"
-                Aspect="AspectFit"
-                Margin="0,0,0,36" />
+            <!-- Logo with ambient glow -->
+            <Grid HorizontalOptions="Center" WidthRequest="140" HeightRequest="128" Margin="0,0,0,8">
+                <Ellipse
+                    WidthRequest="120"
+                    HeightRequest="120"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Opacity="0.15">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                            <GradientStop Color="{StaticResource Primary}" Offset="0" />
+                            <GradientStop Color="Transparent" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Image
+                    Source="clloxy_logo.png"
+                    WidthRequest="76"
+                    HeightRequest="76"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Aspect="AspectFit" />
+            </Grid>
 
             <Label
                 Text="Verify your number"
@@ -32,141 +54,145 @@
                 Style="{StaticResource SubtitleLabel}"
                 HorizontalOptions="Center"
                 HorizontalTextAlignment="Center"
-                Margin="0,0,0,40" />
+                Margin="0,0,0,32" />
 
-            <!-- 6-box OTP Input -->
-            <HorizontalStackLayout
-                HorizontalOptions="Center"
-                Spacing="10"
-                Margin="0,0,0,6">
+            <!-- Glass card for OTP -->
+            <Border Style="{StaticResource GlassCardStyle}" Margin="0,0,0,0">
+                <VerticalStackLayout Spacing="0">
 
-                <Border x:Name="OtpBox1" Style="{StaticResource OtpBoxStyle}">
-                    <Entry x:Name="OtpEntry1"
-                           MaxLength="1" Keyboard="Numeric"
-                           HorizontalTextAlignment="Center" VerticalOptions="Center"
-                           FontSize="26" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TextPrimary}"
-                           BackgroundColor="Transparent"
-                           HeightRequest="58" WidthRequest="46" />
-                </Border>
+                    <!-- 6-box OTP Input -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="10" Margin="0,0,0,6">
 
-                <Border x:Name="OtpBox2" Style="{StaticResource OtpBoxStyle}">
-                    <Entry x:Name="OtpEntry2"
-                           MaxLength="1" Keyboard="Numeric"
-                           HorizontalTextAlignment="Center" VerticalOptions="Center"
-                           FontSize="26" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TextPrimary}"
-                           BackgroundColor="Transparent"
-                           HeightRequest="58" WidthRequest="46" />
-                </Border>
+                        <Border x:Name="OtpBox1" Style="{StaticResource OtpBoxStyle}">
+                            <Entry x:Name="OtpEntry1"
+                                   MaxLength="1" Keyboard="Numeric"
+                                   HorizontalTextAlignment="Center" VerticalOptions="Center"
+                                   FontSize="26" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   BackgroundColor="Transparent"
+                                   HeightRequest="58" WidthRequest="46" />
+                        </Border>
 
-                <Border x:Name="OtpBox3" Style="{StaticResource OtpBoxStyle}">
-                    <Entry x:Name="OtpEntry3"
-                           MaxLength="1" Keyboard="Numeric"
-                           HorizontalTextAlignment="Center" VerticalOptions="Center"
-                           FontSize="26" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TextPrimary}"
-                           BackgroundColor="Transparent"
-                           HeightRequest="58" WidthRequest="46" />
-                </Border>
+                        <Border x:Name="OtpBox2" Style="{StaticResource OtpBoxStyle}">
+                            <Entry x:Name="OtpEntry2"
+                                   MaxLength="1" Keyboard="Numeric"
+                                   HorizontalTextAlignment="Center" VerticalOptions="Center"
+                                   FontSize="26" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   BackgroundColor="Transparent"
+                                   HeightRequest="58" WidthRequest="46" />
+                        </Border>
 
-                <Border x:Name="OtpBox4" Style="{StaticResource OtpBoxStyle}">
-                    <Entry x:Name="OtpEntry4"
-                           MaxLength="1" Keyboard="Numeric"
-                           HorizontalTextAlignment="Center" VerticalOptions="Center"
-                           FontSize="26" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TextPrimary}"
-                           BackgroundColor="Transparent"
-                           HeightRequest="58" WidthRequest="46" />
-                </Border>
+                        <Border x:Name="OtpBox3" Style="{StaticResource OtpBoxStyle}">
+                            <Entry x:Name="OtpEntry3"
+                                   MaxLength="1" Keyboard="Numeric"
+                                   HorizontalTextAlignment="Center" VerticalOptions="Center"
+                                   FontSize="26" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   BackgroundColor="Transparent"
+                                   HeightRequest="58" WidthRequest="46" />
+                        </Border>
 
-                <Border x:Name="OtpBox5" Style="{StaticResource OtpBoxStyle}">
-                    <Entry x:Name="OtpEntry5"
-                           MaxLength="1" Keyboard="Numeric"
-                           HorizontalTextAlignment="Center" VerticalOptions="Center"
-                           FontSize="26" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TextPrimary}"
-                           BackgroundColor="Transparent"
-                           HeightRequest="58" WidthRequest="46" />
-                </Border>
+                        <Border x:Name="OtpBox4" Style="{StaticResource OtpBoxStyle}">
+                            <Entry x:Name="OtpEntry4"
+                                   MaxLength="1" Keyboard="Numeric"
+                                   HorizontalTextAlignment="Center" VerticalOptions="Center"
+                                   FontSize="26" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   BackgroundColor="Transparent"
+                                   HeightRequest="58" WidthRequest="46" />
+                        </Border>
 
-                <Border x:Name="OtpBox6" Style="{StaticResource OtpBoxStyle}">
-                    <Entry x:Name="OtpEntry6"
-                           MaxLength="1" Keyboard="Numeric"
-                           HorizontalTextAlignment="Center" VerticalOptions="Center"
-                           FontSize="26" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TextPrimary}"
-                           BackgroundColor="Transparent"
-                           HeightRequest="58" WidthRequest="46" />
-                </Border>
+                        <Border x:Name="OtpBox5" Style="{StaticResource OtpBoxStyle}">
+                            <Entry x:Name="OtpEntry5"
+                                   MaxLength="1" Keyboard="Numeric"
+                                   HorizontalTextAlignment="Center" VerticalOptions="Center"
+                                   FontSize="26" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   BackgroundColor="Transparent"
+                                   HeightRequest="58" WidthRequest="46" />
+                        </Border>
 
-            </HorizontalStackLayout>
+                        <Border x:Name="OtpBox6" Style="{StaticResource OtpBoxStyle}">
+                            <Entry x:Name="OtpEntry6"
+                                   MaxLength="1" Keyboard="Numeric"
+                                   HorizontalTextAlignment="Center" VerticalOptions="Center"
+                                   FontSize="26" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   BackgroundColor="Transparent"
+                                   HeightRequest="58" WidthRequest="46" />
+                        </Border>
 
-            <!-- Error message -->
-            <Label
-                Text="{Binding ErrorMessage}"
-                TextColor="{StaticResource Error}"
-                FontSize="13"
-                HorizontalTextAlignment="Center"
-                IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToBoolConverter}}"
-                Margin="0,10,0,0" />
+                    </HorizontalStackLayout>
 
-            <!-- Verify button -->
-            <Button
-                Text="Verify Code"
-                Command="{Binding VerifyCommand}"
-                HeightRequest="54"
-                Margin="0,24,0,0">
-                <Button.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
-                        <GradientStop Color="{StaticResource PrimaryLight}" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Button.Background>
-            </Button>
+                    <!-- Error message -->
+                    <Label
+                        Text="{Binding ErrorMessage}"
+                        TextColor="{StaticResource Error}"
+                        FontSize="13"
+                        HorizontalTextAlignment="Center"
+                        IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToBoolConverter}}"
+                        Margin="0,10,0,0" />
 
-            <ActivityIndicator
-                IsRunning="{Binding IsLoading}"
-                IsVisible="{Binding IsLoading}"
-                HorizontalOptions="Center"
-                Margin="0,12,0,0" />
+                    <!-- Verify button -->
+                    <Button
+                        Text="Verify Code"
+                        Command="{Binding VerifyCommand}"
+                        HeightRequest="54"
+                        Margin="0,22,0,0">
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource PrimaryLight}" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Button.Background>
+                    </Button>
 
-            <!-- Resend row -->
-            <HorizontalStackLayout HorizontalOptions="Center" Spacing="6" Margin="0,24,0,0">
-                <Label
-                    Text="Didn't receive it?"
-                    Style="{StaticResource SubtitleLabel}"
-                    FontSize="14"
-                    VerticalOptions="Center" />
+                    <ActivityIndicator
+                        IsRunning="{Binding IsLoading}"
+                        IsVisible="{Binding IsLoading}"
+                        HorizontalOptions="Center"
+                        Margin="0,10,0,0" />
 
-                <Label
-                    IsVisible="{Binding CanResend, Converter={StaticResource InvertedBoolConverter}}"
-                    VerticalOptions="Center"
-                    TextColor="{StaticResource TextSecondary}"
-                    FontSize="14">
-                    <Label.FormattedText>
-                        <FormattedString>
-                            <Span Text="Resend in " />
-                            <Span
-                                Text="{Binding ResendCountdown}"
-                                FontAttributes="Bold"
-                                TextColor="{StaticResource Primary}" />
-                            <Span Text="s" />
-                        </FormattedString>
-                    </Label.FormattedText>
-                </Label>
+                    <!-- Resend row -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="6" Margin="0,20,0,0">
+                        <Label
+                            Text="Didn't receive it?"
+                            Style="{StaticResource SubtitleLabel}"
+                            FontSize="14"
+                            VerticalOptions="Center" />
 
-                <Button
-                    Text="Resend"
-                    Command="{Binding ResendCommand}"
-                    IsVisible="{Binding CanResend}"
-                    BackgroundColor="Transparent"
-                    TextColor="{StaticResource Primary}"
-                    FontFamily="OpenSansSemibold"
-                    FontSize="14"
-                    Padding="4,0"
-                    HeightRequest="36" />
-            </HorizontalStackLayout>
+                        <Label
+                            IsVisible="{Binding CanResend, Converter={StaticResource InvertedBoolConverter}}"
+                            VerticalOptions="Center"
+                            TextColor="{StaticResource TextSecondary}"
+                            FontSize="14">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="Resend in " />
+                                    <Span
+                                        Text="{Binding ResendCountdown}"
+                                        FontAttributes="Bold"
+                                        TextColor="{StaticResource Primary}" />
+                                    <Span Text="s" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+
+                        <Button
+                            Text="Resend"
+                            Command="{Binding ResendCommand}"
+                            IsVisible="{Binding CanResend}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Primary}"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="14"
+                            Padding="4,0"
+                            HeightRequest="36" />
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Security note -->
             <Label
@@ -175,8 +201,8 @@
                 HorizontalTextAlignment="Center"
                 FontSize="11"
                 TextColor="{StaticResource TextSecondary}"
-                Opacity="0.55"
-                Margin="0,28,0,0" />
+                Opacity="0.5"
+                Margin="0,20,0,0" />
 
         </VerticalStackLayout>
     </ScrollView>

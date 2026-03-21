@@ -6,11 +6,8 @@ namespace LinkUp
         public const string AppName = "Clloxy";
         public const string AppDomain = "clloxy.com";
 
-        // Update to your actual backend URL (use https://api.clloxy.com in production)
-        public const string ApiBaseUrl = "http://localhost:3000";
-
-        // WebSocket endpoint (use wss://api.clloxy.com in production)
-        public const string WsBaseUrl = "ws://localhost:3000";
+        public const string ApiBaseUrl = "https://clloxy-production.up.railway.app";
+        public const string WsBaseUrl  = "wss://clloxy-production.up.railway.app";
 
         // SecureStorage keys
         public const string AccessTokenKey = "auth.access_token";
@@ -43,6 +40,9 @@ namespace LinkUp
         public const string PrefChatWallpaper = "pref.chat_wallpaper"; // preset name or file path
         public const string PrefAutoDownloadWifi = "pref.auto_download_wifi";
         public const string PrefAutoDownloadMobile = "pref.auto_download_mobile";
+
+        // Contact discovery
+        public const string? PhoneHashPepper = null; // Set via secure config in production
 
         // Media
         public const long MaxMediaBytes = 100L * 1024 * 1024; // 100 MB

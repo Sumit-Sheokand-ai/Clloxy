@@ -6,28 +6,53 @@
     x:Class="LinkUp.Pages.Auth.PhoneEntryPage"
     x:DataType="vm:PhoneEntryViewModel"
     Title=""
-    Shell.NavBarIsVisible="False"
-    BackgroundColor="{StaticResource Background}">
+    Shell.NavBarIsVisible="False">
+
+    <!-- Deep radial-to-linear cinematic background -->
+    <ContentPage.Background>
+        <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+            <GradientStop Color="#160F30" Offset="0" />
+            <GradientStop Color="#0C0B16" Offset="0.55" />
+            <GradientStop Color="#0A0A14" Offset="1" />
+        </LinearGradientBrush>
+    </ContentPage.Background>
 
     <ScrollView>
-        <VerticalStackLayout Padding="32,52,32,40" Spacing="0">
+        <VerticalStackLayout Padding="28,56,28,44" Spacing="0">
 
-            <!-- Clloxy Logo -->
-            <Image
-                Source="clloxy_logo.png"
-                WidthRequest="96"
-                HeightRequest="96"
-                HorizontalOptions="Center"
-                Aspect="AspectFit"
-                Margin="0,0,0,20" />
+            <!-- Logo with ambient glow -->
+            <Grid HorizontalOptions="Center" WidthRequest="160" HeightRequest="148" Margin="0,0,0,4">
+                <!-- Glow halo -->
+                <Ellipse
+                    WidthRequest="148"
+                    HeightRequest="148"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Opacity="0.18">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush Center="0.5,0.5" Radius="0.5">
+                            <GradientStop Color="{StaticResource Primary}" Offset="0" />
+                            <GradientStop Color="Transparent" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Image
+                    Source="clloxy_logo.png"
+                    WidthRequest="88"
+                    HeightRequest="88"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center"
+                    Aspect="AspectFit" />
+            </Grid>
 
             <!-- App name -->
             <Label
                 Text="Clloxy"
                 HorizontalOptions="Center"
                 FontFamily="OpenSansSemibold"
-                FontSize="36"
+                FontSize="34"
                 TextColor="{StaticResource TextPrimary}"
+                CharacterSpacing="0.5"
                 Margin="0,0,0,6" />
 
             <Label
@@ -35,113 +60,140 @@
                 HorizontalOptions="Center"
                 Style="{StaticResource SubtitleLabel}"
                 FontSize="14"
-                Margin="0,0,0,48" />
+                Margin="0,0,0,32" />
 
-            <!-- Mode heading -->
-            <Label
-                Text="{Binding IsNewUser, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Create your account|Welcome back'}"
-                FontSize="22"
-                FontFamily="OpenSansSemibold"
-                TextColor="{StaticResource TextPrimary}"
-                Margin="0,0,0,28" />
+            <!-- Glass form card -->
+            <Border Style="{StaticResource GlassCardStyle}" Margin="0,0,0,14">
+                <VerticalStackLayout Spacing="0">
 
-            <!-- Display name (register only) -->
-            <VerticalStackLayout
-                IsVisible="{Binding IsNewUser}"
-                Spacing="8"
-                Margin="0,0,0,16">
-                <Label
-                    Text="YOUR NAME"
-                    Style="{StaticResource SectionHeaderStyle}" />
-                <Border Style="{StaticResource InputBorderStyle}">
-                    <Entry
-                        Text="{Binding DisplayName}"
-                        Placeholder="Full name"
-                        Keyboard="Text"
-                        ReturnType="Next"
-                        HeightRequest="52"
-                        Margin="16,0" />
-                </Border>
-            </VerticalStackLayout>
+                    <!-- Mode heading -->
+                    <Label
+                        Text="{Binding IsNewUser, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Create your account|Welcome back'}"
+                        FontSize="21"
+                        FontFamily="OpenSansSemibold"
+                        TextColor="{StaticResource TextPrimary}"
+                        Margin="0,0,0,22" />
 
-            <!-- Phone number -->
-            <VerticalStackLayout Spacing="8" Margin="0,0,0,4">
+                    <!-- Display name (register only) -->
+                    <VerticalStackLayout
+                        IsVisible="{Binding IsNewUser}"
+                        Spacing="8"
+                        Margin="0,0,0,16">
+                        <Label Text="YOUR NAME" Style="{StaticResource SectionHeaderStyle}" />
+                        <Border Style="{StaticResource InputBorderStyle}">
+                            <Entry
+                                Text="{Binding DisplayName}"
+                                Placeholder="Full name"
+                                Keyboard="Text"
+                                ReturnType="Next"
+                                HeightRequest="52"
+                                Margin="16,0" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Phone number with country picker -->
+                    <VerticalStackLayout Spacing="8" Margin="0,0,0,4">
+                        <Label Text="PHONE NUMBER" Style="{StaticResource SectionHeaderStyle}" />
+                        <Border Style="{StaticResource InputBorderStyle}">
+                            <Grid ColumnDefinitions="130,1,*" HeightRequest="52">
+                                <Picker
+                                    Grid.Column="0"
+                                    ItemsSource="{Binding Countries}"
+                                    SelectedItem="{Binding SelectedCountry}"
+                                    WidthRequest="130"
+                                    VerticalOptions="Center"
+                                    TextColor="{StaticResource TextPrimary}"
+                                    Margin="8,0,4,0" />
+                                <BoxView
+                                    Grid.Column="1"
+                                    WidthRequest="1"
+                                    BackgroundColor="{StaticResource InputBorder}"
+                                    VerticalOptions="Fill"
+                                    Margin="0,10" />
+                                <Entry
+                                    Grid.Column="2"
+                                    Text="{Binding LocalNumber}"
+                                    Placeholder="Phone number"
+                                    Keyboard="Numeric"
+                                    ReturnType="Done"
+                                    HeightRequest="52"
+                                    Margin="12,0"
+                                    ReturnCommand="{Binding ContinueCommand}" />
+                            </Grid>
+                        </Border>
+                        <Label
+                            Text="Select country · enter local number only"
+                            Style="{StaticResource SubtitleLabel}"
+                            FontSize="11"
+                            Margin="2,0,0,0" />
+                    </VerticalStackLayout>
+
+                    <!-- Error -->
+                    <Label
+                        Text="{Binding ErrorMessage}"
+                        TextColor="{StaticResource Error}"
+                        FontSize="13"
+                        IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToBoolConverter}}"
+                        Margin="0,10,0,0" />
+
+                    <!-- Continue button -->
+                    <Button
+                        Text="{Binding IsNewUser, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Continue|Sign In'}"
+                        Command="{Binding ContinueCommand}"
+                        Margin="0,20,0,0"
+                        HeightRequest="54">
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource PrimaryLight}" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Button.Background>
+                    </Button>
+
+                    <!-- Loading -->
+                    <ActivityIndicator
+                        IsRunning="{Binding IsLoading}"
+                        IsVisible="{Binding IsLoading}"
+                        HorizontalOptions="Center"
+                        Margin="0,10,0,0" />
+
+                    <!-- Toggle mode -->
+                    <HorizontalStackLayout HorizontalOptions="Center" Spacing="6" Margin="0,18,0,0">
+                        <Label
+                            Text="{Binding IsNewUser, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Already have an account?|New to Clloxy?'}"
+                            Style="{StaticResource SubtitleLabel}"
+                            FontSize="14"
+                            VerticalOptions="Center" />
+                        <Label
+                            Text="{Binding IsNewUser, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Sign in|Create account'}"
+                            TextColor="{StaticResource Primary}"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="14"
+                            VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ToggleModeCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </HorizontalStackLayout>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Security badge -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="6" Margin="0,4,0,0">
                 <Label
-                    Text="PHONE NUMBER"
-                    Style="{StaticResource SectionHeaderStyle}" />
-                <Border Style="{StaticResource InputBorderStyle}">
-                    <Entry
-                        Text="{Binding PhoneNumber}"
-                        Placeholder="+1 555 000 0000"
-                        Keyboard="Telephone"
-                        ReturnType="Done"
-                        HeightRequest="52"
-                        Margin="16,0"
-                        ReturnCommand="{Binding ContinueCommand}" />
-                </Border>
-                <Label
-                    Text="Include country code — e.g. +1 for US, +44 for UK"
-                    Style="{StaticResource SubtitleLabel}"
+                    Text="&#x1F512;"
                     FontSize="11"
-                    Margin="2,0,0,0" />
-            </VerticalStackLayout>
-
-            <!-- Error -->
-            <Label
-                Text="{Binding ErrorMessage}"
-                TextColor="{StaticResource Error}"
-                FontSize="13"
-                IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToBoolConverter}}"
-                Margin="0,12,0,0" />
-
-            <!-- Continue button -->
-            <Button
-                Text="{Binding IsNewUser, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Continue|Sign In'}"
-                Command="{Binding ContinueCommand}"
-                Margin="0,28,0,0">
-                <Button.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
-                        <GradientStop Color="{StaticResource PrimaryLight}" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Button.Background>
-            </Button>
-
-            <!-- Loading -->
-            <ActivityIndicator
-                IsRunning="{Binding IsLoading}"
-                IsVisible="{Binding IsLoading}"
-                HorizontalOptions="Center"
-                Margin="0,12,0,0" />
-
-            <!-- Toggle mode -->
-            <HorizontalStackLayout HorizontalOptions="Center" Spacing="6" Margin="0,28,0,0">
-                <Label
-                    Text="{Binding IsNewUser, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Already have an account?|New to Clloxy?'}"
-                    Style="{StaticResource SubtitleLabel}"
-                    FontSize="14"
+                    TextColor="{StaticResource TextSecondary}"
+                    Opacity="0.5"
                     VerticalOptions="Center" />
                 <Label
-                    Text="{Binding IsNewUser, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Sign in|Create account'}"
-                    TextColor="{StaticResource Primary}"
-                    FontFamily="OpenSansSemibold"
-                    FontSize="14"
-                    VerticalOptions="Center">
-                    <Label.GestureRecognizers>
-                        <TapGestureRecognizer Command="{Binding ToggleModeCommand}" />
-                    </Label.GestureRecognizers>
-                </Label>
+                    Text="End-to-end encrypted · Your messages stay private"
+                    HorizontalOptions="Center"
+                    FontSize="11"
+                    TextColor="{StaticResource TextSecondary}"
+                    Opacity="0.5" />
             </HorizontalStackLayout>
-
-            <!-- Security note -->
-            <Label
-                Text="End-to-end encrypted · Your messages stay private"
-                HorizontalOptions="Center"
-                HorizontalTextAlignment="Center"
-                FontSize="11"
-                TextColor="{StaticResource TextSecondary}"
-                Opacity="0.55"
-                Margin="0,32,0,0" />
 
         </VerticalStackLayout>
     </ScrollView>

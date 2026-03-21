@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Chat"
+    x:Class="LinkUp.Pages.Main.SafetyNumberPage"
+    x:DataType="vm:SafetyNumberViewModel"
+    Title="Encryption"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="24" Padding="24,20">
+
+            <!-- Lock icon -->
+            <Border
+                StrokeShape="Ellipse" StrokeThickness="0"
+                WidthRequest="80" HeightRequest="80"
+                HorizontalOptions="Center">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#3A3480" Offset="0.0" />
+                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Label Text="🔐" FontSize="36" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+
+            <Label
+                Text="{Binding PeerName, StringFormat='Your messages with {0} are end-to-end encrypted.'}"
+                FontSize="16" TextColor="{StaticResource TextPrimary}"
+                HorizontalTextAlignment="Center" HorizontalOptions="Center" />
+
+            <Label
+                Text="If the safety numbers below match on both devices, your conversation is secure."
+                FontSize="13" TextColor="{StaticResource TextSecondary}"
+                HorizontalTextAlignment="Center" HorizontalOptions="Center" />
+
+            <!-- Safety number display -->
+            <Border
+                BackgroundColor="{StaticResource Surface}"
+                StrokeShape="RoundRectangle 16"
+                StrokeThickness="1"
+                Stroke="{StaticResource GlassBorder}"
+                Padding="20,16">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="SAFETY NUMBER"
+                           FontSize="10" FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource TextSecondary}"
+                           CharacterSpacing="1.5"
+                           HorizontalTextAlignment="Center" />
+                    <Label
+                        Text="{Binding SafetyNumber}"
+                        FontSize="16" FontFamily="OpenSansRegular"
+                        TextColor="{StaticResource TextPrimary}"
+                        CharacterSpacing="2"
+                        HorizontalTextAlignment="Center"
+                        LineBreakMode="CharacterWrap" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Verified badge -->
+            <Border
+                IsVisible="{Binding IsVerified}"
+                BackgroundColor="#1A4CAF"
+                StrokeShape="RoundRectangle 12"
+                StrokeThickness="0"
+                Padding="16,10">
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                    <Label Text="✓" FontSize="16" TextColor="#4CAF50" VerticalOptions="Center" />
+                    <Label Text="Verified" FontFamily="OpenSansSemibold"
+                           FontSize="14" TextColor="#4CAF50" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- Verify button -->
+            <Button
+                Text="{Binding IsVerified, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Verified ✓|Mark as Verified'}"
+                Command="{Binding MarkVerifiedCommand}"
+                BackgroundColor="{StaticResource Primary}"
+                TextColor="White"
+                CornerRadius="24"
+                HeightRequest="48"
+                FontFamily="OpenSansSemibold" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="LinkUp.Controls.InAppNotificationBanner"
+    x:Name="BannerControl">
+
+    <Border
+        BackgroundColor="{StaticResource Surface}"
+        StrokeShape="RoundRectangle 14"
+        StrokeThickness="1"
+        Stroke="{StaticResource GlassBorder}"
+        Padding="14,10"
+        Margin="12,0">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer
+                Command="{Binding Source={x:Reference BannerControl}, Path=TapCommand}" />
+        </Border.GestureRecognizers>
+        <Grid ColumnDefinitions="44,*" ColumnSpacing="12">
+            <!-- Avatar -->
+            <Border
+                Grid.Column="0"
+                StrokeShape="Ellipse"
+                StrokeThickness="0"
+                WidthRequest="40" HeightRequest="40"
+                HorizontalOptions="Center" VerticalOptions="Center">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#3A3480" Offset="0.0" />
+                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Label
+                    Text="{Binding Source={x:Reference BannerControl}, Path=SenderInitial}"
+                    TextColor="White"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="16"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center" />
+            </Border>
+
+            <!-- Content -->
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                <Label
+                    Text="{Binding Source={x:Reference BannerControl}, Path=SenderName}"
+                    TextColor="{StaticResource TextPrimary}"
+                    FontFamily="OpenSansSemibold"
+                    FontSize="14"
+                    MaxLines="1" LineBreakMode="TailTruncation" />
+                <Label
+                    Text="{Binding Source={x:Reference BannerControl}, Path=Preview}"
+                    TextColor="{StaticResource TextSecondary}"
+                    FontSize="13"
+                    MaxLines="1" LineBreakMode="TailTruncation" />
+            </VerticalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

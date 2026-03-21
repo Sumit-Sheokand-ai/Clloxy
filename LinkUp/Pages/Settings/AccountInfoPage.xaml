@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.AccountInfoPage"
+    x:DataType="vm:AccountInfoViewModel"
+    Title="Account Info"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0" Padding="0,8">
+
+            <Label Text="ACCOUNT" FontSize="11" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource TextSecondary}" CharacterSpacing="1"
+                   Margin="16,16,16,8" />
+
+            <!-- Phone Number -->
+            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                    Margin="16,0,16,1" Padding="16,14"
+                    StrokeShape="RoundRectangle 12,12,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Label Grid.Column="0" Text="📱" FontSize="20" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Phone Number" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding PhoneNumber}" FontSize="15"
+                               TextColor="{StaticResource TextPrimary}" FontFamily="OpenSansSemibold" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Member Since -->
+            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                    Margin="16,1,16,1" Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Label Grid.Column="0" Text="📅" FontSize="20" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Member Since" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding MemberSince}" FontSize="15"
+                               TextColor="{StaticResource TextPrimary}" FontFamily="OpenSansSemibold" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Device ID -->
+            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                    Margin="16,1,16,0" Padding="16,14"
+                    StrokeShape="RoundRectangle 0,0,12,12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Label Grid.Column="0" Text="🔑" FontSize="20" VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="Device ID" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                        <Label Text="{Binding DeviceId}" FontSize="13"
+                               TextColor="{StaticResource TextPrimary}"
+                               LineBreakMode="MiddleTruncation" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <Label Text="ACTIONS" FontSize="11" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource TextSecondary}" CharacterSpacing="1"
+                   Margin="16,24,16,8" />
+
+            <!-- Change Number -->
+            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                    Margin="16,0,16,1" Padding="16,14"
+                    StrokeShape="RoundRectangle 12,12,0,0">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ChangeNumberCommand}" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Label Grid.Column="0" Text="🔄" FontSize="20" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="Change Number" FontSize="15"
+                           TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                    <Label Grid.Column="2" Text="›" FontSize="20"
+                           TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Delete Account -->
+            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                    Margin="16,1,16,0" Padding="16,14"
+                    StrokeShape="RoundRectangle 0,0,12,12">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding DeleteAccountCommand}" />
+                </Border.GestureRecognizers>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Label Grid.Column="0" Text="🗑️" FontSize="20" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="Delete Account"
+                           FontSize="15" TextColor="#FF6B6B" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

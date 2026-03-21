@@ -66,6 +66,14 @@ namespace LinkUp
 
         private async Task NavigateBasedOnAuthStateAsync()
         {
+            // Show onboarding on first launch (Phase Z1)
+            bool onboardingDone = Preferences.Default.Get("onboarding_done", false);
+            if (!onboardingDone)
+            {
+                await Shell.Current.GoToAsync("Onboarding");
+                return;
+            }
+
             var hasValidTokens = await _authService.HasValidSessionAsync();
             if (Current?.Windows.FirstOrDefault()?.Page is AppShell shell)
             {

@@ -27,8 +27,27 @@ namespace LinkUp.Services
         public event Action<string, string>? CallAnswered;
         public event Action<string, string>? IceCandidate;
         public event Action<string>? CallEnded;
+        public event Action<string, string, string, string, string?>? GroupMessageReceived; // groupId, senderId, msgId, ciphertext, replyToId
+
+        // Phase 15 — new WS events
+        public event Action<string, string, DateTime>? MessageEdited;           // msgId, newCiphertext, editedAt
+        public event Action<string, string, string?, string>? ReactionUpdated;  // msgId, userId, emoji, action
+        public event Action<string, string>? MessageDeleted;                    // msgId, deletedBy
+        public event Action<string, string>? GroupMemberLeft;                   // groupId, userId
+        public event Action<string, string, string>? StatusReactionReceived;    // statusId, reactorId, emoji
+        public event Action<string, string, string, bool>? GroupCallIncoming;   // groupId, callId, callerId, isVideo
+        public event Action<string, double, double>? LiveLocationUpdate;        // locationId, lat, lng
+        public event Action<string, string, string>? ChannelPostReceived;       // channelId, postId, ciphertext
+        public event Action<string, string?, string>? TypingUpdate;             // userId, groupId (null=direct), status
+        public event Action<bool>? ConnectionStatusChanged;                     // isConnected
 
         public bool IsConnected => _ws?.State == WebSocketState.Open;
+
+        // Heartbeat
+        private IDispatcherTimer? _pingTimer;
+        private DateTime _lastPong = DateTime.UtcNow;
+        private const int PingIntervalSeconds = 25;
+        private const int PongTimeoutSeconds = 5;
 
         public WebSocketService(ISecureStorageService secureStorage)
         {
@@ -57,12 +76,43 @@ namespace LinkUp.Services
             {
                 await _ws.ConnectAsync(wsUri, CancellationToken.None);
                 _reconnectDelay = 2000; // reset on success
+                _lastPong = DateTime.UtcNow;
                 System.Diagnostics.Debug.WriteLine("[WS] Connected");
+                MainThread.BeginInvokeOnMainThread(() =>
+                {
+                    ConnectionStatusChanged?.Invoke(true);
+                    StartHeartbeat();
+                });
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"[WS] Connect failed: {ex.Message}");
+                MainThread.BeginInvokeOnMainThread(() => ConnectionStatusChanged?.Invoke(false));
             }
+        }
+
+        private void StartHeartbeat()
+        {
+            _pingTimer?.Stop();
+            _pingTimer = Application.Current?.Dispatcher.CreateTimer();
+            if (_pingTimer == null) return;
+            _pingTimer.Interval = TimeSpan.FromSeconds(PingIntervalSeconds);
+            _pingTimer.Tick += async (_, _) =>
+            {
+                if (!IsConnected) return;
+                try
+                {
+                    await SendAsync("ping", new { });
+                    await Task.Delay(TimeSpan.FromSeconds(PongTimeoutSeconds));
+                    if (DateTime.UtcNow - _lastPong > TimeSpan.FromSeconds(PingIntervalSeconds + PongTimeoutSeconds))
+                    {
+                        System.Diagnostics.Debug.WriteLine("[WS] Pong timeout — reconnecting");
+                        _ws?.Abort();
+                    }
+                }
+                catch { }
+            };
+            _pingTimer.Start();
         }
 
         private async Task ReceiveLoopAsync(CancellationToken ct)
@@ -74,6 +124,7 @@ namespace LinkUp.Services
                 if (_ws?.State != WebSocketState.Open)
                 {
                     // Try to reconnect
+                    MainThread.BeginInvokeOnMainThread(() => ConnectionStatusChanged?.Invoke(false));
                     await Task.Delay(_reconnectDelay, ct).ConfigureAwait(false);
                     _reconnectDelay = Math.Min(_reconnectDelay * 2, MaxReconnectDelay);
 
@@ -160,6 +211,84 @@ namespace LinkUp.Services
                         var ecallId = payload.GetProperty("callId").GetString()!;
                         MainThread.BeginInvokeOnMainThread(() => CallEnded?.Invoke(ecallId));
                         break;
+
+                    case "group:message:deliver":
+                        var gGroupId = payload.GetProperty("groupId").GetString()!;
+                        var gSenderId = payload.GetProperty("senderId").GetString()!;
+                        var gMsgId = payload.GetProperty("messageId").GetString()!;
+                        var gCipher = payload.GetProperty("ciphertext").GetString()!;
+                        var gReplyTo = payload.TryGetProperty("replyToMessageId", out var rprop) ? rprop.GetString() : null;
+                        MainThread.BeginInvokeOnMainThread(() =>
+                            GroupMessageReceived?.Invoke(gGroupId, gSenderId, gMsgId, gCipher, gReplyTo));
+                        break;
+
+                    case "message:edited":
+                        var editMsgId = payload.GetProperty("messageId").GetString()!;
+                        var editCipher = payload.GetProperty("newCiphertext").GetString()!;
+                        var editedAtStr = payload.GetProperty("editedAt").GetString()!;
+                        var editedAt = DateTime.Parse(editedAtStr, null, System.Globalization.DateTimeStyles.RoundtripKind);
+                        MainThread.BeginInvokeOnMainThread(() => MessageEdited?.Invoke(editMsgId, editCipher, editedAt));
+                        break;
+
+                    case "reaction:update":
+                        var rxMsgId = payload.GetProperty("messageId").GetString()!;
+                        var rxUserId = payload.GetProperty("userId").GetString()!;
+                        var rxEmoji = payload.TryGetProperty("emoji", out var emojiProp) ? emojiProp.GetString() : null;
+                        var rxAction = payload.GetProperty("action").GetString()!;
+                        MainThread.BeginInvokeOnMainThread(() => ReactionUpdated?.Invoke(rxMsgId, rxUserId, rxEmoji, rxAction));
+                        break;
+
+                    case "message:deleted":
+                        var delMsgId = payload.GetProperty("messageId").GetString()!;
+                        var delBy = payload.GetProperty("deletedBy").GetString()!;
+                        MainThread.BeginInvokeOnMainThread(() => MessageDeleted?.Invoke(delMsgId, delBy));
+                        break;
+
+                    case "group:member_left":
+                        var leftGroupId = payload.GetProperty("groupId").GetString()!;
+                        var leftUserId = payload.GetProperty("userId").GetString()!;
+                        MainThread.BeginInvokeOnMainThread(() => GroupMemberLeft?.Invoke(leftGroupId, leftUserId));
+                        break;
+
+                    case "status:reaction":
+                        var srStatusId = payload.GetProperty("statusId").GetString()!;
+                        var srReactorId = payload.GetProperty("reactorId").GetString()!;
+                        var srEmoji = payload.GetProperty("emoji").GetString()!;
+                        MainThread.BeginInvokeOnMainThread(() => StatusReactionReceived?.Invoke(srStatusId, srReactorId, srEmoji));
+                        break;
+
+                    case "group:call:incoming":
+                        var gcGroupId = payload.GetProperty("groupId").GetString()!;
+                        var gcCallId = payload.GetProperty("callId").GetString()!;
+                        var gcCallerId = payload.GetProperty("callerId").GetString()!;
+                        var gcIsVideo = payload.TryGetProperty("isVideo", out var gcVidProp) && gcVidProp.GetBoolean();
+                        MainThread.BeginInvokeOnMainThread(() => GroupCallIncoming?.Invoke(gcGroupId, gcCallId, gcCallerId, gcIsVideo));
+                        break;
+
+                    case "location:update":
+                        var locId = payload.GetProperty("locationId").GetString()!;
+                        var locLat = payload.GetProperty("lat").GetDouble();
+                        var locLng = payload.GetProperty("lng").GetDouble();
+                        MainThread.BeginInvokeOnMainThread(() => LiveLocationUpdate?.Invoke(locId, locLat, locLng));
+                        break;
+
+                    case "channel:post":
+                        var cpChannelId = payload.GetProperty("channelId").GetString()!;
+                        var cpPostId = payload.GetProperty("postId").GetString()!;
+                        var cpCipher = payload.GetProperty("ciphertext").GetString()!;
+                        MainThread.BeginInvokeOnMainThread(() => ChannelPostReceived?.Invoke(cpChannelId, cpPostId, cpCipher));
+                        break;
+
+                    case "typing:update":
+                        var typUserId = payload.GetProperty("userId").GetString()!;
+                        var typGroupId = payload.TryGetProperty("groupId", out var tgp) ? tgp.GetString() : null;
+                        var typStatus = payload.GetProperty("status").GetString()!;
+                        MainThread.BeginInvokeOnMainThread(() => TypingUpdate?.Invoke(typUserId, typGroupId, typStatus));
+                        break;
+
+                    case "pong":
+                        _lastPong = DateTime.UtcNow;
+                        break;
                 }
             }
             catch (Exception ex)
@@ -197,6 +326,20 @@ namespace LinkUp.Services
                 messageType,
             });
 
+        public Task SendGroupMessageAsync(
+            string groupId,
+            string ciphertextBase64,
+            string? replyToMessageId = null,
+            List<string>? mentions = null) =>
+            SendAsync("group:message:send", new
+            {
+                groupId,
+                ciphertext = ciphertextBase64,
+                messageType = "WHISPER",
+                replyToMessageId,
+                mentions,
+            });
+
         public Task InitiateCallAsync(string recipientId, string callId, string offerJson, bool videoEnabled) =>
             SendAsync("call:initiate", new { recipientId, callId, offer = offerJson, videoEnabled });
 
@@ -208,6 +351,9 @@ namespace LinkUp.Services
 
         public Task EndCallAsync(string callId) =>
             SendAsync("call:end", new { callId });
+
+        /// <summary>Generic typed frame send — used by services like LiveLocationService.</summary>
+        public Task SendFrameAsync(string type, object payload) => SendAsync(type, payload);
 
         public async Task DisconnectAsync()
         {

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="LinkUp.Pages.Main.MessageInfoPage"
+    Title="Message Info"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0" Padding="0,8">
+
+            <!-- Message preview -->
+            <Border
+                BackgroundColor="{StaticResource Surface}"
+                StrokeThickness="0"
+                Margin="16,0"
+                Padding="16,12"
+                StrokeShape="RoundRectangle 12">
+                <Label x:Name="MessagePreviewLabel"
+                       FontSize="15" TextColor="{StaticResource TextPrimary}"
+                       LineBreakMode="WordWrap" />
+            </Border>
+
+            <Label Text="DELIVERY INFO"
+                   FontSize="11" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource TextSecondary}"
+                   CharacterSpacing="1"
+                   Margin="16,20,16,8" />
+
+            <!-- Sent -->
+            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                    Margin="16,0,16,1" Padding="16,14"
+                    StrokeShape="RoundRectangle 12,12,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Label Grid.Column="0" Text="✓" FontSize="18"
+                           TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="Sent" FontSize="15"
+                           TextColor="{StaticResource TextPrimary}" Margin="12,0,0,0" VerticalOptions="Center" />
+                    <Label Grid.Column="2" x:Name="SentTimeLabel"
+                           FontSize="13" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Delivered -->
+            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                    Margin="16,1,16,1" Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Label Grid.Column="0" Text="✓✓" FontSize="16"
+                           TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="Delivered" FontSize="15"
+                           TextColor="{StaticResource TextPrimary}" Margin="12,0,0,0" VerticalOptions="Center" />
+                    <Label Grid.Column="2" x:Name="DeliveredTimeLabel"
+                           FontSize="13" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Read -->
+            <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                    Margin="16,1,16,0" Padding="16,14"
+                    StrokeShape="RoundRectangle 0,0,12,12">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Label Grid.Column="0" Text="✓✓" FontSize="16"
+                           TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                    <Label Grid.Column="1" Text="Read" FontSize="15"
+                           TextColor="{StaticResource TextPrimary}" Margin="12,0,0,0" VerticalOptions="Center" />
+                    <Label Grid.Column="2" x:Name="ReadTimeLabel"
+                           FontSize="13" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

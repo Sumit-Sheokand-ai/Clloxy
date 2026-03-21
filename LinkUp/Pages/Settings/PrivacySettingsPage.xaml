@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.PrivacySettingsPage"
+    x:DataType="vm:PrivacySettingsViewModel"
+    Title="Privacy"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+
+            <Label Text="WHO CAN SEE" Style="{StaticResource SectionHeaderStyle}" Margin="20,14,16,8" />
+
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0">
+                <VerticalStackLayout Spacing="0">
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Last Seen &amp; Online" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding LastSeenVisibility}" Style="{StaticResource SubtitleLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Column="1" ItemsSource="{Binding VisibilityOptions}"
+                                SelectedItem="{Binding LastSeenVisibility}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Profile Photo" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding ProfilePhotoVisibility}" Style="{StaticResource SubtitleLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Column="1" ItemsSource="{Binding VisibilityOptions}"
+                                SelectedItem="{Binding ProfilePhotoVisibility}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                            <Label Text="About" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding AboutVisibility}" Style="{StaticResource SubtitleLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Column="1" ItemsSource="{Binding VisibilityOptions}"
+                                SelectedItem="{Binding AboutVisibility}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Status" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding StatusVisibility}" Style="{StaticResource SubtitleLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Column="1" ItemsSource="{Binding VisibilityOptions}"
+                                SelectedItem="{Binding StatusVisibility}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <BoxView HeightRequest="10" BackgroundColor="{StaticResource Background}" />
+
+            <Label Text="MESSAGING" Style="{StaticResource SectionHeaderStyle}" Margin="20,14,16,8" />
+
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0">
+                <VerticalStackLayout Spacing="0">
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Read Receipts" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="Let others know when you've read messages" Style="{StaticResource SubtitleLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding ReadReceiptsEnabled}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Silence Unknown Callers" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="Calls from non-contacts will be silenced" Style="{StaticResource SubtitleLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding SilenceUnknownCallers}" OnColor="{StaticResource Primary}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <VerticalStackLayout Grid.Column="0" VerticalOptions="Center" Spacing="2">
+                            <Label Text="Groups" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding GroupsWhoCanAdd}" Style="{StaticResource SubtitleLabel}" FontSize="12" />
+                        </VerticalStackLayout>
+                        <Picker Grid.Column="1" ItemsSource="{Binding GroupAddOptions}"
+                                SelectedItem="{Binding GroupsWhoCanAdd}" TextColor="{StaticResource Primary}" />
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <BoxView HeightRequest="10" BackgroundColor="{StaticResource Background}" />
+
+            <Button Text="Save Privacy Settings"
+                    Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                    Margin="16,0,16,32"
+                    CornerRadius="12"
+                    FontFamily="OpenSansSemibold">
+                <Button.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Button.Background>
+            </Button>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

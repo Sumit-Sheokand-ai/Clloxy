@@ -6,6 +6,9 @@ import { AuthPayload } from '../middleware/authenticate';
 import { registerMessageHandlers } from './handlers/message.handler';
 import { registerCallHandlers } from './handlers/call.handler';
 import { registerPresenceHandlers } from './handlers/presence.handler';
+import { registerStatusHandlers } from './handlers/status.handler';
+import { registerLocationHandlers } from './handlers/location.handler';
+import { registerChannelHandlers } from './handlers/channel.handler';
 import { logger } from '../config/logger';
 
 export interface AuthenticatedWs extends WebSocket {
@@ -138,12 +141,18 @@ async function handleConnection(ws: AuthenticatedWs, req: IncomingMessage): Prom
 }
 
 function handleMessage(ws: AuthenticatedWs, type: string, payload: unknown): void {
-  if (type.startsWith('message:') || type.startsWith('reaction:')) {
+  if (type.startsWith('message:') || type.startsWith('reaction:') || type.startsWith('group:message:')) {
     registerMessageHandlers(ws, type, payload);
   } else if (type.startsWith('call:')) {
     registerCallHandlers(ws, type, payload);
   } else if (type.startsWith('typing:') || type.startsWith('presence:')) {
     registerPresenceHandlers(ws, type, payload);
+  } else if (type.startsWith('status:')) {
+    registerStatusHandlers(ws, type, payload);
+  } else if (type.startsWith('location:')) {
+    registerLocationHandlers(ws, type, payload);
+  } else if (type.startsWith('channel:')) {
+    registerChannelHandlers(ws, type, payload);
   } else {
     send(ws, 'error', { message: `Unknown message type: ${type}` });
   }

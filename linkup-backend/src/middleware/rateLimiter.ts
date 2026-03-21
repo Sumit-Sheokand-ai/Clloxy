@@ -113,6 +113,46 @@ export const preKeyBundleRateLimiter: RequestHandler = (() => {
   });
 })();
 
+// Device linking: 5 req / hour per authenticated user (QR linking is sensitive)
+export const deviceLinkRateLimiter: RequestHandler = (() => {
+  const redis = getRedis();
+  if (redis) {
+    const limiter = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(5, '1 h'),
+      prefix: 'rl:device_link',
+    });
+    return buildRedisLimiter(limiter, (req) => req.user?.sub ?? req.ip ?? 'unknown');
+  }
+  return rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many device linking attempts. Try again later.' },
+  });
+})();
+
+// Backup operations: 10 req / hour per authenticated user
+export const backupRateLimiter: RequestHandler = (() => {
+  const redis = getRedis();
+  if (redis) {
+    const limiter = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(10, '1 h'),
+      prefix: 'rl:backup',
+    });
+    return buildRedisLimiter(limiter, (req) => req.user?.sub ?? req.ip ?? 'unknown');
+  }
+  return rateLimit({
+    windowMs: 60 * 60 * 1000,
+    max: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many backup requests. Try again later.' },
+  });
+})();
+
 // OTP verify: 5 attempts / 5 min per IP AND per phone number (defeats VPN rotation)
 export const otpVerifyRateLimiter: RequestHandler = (() => {
   const redis = getRedis();

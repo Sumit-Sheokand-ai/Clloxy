@@ -9,11 +9,13 @@ using LinkUp.ViewModels.Chat;
 using LinkUp.ViewModels.Call;
 using LinkUp.ViewModels.Group;
 using LinkUp.ViewModels.Settings;
+using LinkUp.ViewModels.Status;
 using LinkUp.Pages.Auth;
 using LinkUp.Pages.Main;
 using LinkUp.Pages.Call;
 using LinkUp.Pages.Group;
 using LinkUp.Pages.Settings;
+using LinkUp.Pages.Status;
 
 namespace LinkUp
 {
@@ -51,6 +53,10 @@ namespace LinkUp
             builder.Services.AddSingleton<AudioRecorderService>();
             builder.Services.AddSingleton<CallService>();
             builder.Services.AddSingleton<BiometricService>();
+            builder.Services.AddSingleton<LiveLocationService>();
+            builder.Services.AddSingleton<ContactSyncService>();
+            builder.Services.AddSingleton<AudioPlayerService>(); // needs MediaEncryptionService (auto-resolved)
+            builder.Services.AddSingleton<InAppNotificationService>();
 
             // ViewModels (transient — each page gets a fresh instance)
             builder.Services.AddTransient<PhoneEntryViewModel>();
@@ -65,6 +71,62 @@ namespace LinkUp
             builder.Services.AddTransient<YouViewModel>();
             builder.Services.AddTransient<WallpaperPickerViewModel>();
             builder.Services.AddTransient<StorageDataViewModel>();
+            builder.Services.AddTransient<ForwardPickerViewModel>();
+            builder.Services.AddTransient<StarredMessagesViewModel>();
+            builder.Services.AddTransient<StatusFeedViewModel>();
+            builder.Services.AddTransient<StatusComposeViewModel>();
+            builder.Services.AddTransient<StatusViewerViewModel>();
+            builder.Services.AddTransient<ContactProfileViewModel>();
+            builder.Services.AddTransient<CallsViewModel>();
+            builder.Services.AddTransient<GroupInfoViewModel>();
+            builder.Services.AddTransient<CreatePollViewModel>();
+            builder.Services.AddTransient<TwoStepViewModel>();
+            builder.Services.AddTransient<BroadcastListViewModel>();
+
+            // Phase 5 — Search
+            builder.Services.AddTransient<GlobalSearchViewModel>();
+
+            // Phase 7 — Sticker picker
+            builder.Services.AddTransient<StickerPickerViewModel>();
+
+            // Phase 8 — Channels & Communities
+            builder.Services.AddTransient<ChannelListViewModel>();
+            builder.Services.AddTransient<ChannelViewModel>();
+            builder.Services.AddTransient<CreateChannelViewModel>();
+            builder.Services.AddTransient<CommunityListViewModel>();
+            builder.Services.AddTransient<CommunityInfoViewModel>();
+            builder.Services.AddTransient<CreateCommunityViewModel>();
+
+            // Phase 9 — Group calls
+            builder.Services.AddTransient<GroupCallViewModel>();
+
+            // Phase 10 — Privacy & notifications
+            builder.Services.AddTransient<PrivacySettingsViewModel>();
+            builder.Services.AddTransient<GlobalNotificationsViewModel>();
+            builder.Services.AddTransient<DisappearingMessagesViewModel>();
+
+            // Phase 5 — Linked devices
+            builder.Services.AddTransient<LinkedDevicesViewModel>();
+
+            // Phase 6 + 13 — Backup & QR (ChatBackupViewModel needs LocalDatabase)
+            builder.Services.AddTransient<ChatBackupViewModel>();
+            builder.Services.AddTransient<QrCodeProfileViewModel>();
+
+            // Sprint 1 — Message info (no VM needed)
+            // Sprint 2 — New chat
+            builder.Services.AddTransient<NewChatViewModel>();
+            // Sprint 3 — Media viewer
+            builder.Services.AddTransient<MediaViewerViewModel>();
+            // Sprint 6 — In-chat search
+            builder.Services.AddTransient<InChatSearchViewModel>();
+            // Sprint 8 — Live location viewer
+            builder.Services.AddTransient<LiveLocationViewerViewModel>();
+            // Sprint 9 — Account management
+            builder.Services.AddTransient<DeleteAccountViewModel>();
+            builder.Services.AddTransient<AccountInfoViewModel>();
+            builder.Services.AddTransient<ChangePhoneViewModel>();
+            // Sprint 10 — Safety number
+            builder.Services.AddTransient<SafetyNumberViewModel>();
 
             // Pages
             builder.Services.AddTransient<PhoneEntryPage>();
@@ -81,6 +143,62 @@ namespace LinkUp
             builder.Services.AddTransient<GroupChatPage>();
             builder.Services.AddTransient<WallpaperPickerPage>();
             builder.Services.AddTransient<StorageDataPage>();
+            builder.Services.AddTransient<ForwardPickerPage>();
+            builder.Services.AddTransient<StarredMessagesPage>();
+            builder.Services.AddTransient<ContactProfilePage>();
+            builder.Services.AddTransient<BroadcastListPage>();
+            builder.Services.AddTransient<StatusFeedPage>();
+            builder.Services.AddTransient<StatusComposePage>();
+            builder.Services.AddTransient<StatusViewerPage>();
+            builder.Services.AddTransient<CallsPage>();
+            builder.Services.AddTransient<GroupInfoPage>();
+            builder.Services.AddTransient<CreatePollPage>();
+            builder.Services.AddTransient<TwoStepPage>();
+
+            // Phase 5 — Search
+            builder.Services.AddTransient<GlobalSearchPage>();
+
+            // Phase 7 — Sticker picker
+            builder.Services.AddTransient<StickerPickerPage>();
+
+            // Phase 8 — Channels & Communities
+            builder.Services.AddTransient<ChannelListPage>();
+            builder.Services.AddTransient<ChannelPage>();
+            builder.Services.AddTransient<CreateChannelPage>();
+            builder.Services.AddTransient<Pages.Group.CommunityListPage>();
+            builder.Services.AddTransient<Pages.Group.CommunityInfoPage>();
+            builder.Services.AddTransient<Pages.Group.CreateCommunityPage>();
+
+            // Phase 9 — Group calls
+            builder.Services.AddTransient<Pages.Call.GroupCallPage>();
+
+            // Phase 10 — Privacy & notifications
+            builder.Services.AddTransient<PrivacySettingsPage>();
+            builder.Services.AddTransient<GlobalNotificationsPage>();
+            builder.Services.AddTransient<DisappearingMessagesPage>();
+
+            // Phase 13 & 14 — Backup & QR
+            builder.Services.AddTransient<ChatBackupPage>();
+            builder.Services.AddTransient<QrCodeProfilePage>();
+
+            // Sprint 1 — Message info
+            builder.Services.AddTransient<Pages.Main.MessageInfoPage>();
+            // Sprint 2 — New chat
+            builder.Services.AddTransient<Pages.Main.NewChatPage>();
+            // Sprint 3 — Media viewer
+            builder.Services.AddTransient<Pages.Main.MediaViewerPage>();
+            // Sprint 6 — In-chat search
+            builder.Services.AddTransient<Pages.Main.InChatSearchPage>();
+            // Sprint 8 — Live location viewer
+            builder.Services.AddTransient<Pages.Main.LiveLocationViewerPage>();
+            // Sprint 9 — Account management
+            builder.Services.AddTransient<Pages.Settings.DeleteAccountPage>();
+            builder.Services.AddTransient<Pages.Settings.AccountInfoPage>();
+            builder.Services.AddTransient<Pages.Settings.ChangePhonePage>();
+            // Sprint 10 — Safety number
+            builder.Services.AddTransient<Pages.Main.SafetyNumberPage>();
+            // Sprint Z — Onboarding
+            builder.Services.AddTransient<Pages.Auth.OnboardingPage>();
 
             // HTTP client
             builder.Services.AddHttpClient("linkup", client =>

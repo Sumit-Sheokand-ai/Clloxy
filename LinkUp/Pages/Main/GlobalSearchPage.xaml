@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Chat"
+    x:Class="LinkUp.Pages.Main.GlobalSearchPage"
+    x:DataType="vm:GlobalSearchViewModel"
+    Title="Search"
+    BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <SearchBar Grid.Row="0"
+                   Placeholder="Search contacts, groups, channels..."
+                   Text="{Binding Query}"
+                   BackgroundColor="{StaticResource Surface}"
+                   Margin="8,8,8,4" />
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Results}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+                    <Label Text="{Binding EmptyMessage}" FontSize="15"
+                           TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:SearchResultItem">
+                    <Grid ColumnDefinitions="60,*" Padding="16,10">
+                        <!-- Section header -->
+                        <Label Grid.ColumnSpan="2"
+                               Text="{Binding SectionHeader}"
+                               IsVisible="{Binding IsSectionHeader}"
+                               Style="{StaticResource SectionHeaderStyle}"
+                               Margin="0,8,0,4" />
+
+                        <!-- Result row -->
+                        <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
+                                WidthRequest="44" HeightRequest="44"
+                                IsVisible="{Binding IsSectionHeader, Converter={StaticResource InvertedBoolConverter}}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#3A3480" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="{Binding Name, Converter={StaticResource InitialsConverter}}"
+                                   TextColor="White" FontSize="14" FontFamily="OpenSansSemibold"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="2"
+                                            IsVisible="{Binding IsSectionHeader, Converter={StaticResource InvertedBoolConverter}}">
+                            <Label Text="{Binding Name}" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding Subtitle}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+    </Grid>
+</ContentPage>

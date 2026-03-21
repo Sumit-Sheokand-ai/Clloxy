@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:local="clr-namespace:LinkUp.Pages.Auth"
+    x:Class="LinkUp.Pages.Auth.OnboardingPage"
+    Title=""
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="*,Auto" Padding="0,0,0,40">
+
+        <!-- Swipeable pages -->
+        <CarouselView
+            Grid.Row="0"
+            x:Name="OnboardingCarousel"
+            ItemsSource="{x:Static local:OnboardingPage.Screens}"
+            Loop="False"
+            IndicatorView="PageIndicator">
+            <CarouselView.ItemTemplate>
+                <DataTemplate>
+                    <VerticalStackLayout
+                        VerticalOptions="Center"
+                        HorizontalOptions="Center"
+                        Spacing="32"
+                        Padding="40,0">
+
+                        <Label
+                            Text="{Binding Icon}"
+                            FontSize="80"
+                            HorizontalOptions="Center" />
+
+                        <Label
+                            Text="{Binding Title}"
+                            FontFamily="OpenSansSemibold"
+                            FontSize="26"
+                            TextColor="{StaticResource TextPrimary}"
+                            HorizontalTextAlignment="Center" />
+
+                        <Label
+                            Text="{Binding Description}"
+                            FontSize="15"
+                            TextColor="{StaticResource TextSecondary}"
+                            HorizontalTextAlignment="Center"
+                            LineBreakMode="WordWrap" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CarouselView.ItemTemplate>
+        </CarouselView>
+
+        <!-- Bottom controls -->
+        <VerticalStackLayout Grid.Row="1" Spacing="20" Padding="32,0">
+
+            <!-- Dot indicators -->
+            <IndicatorView
+                x:Name="PageIndicator"
+                SelectedIndicatorColor="{StaticResource Primary}"
+                IndicatorColor="{StaticResource Surface}"
+                HorizontalOptions="Center" />
+
+            <!-- CTA button -->
+            <Button
+                x:Name="PrimaryButton"
+                Text="Next"
+                Clicked="OnPrimaryButtonClicked"
+                CornerRadius="28"
+                HeightRequest="56"
+                FontFamily="OpenSansSemibold"
+                FontSize="17">
+                <Button.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Button.Background>
+            </Button>
+
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

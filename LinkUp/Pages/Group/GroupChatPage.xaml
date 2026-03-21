@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
+    xmlns:models="clr-namespace:LinkUp.Models"
     xmlns:controls="clr-namespace:LinkUp.Controls"
     x:Class="LinkUp.Pages.Group.GroupChatPage"
     x:DataType="vm:GroupChatViewModel"
@@ -12,7 +13,7 @@
         <ToolbarItem Text="Info" Command="{Binding GroupInfoCommand}" IconImageSource="info.png" />
     </ContentPage.ToolbarItems>
 
-    <Grid RowDefinitions="Auto,*,Auto,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
 
         <!-- Encryption badge strip -->
         <Border
@@ -27,29 +28,82 @@
                 HorizontalOptions="Center" />
         </Border>
 
+        <!-- Connection status banner (Phase W) -->
+        <Border
+            Grid.Row="1"
+            BackgroundColor="#CC1A1A35"
+            StrokeThickness="0"
+            Padding="8,4"
+            IsVisible="{Binding IsConnected, Converter={StaticResource InvertedBoolConverter}}">
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                <ActivityIndicator IsRunning="True" Color="{StaticResource Primary}"
+                    WidthRequest="12" HeightRequest="12" VerticalOptions="Center" />
+                <Label Text="Connecting…" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- Pinned message banner (Phase G2) -->
+        <Border
+            Grid.Row="2"
+            IsVisible="{Binding PinnedMessage, Converter={StaticResource NullToBoolConverter}}"
+            BackgroundColor="{StaticResource SurfaceDark}"
+            StrokeThickness="0"
+            Padding="12,6">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label
+                    Grid.Column="0"
+                    Text="{Binding PinnedMessage.DecryptedText}"
+                    TextColor="{StaticResource TextSecondary}"
+                    FontSize="12"
+                    LineBreakMode="TailTruncation" />
+                <Button
+                    Grid.Column="1"
+                    Text="✕"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource TextSecondary}"
+                    FontSize="14"
+                    WidthRequest="32" HeightRequest="32"
+                    Command="{Binding DismissPinnedCommand}" />
+            </Grid>
+        </Border>
+
         <!-- Messages -->
         <CollectionView
-            Grid.Row="1"
+            Grid.Row="3"
             x:Name="MessageList"
             ItemsSource="{Binding Messages}"
             ItemsUpdatingScrollMode="KeepLastItemInView"
             Margin="8,0">
             <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="vm:GroupMessageItem">
-                    <controls:MessageBubble />
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <Grid>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer NumberOfTapsRequired="2"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupChatViewModel}}, Path=ShowContextMenuCommand}"
+                                CommandParameter="{Binding .}" />
+                            <SwipeGestureRecognizer Direction="Right"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupChatViewModel}}, Path=SetReplyCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <controls:MessageBubble />
+                    </Grid>
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
 
         <!-- Typing indicator -->
-        <controls:TypingIndicator
-            Grid.Row="2"
-            Margin="12,4"
-            IsVisible="{Binding IsPeerTyping}" />
+        <Label
+            Grid.Row="4"
+            Text="{Binding TypingUsersText}"
+            IsVisible="{Binding IsPeerTyping}"
+            TextColor="{StaticResource TextSecondary}"
+            FontSize="12"
+            FontAttributes="Italic"
+            Margin="16,2,16,0" />
 
         <!-- Input bar -->
         <Grid
-            Grid.Row="3"
+            Grid.Row="5"
             ColumnDefinitions="Auto,*,Auto"
             Padding="8"
             ColumnSpacing="8"

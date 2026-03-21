@@ -15,38 +15,108 @@ datasource db {
 // ============================================================
 
 model User {
-  id          String   @id @default(uuid())
-  phone       String   @unique // E.164 format e.g. +1234567890
-  displayName String
-  avatarUrl   String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id          String    @id @default(uuid())
+  phone       String    @unique // E.164 format e.g. +1234567890
+  displayName String    @map("display_name")
+  avatarUrl   String?   @map("avatar_url")
+  about       String?   @default("Hey there! I am using Clloxy.")
+  phoneHash   String?   @unique @map("phone_hash")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
 
-  refreshTokens RefreshToken[]
-  devices       Device[]
-  sentMessages  Message[]       @relation("SentMessages")
-  receivedMessages Message[]    @relation("ReceivedMessages")
-  groupMembers  GroupMember[]
-  mediaUploads  MediaAttachment[]
+  // Privacy settings
+  lastSeenAt                 DateTime? @map("last_seen_at")
+  showLastSeen               Boolean   @default(true) @map("show_last_seen")
+  lastSeenVisibility         String    @default("EVERYONE") @map("last_seen_visibility")
+  profilePhotoVisibility     String    @default("EVERYONE") @map("profile_photo_visibility")
+  aboutVisibility            String    @default("EVERYONE") @map("about_visibility")
+  statusVisibility           String    @default("CONTACTS") @map("status_visibility")
+  groupsWhoCanAdd            String    @default("EVERYONE") @map("groups_who_can_add")
+  readReceiptsEnabled        Boolean   @default(true) @map("read_receipts_enabled")
+  silenceUnknownCallers      Boolean   @default(false) @map("silence_unknown_callers")
+  globalDisappearTimerSeconds Int      @default(0) @map("global_disappear_timer_seconds")
+
+  // Two-step verification
+  twoStepPinHash    String?   @map("two_step_pin_hash")
+  twoStepHint       String?   @map("two_step_hint")
+  twoStepEnabledAt  DateTime? @map("two_step_enabled_at")
+
+  // Account lifecycle
+  deletionRequestedAt DateTime? @map("deletion_requested_at")
+  deletedAt           DateTime? @map("deleted_at")
+
+  // Relations
+  refreshTokens       RefreshToken[]
+  devices             Device[]
+  sentMessages        Message[]           @relation("SentMessages")
+  receivedMessages    Message[]           @relation("ReceivedMessages")
+  groupMembers        GroupMember[]
+  mediaUploads        MediaAttachment[]
+  otpCodes            OtpCode[]
+  userBlocks          UserBlock[]         @relation("BlockerUser")
+  blockedByUsers      UserBlock[]         @relation("BlockedUser")
+  userReports         UserReport[]        @relation("ReporterUser")
+  reportedByUsers     UserReport[]        @relation("ReportedUser")
+  contacts            Contact[]           @relation("ContactOwner")
+  contactedBy         Contact[]           @relation("ContactUser")
+  userStickerPacks    UserStickerPack[]
+  sentScheduled       ScheduledMessage[]
+  statusPosts         UserStatus[]
+  statusViews         StatusView[]
+  statusReactions     StatusReaction[]
+  callsInitiated      CallLog[]           @relation("CallInitiator")
+  callsReceived       CallLog[]           @relation("CallRecipient")
+  liveLocations       LiveLocation[]
+  pollsCreated        Poll[]
+  pollVotes           PollVote[]
+  broadcastLists      BroadcastList[]
+  communityMembers    CommunityMember[]
+  channelsOwned       Channel[]
+  channelFollowers    ChannelFollower[]
+  channelPostsPosted  ChannelPost[]
+  channelPostReactions ChannelPostReaction[]
+  groupJoinRequests   GroupJoinRequest[]   @relation("JoinRequester")
+  joinRequestsReviewed GroupJoinRequest[]  @relation("JoinReviewer")
+  starredMessages     StarredMessage[]
+  backupRecords       BackupRecord[]
+  messageReactions    MessageReaction[]
+  conversationSettings ConversationSettings[] @relation("SettingsOwner")
 
   @@map("users")
 }
 
 model RefreshToken {
   id        String    @id @default(uuid())
-  tokenHash String    @unique // bcrypt(rawToken, 12)
-  userId    String
+  tokenHash String    @unique @map("token_hash") // bcrypt(rawToken, 12)
+  userId    String    @map("user_id")
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  deviceId  String?
-  issuedAt  DateTime  @default(now())
-  expiresAt DateTime
-  revokedAt DateTime?
-  ipAddress String?
-  familyId  String    // For reuse-detection: all tokens in a rotation chain share familyId
+  deviceId  String?   @map("device_id")
+  issuedAt  DateTime  @default(now()) @map("issued_at")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  ipAddress String?   @map("ip_address")
+  familyId  String    @map("family_id") // For reuse-detection: all tokens in a rotation chain share familyId
 
   @@index([userId])
   @@index([familyId])
   @@map("refresh_tokens")
+}
+
+model OtpCode {
+  id          String    @id @default(uuid())
+  phone       String
+  codeHash    String    @map("code_hash")
+  purpose     String    // REGISTER | LOGIN | CHANGE_PHONE
+  attempts    Int       @default(0)
+  lockedUntil DateTime? @map("locked_until")
+  expiresAt   DateTime  @map("expires_at")
+  usedAt      DateTime? @map("used_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  userId      String?   @map("user_id")
+  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([phone])
+  @@map("otp_codes")
 }
 
 // ============================================================
@@ -60,36 +130,52 @@ enum PushPlatform {
 
 model Device {
   id                    String        @id @default(uuid())
-  userId                String
+  userId                String        @map("user_id")
   user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  registrationId        Int
-  identityKeyPublic     Bytes         // 32-byte Curve25519 public key
-  signedPreKeyId        Int
-  signedPreKeyPublic    Bytes         // 32-byte Curve25519 public key
-  signedPreKeySignature Bytes         // 64-byte Ed25519 signature
-  pushToken             String?
-  pushPlatform          PushPlatform?
-  createdAt             DateTime      @default(now())
-  linkedAt              DateTime?     // For QR-linked devices
+  registrationId        Int           @map("registration_id")
+  identityKeyPublic     Bytes         @map("identity_key_public") // 32-byte Curve25519 public key
+  signedPreKeyId        Int           @map("signed_pre_key_id")
+  signedPreKeyPublic    Bytes         @map("signed_pre_key_public") // 32-byte Curve25519 public key
+  signedPreKeySignature Bytes         @map("signed_pre_key_signature") // 64-byte Ed25519 signature
+  pushToken             String?       @map("push_token")
+  pushPlatform          PushPlatform? @map("push_platform")
+  deviceLabel           String?       @map("device_label")
+  platform              String?       // ios | android | desktop | web
+  createdAt             DateTime      @default(now()) @map("created_at")
+  linkedAt              DateTime?     @map("linked_at") // For QR-linked devices
+  lastActiveAt          DateTime?     @map("last_active_at")
 
-  oneTimePreKeys  OneTimePreKey[]
-  senderKeys      SenderKey[]
-  sentMessages    Message[]        @relation("SentDeviceMessages")
-  receivedMessages Message[]       @relation("ReceivedDeviceMessages")
+  oneTimePreKeys   OneTimePreKey[]
+  senderKeys       SenderKey[]
+  sentMessages     Message[]        @relation("SentDeviceMessages")
+  receivedMessages Message[]        @relation("ReceivedDeviceMessages")
+  wsTickets        WsTicket[]
 
   @@map("devices")
 }
 
 model OneTimePreKey {
   id        String    @id @default(uuid())
-  keyId     Int
-  publicKey Bytes
-  deviceId  String
+  keyId     Int       @map("key_id")
+  publicKey Bytes     @map("public_key")
+  deviceId  String    @map("device_id")
   device    Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-  usedAt    DateTime?
+  usedAt    DateTime? @map("used_at")
 
   @@unique([deviceId, keyId])
   @@map("one_time_pre_keys")
+}
+
+model WsTicket {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId  String    @map("device_id")
+  device    Device    @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+
+  @@map("ws_tickets")
 }
 
 // ============================================================
@@ -102,25 +188,82 @@ enum SignalMessageType {
 }
 
 model Message {
-  id                String           @id @default(uuid())
-  senderId          String
-  sender            User             @relation("SentMessages", fields: [senderId], references: [id])
-  recipientId       String
-  recipient         User             @relation("ReceivedMessages", fields: [recipientId], references: [id])
-  senderDeviceId    String
-  senderDevice      Device           @relation("SentDeviceMessages", fields: [senderDeviceId], references: [id])
-  recipientDeviceId String
-  recipientDevice   Device           @relation("ReceivedDeviceMessages", fields: [recipientDeviceId], references: [id])
-  ciphertext        Bytes            // Signal ciphertext ONLY — server NEVER sees plaintext
-  messageType       SignalMessageType
-  serverTimestamp   DateTime         @default(now())
-  deliveredAt       DateTime?
-  mediaAttachmentId String?
-  mediaAttachment   MediaAttachment? @relation(fields: [mediaAttachmentId], references: [id])
+  id                String            @id @default(uuid())
+  senderId          String            @map("sender_id")
+  sender            User              @relation("SentMessages", fields: [senderId], references: [id])
+  recipientId       String            @map("recipient_id")
+  recipient         User              @relation("ReceivedMessages", fields: [recipientId], references: [id])
+  senderDeviceId    String            @map("sender_device_id")
+  senderDevice      Device            @relation("SentDeviceMessages", fields: [senderDeviceId], references: [id])
+  recipientDeviceId String            @map("recipient_device_id")
+  recipientDevice   Device            @relation("ReceivedDeviceMessages", fields: [recipientDeviceId], references: [id])
+  ciphertext        Bytes             // Signal ciphertext ONLY — server NEVER sees plaintext
+  messageType       SignalMessageType @map("message_type")
+  contentType       String            @default("text") @map("content_type")
+  serverTimestamp   DateTime          @default(now()) @map("server_timestamp")
+  deliveredAt       DateTime?         @map("delivered_at")
+  readAt            DateTime?         @map("read_at")
+  deletedAt         DateTime?         @map("deleted_at")
+  deletedBy         String?           @map("deleted_by")
+  expiresAt         DateTime?         @map("expires_at")
+  editedAt          DateTime?         @map("edited_at")
+  viewOnce          Boolean           @default(false) @map("view_once")
+  mentions          String[]          // Array of userId UUIDs
+
+  // Reply/quote support
+  replyToMessageId  String?           @map("reply_to_message_id")
+  replyToSenderId   String?           @map("reply_to_sender_id")
+  replyToPreview    String?           @map("reply_to_preview")
+
+  // Media
+  mediaAttachmentId String?           @map("media_attachment_id")
+  mediaAttachment   MediaAttachment?  @relation(fields: [mediaAttachmentId], references: [id])
+  mediaId           String?           @map("media_id")
+
+  reactions         MessageReaction[]
+  starredBy         StarredMessage[]
+  linkPreview       LinkPreview?
 
   @@index([recipientId, deliveredAt])
   @@index([senderId])
   @@map("messages")
+}
+
+model MessageReaction {
+  id        String   @id @default(uuid())
+  messageId String   @map("message_id")
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji     String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([messageId, userId])
+  @@map("message_reactions")
+}
+
+model StarredMessage {
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String   @map("message_id")
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  starredAt DateTime @default(now()) @map("starred_at")
+
+  @@id([userId, messageId])
+  @@map("starred_messages")
+}
+
+model LinkPreview {
+  messageId   String   @id @map("message_id")
+  message     Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  url         String
+  title       String?
+  description String?
+  imageUrl    String?  @map("image_url")
+  domain      String?
+  fetchedAt   DateTime @default(now()) @map("fetched_at")
+
+  @@map("link_previews")
 }
 
 // ============================================================
@@ -128,16 +271,19 @@ model Message {
 // ============================================================
 
 model MediaAttachment {
-  id            String    @id @default(uuid())
-  uploaderId    String
-  uploader      User      @relation(fields: [uploaderId], references: [id])
-  storageKey    String    // S3/R2 object key
-  encryptedSize Int       // Size of encrypted blob in bytes
-  mimeType      String?   // e.g. "audio/ogg; codecs=opus"
-  createdAt     DateTime  @default(now())
-  expiresAt     DateTime? // For auto-deletion
+  id            String        @id @default(uuid())
+  uploaderId    String        @map("uploader_id")
+  uploader      User          @relation(fields: [uploaderId], references: [id])
+  storageKey    String        @map("storage_key") // S3/R2 object key
+  encryptedSize BigInt        @map("encrypted_size") // Size of encrypted blob in bytes
+  mimeType      String?       @map("mime_type") // e.g. "audio/ogg; codecs=opus"
+  createdAt     DateTime      @default(now()) @map("created_at")
+  expiresAt     DateTime?     @map("expires_at") // For auto-deletion
+  ttlExpiresAt  DateTime?     @map("ttl_expires_at")
 
-  messages Message[]
+  messages      Message[]
+  statusPosts   UserStatus[]
+  channelPosts  ChannelPost[]
   // NOTE: mediaKey is NEVER stored — it travels inside the E2EE Signal message
 
   @@map("media_attachments")
@@ -153,28 +299,40 @@ enum GroupMemberRole {
 }
 
 model Group {
-  id        String        @id @default(uuid())
-  name      String
-  avatarUrl String?
-  createdBy String
-  createdAt DateTime      @default(now())
-  updatedAt DateTime      @updatedAt
+  id                    String        @id @default(uuid())
+  name                  String
+  avatarUrl             String?       @map("avatar_url")
+  description           String?
+  createdBy             String        @map("created_by")
+  inviteToken           String?       @unique @map("invite_token")
+  requiresApproval      Boolean       @default(false) @map("requires_approval")
+  sendMessagesRestriction String      @default("ALL") @map("send_messages_restriction")
+  editInfoRestriction   String        @default("ALL") @map("edit_info_restriction")
+  pinnedMessageId       String?       @map("pinned_message_id")
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
 
-  members    GroupMember[]
-  senderKeys SenderKey[]
+  members       GroupMember[]
+  senderKeys    SenderKey[]
+  joinRequests  GroupJoinRequest[]
+  polls         Poll[]
+  communityGroups CommunityGroup[]
+  scheduledMessages ScheduledMessage[]
+  callLogs      CallLog[]
+  liveLocations LiveLocation[]
 
-  @@map("groups")
+  @@map("groups_tbl")
 }
 
 model GroupMember {
   id        String          @id @default(uuid())
-  groupId   String
+  groupId   String          @map("group_id")
   group     Group           @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  userId    String
+  userId    String          @map("user_id")
   user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   role      GroupMemberRole @default(MEMBER)
-  joinedAt  DateTime        @default(now())
-  removedAt DateTime?
+  joinedAt  DateTime        @default(now()) @map("joined_at")
+  removedAt DateTime?       @map("removed_at")
 
   @@unique([groupId, userId])
   @@map("group_members")
@@ -182,14 +340,416 @@ model GroupMember {
 
 model SenderKey {
   id             String @id @default(uuid())
-  groupId        String
+  groupId        String @map("group_id")
   group          Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  deviceId       String
+  deviceId       String @map("device_id")
   device         Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
-  distributionId String
+  distributionId String @map("distribution_id")
   // chainKey encrypted per-recipient (stored as individual distribution messages)
-  distributionMessage Bytes // SenderKeyDistributionMessage ciphertext
+  distributionMessage Bytes @map("distribution_message") // SenderKeyDistributionMessage ciphertext
 
   @@unique([groupId, deviceId])
   @@map("sender_keys")
+}
+
+model GroupJoinRequest {
+  id          String    @id @default(uuid())
+  groupId     String    @map("group_id")
+  group       Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId      String    @map("user_id")
+  user        User      @relation("JoinRequester", fields: [userId], references: [id], onDelete: Cascade)
+  requestedAt DateTime  @default(now()) @map("requested_at")
+  status      String    @default("PENDING") // PENDING | APPROVED | REJECTED
+  reviewerId  String?   @map("reviewer_id")
+  reviewer    User?     @relation("JoinReviewer", fields: [reviewerId], references: [id])
+
+  @@unique([groupId, userId])
+  @@map("group_join_requests")
+}
+
+model Poll {
+  id            String    @id @default(uuid())
+  groupId       String    @map("group_id")
+  group         Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  creatorId     String    @map("creator_id")
+  creator       User      @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  messageId     String?   @map("message_id")
+  question      String
+  options       Json
+  allowMultiple Boolean   @default(false) @map("allow_multiple")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  votes         PollVote[]
+
+  @@map("polls")
+}
+
+model PollVote {
+  pollId    String   @map("poll_id")
+  poll      Poll     @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  optionIds Json     @default("[]") @map("option_ids")
+  votedAt   DateTime @default(now()) @map("voted_at")
+
+  @@id([pollId, userId])
+  @@map("poll_votes")
+}
+
+// ============================================================
+// User Blocking & Reporting
+// ============================================================
+
+model UserBlock {
+  blockerId String   @map("blocker_id")
+  blocker   User     @relation("BlockerUser", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String   @map("blocked_id")
+  blocked   User     @relation("BlockedUser", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([blockerId, blockedId])
+  @@map("user_blocks")
+}
+
+model UserReport {
+  id         String   @id @default(uuid())
+  reporterId String   @map("reporter_id")
+  reporter   User     @relation("ReporterUser", fields: [reporterId], references: [id], onDelete: Cascade)
+  reportedId String   @map("reported_id")
+  reported   User     @relation("ReportedUser", fields: [reportedId], references: [id], onDelete: Cascade)
+  reason     String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("user_reports")
+}
+
+// ============================================================
+// Contacts
+// ============================================================
+
+model Contact {
+  ownerId       String   @map("owner_id")
+  owner         User     @relation("ContactOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  contactUserId String   @map("contact_user_id")
+  contactUser   User     @relation("ContactUser", fields: [contactUserId], references: [id], onDelete: Cascade)
+  nickname      String?
+  addedAt       DateTime @default(now()) @map("added_at")
+
+  @@id([ownerId, contactUserId])
+  @@map("contacts")
+}
+
+// ============================================================
+// Stickers
+// ============================================================
+
+model StickerPack {
+  id           String   @id @default(uuid())
+  name         String
+  thumbnailUrl String?  @map("thumbnail_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  stickers  Sticker[]
+  userPacks UserStickerPack[]
+
+  @@map("sticker_packs")
+}
+
+model Sticker {
+  id      String      @id @default(uuid())
+  packId  String      @map("pack_id")
+  pack    StickerPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+  fileUrl String      @map("file_url")
+  emoji   String?
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@map("stickers")
+}
+
+model UserStickerPack {
+  userId      String      @map("user_id")
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  packId      String      @map("pack_id")
+  pack        StickerPack @relation(fields: [packId], references: [id], onDelete: Cascade)
+  installedAt DateTime    @default(now()) @map("installed_at")
+
+  @@id([userId, packId])
+  @@map("user_sticker_packs")
+}
+
+// ============================================================
+// Scheduled Messages
+// ============================================================
+
+model ScheduledMessage {
+  id          String    @id @default(uuid())
+  senderId    String    @map("sender_id")
+  sender      User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String?   @map("recipient_id")
+  groupId     String?   @map("group_id")
+  group       Group?    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  ciphertext  Bytes
+  scheduledAt DateTime  @map("scheduled_at")
+  sentAt      DateTime? @map("sent_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@map("scheduled_messages")
+}
+
+// ============================================================
+// Conversation Settings
+// ============================================================
+
+model ConversationSettings {
+  ownerId                String    @map("owner_id")
+  owner                  User      @relation("SettingsOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  peerId                 String?   @map("peer_id")
+  groupId                String?   @map("group_id")
+  isPinned               Boolean   @default(false) @map("is_pinned")
+  isArchived             Boolean   @default(false) @map("is_archived")
+  isMuted                Boolean   @default(false) @map("is_muted")
+  mutedUntil             DateTime? @map("muted_until")
+  disappearTimerSeconds  Int       @default(0) @map("disappear_timer_seconds")
+  chatColor              String?   @map("chat_color")
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("conversation_settings")
+}
+
+// ============================================================
+// Status / Stories
+// ============================================================
+
+model UserStatus {
+  id                String          @id @default(uuid())
+  userId            String          @map("user_id")
+  user              User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mediaId           String?         @map("media_id")
+  mediaUrl          String?         @map("media_url")
+  mediaAttachmentId String?         @map("media_attachment_id")
+  mediaAttachment   MediaAttachment? @relation(fields: [mediaAttachmentId], references: [id])
+  caption           String?
+  contentType       String          @default("text") @map("content_type")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  expiresAt         DateTime        @default(dbgenerated("NOW() + INTERVAL '24 hours'")) @map("expires_at")
+
+  views     StatusView[]
+  reactions StatusReaction[]
+
+  @@map("user_status")
+}
+
+model StatusView {
+  statusId  String     @map("status_id")
+  status    UserStatus @relation(fields: [statusId], references: [id], onDelete: Cascade)
+  viewerId  String     @map("viewer_id")
+  viewer    User       @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+  viewedAt  DateTime   @default(now()) @map("viewed_at")
+
+  @@id([statusId, viewerId])
+  @@map("status_views")
+}
+
+model StatusReaction {
+  statusId  String     @map("status_id")
+  status    UserStatus @relation(fields: [statusId], references: [id], onDelete: Cascade)
+  reactorId String     @map("reactor_id")
+  reactor   User       @relation(fields: [reactorId], references: [id], onDelete: Cascade)
+  emoji     String
+  reactedAt DateTime   @default(now()) @map("reacted_at")
+
+  @@id([statusId, reactorId])
+  @@map("status_reactions")
+}
+
+// ============================================================
+// Call Logs
+// ============================================================
+
+model CallLog {
+  id              String    @id @default(uuid())
+  initiatorId     String    @map("initiator_id")
+  initiator       User      @relation("CallInitiator", fields: [initiatorId], references: [id], onDelete: Cascade)
+  recipientId     String?   @map("recipient_id")
+  recipient       User?     @relation("CallRecipient", fields: [recipientId], references: [id])
+  groupId         String?   @map("group_id")
+  group           Group?    @relation(fields: [groupId], references: [id])
+  callType        String    @map("call_type") // audio | video
+  startedAt       DateTime  @default(now()) @map("started_at")
+  answeredAt      DateTime? @map("answered_at")
+  endedAt         DateTime? @map("ended_at")
+  durationSeconds Int?      @map("duration_seconds")
+  endReason       String?   @map("end_reason")
+
+  @@index([initiatorId])
+  @@index([recipientId])
+  @@map("call_logs")
+}
+
+// ============================================================
+// Live Location
+// ============================================================
+
+model LiveLocation {
+  id          String    @id @default(uuid())
+  senderId    String    @map("sender_id")
+  sender      User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  recipientId String?   @map("recipient_id")
+  groupId     String?   @map("group_id")
+  group       Group?    @relation(fields: [groupId], references: [id])
+  latitude    Float
+  longitude   Float
+  startedAt   DateTime  @default(now()) @map("started_at")
+  expiresAt   DateTime  @map("expires_at")
+  endedAt     DateTime? @map("ended_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+
+  @@map("live_locations")
+}
+
+// ============================================================
+// Broadcast Lists
+// ============================================================
+
+model BroadcastList {
+  id        String   @id @default(uuid())
+  ownerId   String   @map("owner_id")
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  recipients BroadcastRecipient[]
+
+  @@map("broadcast_lists")
+}
+
+model BroadcastRecipient {
+  broadcastId String        @map("broadcast_id")
+  broadcast   BroadcastList @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  recipientId String        @map("recipient_id")
+
+  @@id([broadcastId, recipientId])
+  @@map("broadcast_recipients")
+}
+
+// ============================================================
+// Communities
+// ============================================================
+
+model Community {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  avatarUrl   String?  @map("avatar_url")
+  createdBy   String   @map("created_by")
+  inviteToken String?  @unique @map("invite_token")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  members CommunityMember[]
+  groups  CommunityGroup[]
+
+  @@map("communities")
+}
+
+model CommunityMember {
+  communityId String    @map("community_id")
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role        String    @default("MEMBER")
+  joinedAt    DateTime  @default(now()) @map("joined_at")
+  removedAt   DateTime? @map("removed_at")
+
+  @@id([communityId, userId])
+  @@map("community_members")
+}
+
+model CommunityGroup {
+  communityId String    @map("community_id")
+  community   Community @relation(fields: [communityId], references: [id], onDelete: Cascade)
+  groupId     String    @map("group_id")
+  group       Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  addedAt     DateTime  @default(now()) @map("added_at")
+
+  @@id([communityId, groupId])
+  @@map("community_groups")
+}
+
+// ============================================================
+// Channels
+// ============================================================
+
+model Channel {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  avatarUrl   String?  @map("avatar_url")
+  ownerId     String   @map("owner_id")
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  inviteToken String?  @unique @map("invite_token")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  followers ChannelFollower[]
+  posts     ChannelPost[]
+
+  @@map("channels")
+}
+
+model ChannelFollower {
+  channelId  String   @map("channel_id")
+  channel    Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  followedAt DateTime @default(now()) @map("followed_at")
+
+  @@id([channelId, userId])
+  @@map("channel_followers")
+}
+
+model ChannelPost {
+  id              String          @id @default(uuid())
+  channelId       String          @map("channel_id")
+  channel         Channel         @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  senderId        String          @map("sender_id")
+  sender          User            @relation(fields: [senderId], references: [id])
+  ciphertext      Bytes
+  contentType     String          @default("text") @map("content_type")
+  mediaId         String?         @map("media_id")
+  mediaAttachment MediaAttachment? @relation(fields: [mediaId], references: [id])
+  serverTimestamp DateTime        @default(now()) @map("server_timestamp")
+  deletedAt       DateTime?       @map("deleted_at")
+
+  reactions ChannelPostReaction[]
+
+  @@index([channelId, serverTimestamp])
+  @@map("channel_posts")
+}
+
+model ChannelPostReaction {
+  postId  String      @map("post_id")
+  post    ChannelPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId  String      @map("user_id")
+  user    User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emoji   String
+
+  @@id([postId, userId])
+  @@map("channel_post_reactions")
+}
+
+// ============================================================
+// Encrypted Backups
+// ============================================================
+
+model BackupRecord {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  storageKey    String   @map("storage_key")
+  encryptedSize BigInt?  @map("encrypted_size")
+  keyHash       String?  @map("key_hash") // sha256(userKey) — server never stores the key itself
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("backup_records")
 }

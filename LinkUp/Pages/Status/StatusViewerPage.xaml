@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Status"
+    x:Class="LinkUp.Pages.Status.StatusViewerPage"
+    x:DataType="vm:StatusViewerViewModel"
+    BackgroundColor="Black"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="4,*,Auto">
+        <!-- Progress bar -->
+        <ProgressBar Grid.Row="0" Progress="{Binding Progress}" ProgressColor="{StaticResource Primary}"
+                     Margin="8,8" />
+
+        <!-- Status media / caption -->
+        <Grid Grid.Row="1">
+            <Image Source="{Binding CurrentStatus.MediaUrl}" Aspect="AspectFit"
+                   IsVisible="{Binding CurrentStatus.MediaUrl, Converter={StaticResource NullToBoolConverter}}" />
+            <Label Text="{Binding CurrentStatus.Caption}"
+                   TextColor="White" FontSize="16"
+                   HorizontalOptions="Center" VerticalOptions="End"
+                   Margin="16,0,16,20"
+                   IsVisible="{Binding CurrentStatus.Caption, Converter={StaticResource NotEmptyToBoolConverter}}" />
+        </Grid>
+
+        <!-- Header overlay -->
+        <Grid Grid.Row="1" VerticalOptions="Start" Padding="16,16" ColumnDefinitions="Auto,*,Auto">
+            <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
+                    WidthRequest="36" HeightRequest="36" BackgroundColor="{StaticResource Primary}">
+                <Label Text="{Binding CurrentStatus.UserName, Converter={StaticResource InitialsConverter}}"
+                       TextColor="White" FontSize="14" FontFamily="OpenSansSemibold"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" Margin="10,0" VerticalOptions="Center" Spacing="1">
+                <Label Text="{Binding CurrentStatus.UserName}" TextColor="White" FontSize="14"
+                       FontFamily="OpenSansSemibold" />
+                <Label Text="{Binding CurrentStatus.CreatedAt, StringFormat='{0:HH:mm}'}"
+                       TextColor="#AAFFFFFF" FontSize="11" />
+            </VerticalStackLayout>
+            <ImageButton Grid.Column="2" Source="close_icon.png" WidthRequest="32" HeightRequest="32"
+                         Command="{Binding CloseCommand}" />
+        </Grid>
+
+        <!-- View count (own status) -->
+        <HorizontalStackLayout Grid.Row="2" HorizontalOptions="Center" Spacing="6" Padding="0,12">
+            <Label Text="&#x1F441;" FontSize="16" />
+            <Label Text="{Binding CurrentStatus.ViewCount}" FontSize="14" TextColor="White" />
+        </HorizontalStackLayout>
+
+    </Grid>
+</ContentPage>

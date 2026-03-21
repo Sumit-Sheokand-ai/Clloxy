@@ -20,6 +20,17 @@ import mediaRoutes from './routes/media.routes';
 import userRoutes from './routes/user.routes';
 import wsTicketRoutes from './routes/ws-ticket.routes';
 import webhookRoutes from './routes/webhooks.routes';
+import statusRoutes from './routes/status.routes';
+import callRoutes from './routes/call.routes';
+import broadcastRoutes from './routes/broadcast.routes';
+import stickerRoutes from './routes/sticker.routes';
+import searchRoutes from './routes/search.routes';
+import channelRoutes from './routes/channel.routes';
+import communityRoutes from './routes/community.routes';
+import groupCallRoutes from './routes/groupcall.routes';
+import conversationRoutes from './routes/conversation.routes';
+import backupRoutes from './routes/backup.routes';
+import { startScheduler, stopScheduler } from './services/scheduler.service';
 
 // Initialize error tracking early so it catches startup errors
 initSentry();
@@ -97,6 +108,16 @@ app.use('/api/media', mediaRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/ws', wsTicketRoutes);
 app.use('/api/webhooks', webhookRoutes);
+app.use('/api/status', statusRoutes);
+app.use('/api/calls', callRoutes);
+app.use('/api/broadcast', broadcastRoutes);
+app.use('/api/stickers', stickerRoutes);
+app.use('/api/search', searchRoutes);
+app.use('/api/channels', channelRoutes);
+app.use('/api/communities', communityRoutes);
+app.use('/api/groups', groupCallRoutes); // phase 9 — group call sub-routes /:id/call/*
+app.use('/api/conversations', conversationRoutes);
+app.use('/api/backup', backupRoutes);
 
 // Enhanced health check — verifies DB and Redis connectivity
 app.get('/health', async (_req, res) => {
@@ -153,6 +174,7 @@ initPool().then(() => {
   httpServer.listen(port, () => {
     logger.info({ port, env: env.NODE_ENV }, 'Clloxy backend started');
     logger.info('WebSocket endpoint: use POST /api/ws/ticket then connect with Sec-WebSocket-Protocol header');
+    startScheduler();
   });
 
   // Graceful shutdown — Railway sends SIGTERM on deploy/scale
@@ -164,6 +186,7 @@ initPool().then(() => {
     }, 10_000);
     forceExit.unref();
 
+    stopScheduler();
     wss.close(() => {
       closePool()
         .then(() => {

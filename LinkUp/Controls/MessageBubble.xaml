@@ -7,6 +7,24 @@
     x:DataType="models:ChatMessage">
 
     <Grid Padding="4,2">
+
+        <!-- Date separator (centered label, shown instead of bubbles) -->
+        <Border
+            IsVisible="{Binding Type, Converter={StaticResource MessageTypeDateSeparatorVisibleConverter}}"
+            BackgroundColor="{StaticResource Surface}"
+            StrokeShape="RoundRectangle 12"
+            StrokeThickness="0"
+            Padding="14,5"
+            HorizontalOptions="Center"
+            Margin="0,6">
+            <Label
+                Text="{Binding DecryptedText}"
+                TextColor="{StaticResource TextSecondary}"
+                FontSize="12"
+                FontFamily="OpenSansSemibold"
+                HorizontalOptions="Center" />
+        </Border>
+
         <!-- Sent message (right-aligned) -->
         <Border
             BackgroundColor="{StaticResource SentBubble}"
@@ -15,28 +33,143 @@
             Padding="12,8"
             MaximumWidthRequest="300"
             HorizontalOptions="End"
-            IsVisible="{Binding IsSentByMe}">
+            IsVisible="{Binding ShowSentBubble}">
             <VerticalStackLayout Spacing="4">
-                <!-- Sender name (for group chats, not shown for sent) -->
-                <Label
-                    Text="{Binding SenderName}"
-                    TextColor="{StaticResource PrimaryLight}"
-                    FontSize="12"
-                    FontFamily="OpenSansSemibold"
-                    IsVisible="False" />
+
+                <!-- Reply card (shown when replying to a message) -->
+                <Border
+                    IsVisible="{Binding ReplyToId, Converter={StaticResource NullToBoolConverter}}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,6">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding ReplyToSender}"
+                               TextColor="{StaticResource PrimaryLight}"
+                               FontSize="11" FontFamily="OpenSansSemibold" />
+                        <Label Text="{Binding ReplyToPreview}"
+                               TextColor="{StaticResource TextSecondary}"
+                               FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Text content -->
                 <Label
                     Text="{Binding DecryptedText}"
                     TextColor="White"
                     FontSize="15"
                     IsVisible="{Binding Type, Converter={StaticResource MessageTypeToTextVisibleConverter}}" />
+
+                <!-- Image content -->
+                <Image
+                    Source="{Binding MediaUrl}"
+                    Aspect="AspectFill"
+                    WidthRequest="220" HeightRequest="160"
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToImageVisibleConverter}}" />
+
+                <!-- Video content (thumbnail + play overlay) -->
+                <Grid IsVisible="{Binding Type, Converter={StaticResource MessageTypeToVideoVisibleConverter}}"
+                      WidthRequest="220" HeightRequest="160">
+                    <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" />
+                    <Border BackgroundColor="#80000000" StrokeShape="Ellipse" StrokeThickness="0"
+                            WidthRequest="48" HeightRequest="48" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="&#x25B6;" FontSize="22" TextColor="White"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <!-- Document card -->
+                <Border
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToDocumentVisibleConverter}}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,6">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="&#x1F4CE;" FontSize="28" VerticalOptions="Center" />
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                            <Label Text="{Binding FileName}" FontSize="13" TextColor="White"
+                                   MaxLines="1" LineBreakMode="MiddleTruncation" />
+                            <Label Text="{Binding FileSizeBytes, StringFormat='{0} bytes'}"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Contact card -->
+                <Border
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToContactVisibleConverter}}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,8">
+                    <HorizontalStackLayout Spacing="10">
+                        <Border StrokeShape="Ellipse" StrokeThickness="0"
+                                BackgroundColor="{StaticResource Primary}"
+                                WidthRequest="40" HeightRequest="40">
+                            <Label Text="&#x1F464;" FontSize="20"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                            <Label Text="{Binding FileName}" FontSize="13" FontFamily="OpenSansSemibold"
+                                   TextColor="White" MaxLines="1" LineBreakMode="TailTruncation" />
+                            <Label Text="Contact" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Voice note -->
                 <HorizontalStackLayout
                     IsVisible="{Binding Type, Converter={StaticResource MessageTypeToVoiceVisibleConverter}}"
                     Spacing="8">
                     <ImageButton Source="play_icon.png" WidthRequest="32" HeightRequest="32" />
                     <Slider WidthRequest="120" Minimum="0" Maximum="1" />
-                    <Label Text="{Binding VoiceNoteDurationSeconds, StringFormat='{0}s'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="{Binding VoiceNoteDurationSeconds, StringFormat='{0}s'}"
+                           FontSize="12" TextColor="{StaticResource TextSecondary}" />
                 </HorizontalStackLayout>
+
+                <!-- View once (unopened) -->
+                <Border
+                    IsVisible="{Binding IsViewOnce}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="10,8">
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                        <Label Text="&#x1F441;" FontSize="18" VerticalOptions="Center" />
+                        <Label Text="View once" TextColor="White" FontSize="14" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Link preview card -->
+                <Border
+                    IsVisible="{Binding LinkPreview, Converter={StaticResource NullToBoolConverter}}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,6">
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="{Binding LinkPreview.Domain}" FontSize="10" TextColor="{StaticResource PrimaryLight}" />
+                        <Label Text="{Binding LinkPreview.Title}" FontSize="13" FontFamily="OpenSansSemibold" TextColor="White" MaxLines="2" />
+                        <Label Text="{Binding LinkPreview.Description}" FontSize="12" TextColor="{StaticResource TextSecondary}" MaxLines="2" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Sticker -->
+                <Image
+                    Source="{Binding StickerUrl}"
+                    WidthRequest="160" HeightRequest="160"
+                    Aspect="AspectFit"
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToStickerVisibleConverter}}" />
+
+                <!-- Timestamp + status + edited -->
                 <HorizontalStackLayout HorizontalOptions="End" Spacing="4">
+                    <Label
+                        Text="edited"
+                        FontSize="9"
+                        TextColor="{StaticResource TextSecondary}"
+                        Opacity="0.7"
+                        IsVisible="{Binding IsEdited}" />
                     <Label
                         Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
                         TextColor="{StaticResource TextSecondary}"
@@ -44,7 +177,7 @@
                     <Label
                         Text="{Binding Status, Converter={StaticResource MessageStatusToIconConverter}}"
                         FontSize="10"
-                        TextColor="{StaticResource Primary}" />
+                        TextColor="{Binding Status, Converter={StaticResource MessageStatusToColorConverter}}" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </Border>
@@ -58,8 +191,9 @@
             Padding="12,8"
             MaximumWidthRequest="300"
             HorizontalOptions="Start"
-            IsVisible="{Binding IsSentByMe, Converter={StaticResource InvertedBoolConverter}}">
+            IsVisible="{Binding ShowReceivedBubble}">
             <VerticalStackLayout Spacing="4">
+
                 <!-- Sender name (for group chats) -->
                 <Label
                     Text="{Binding SenderName}"
@@ -67,23 +201,134 @@
                     FontSize="12"
                     FontFamily="OpenSansSemibold"
                     IsVisible="{Binding SenderName, Converter={StaticResource NotEmptyToBoolConverter}}" />
+
+                <!-- Reply card -->
+                <Border
+                    IsVisible="{Binding ReplyToId, Converter={StaticResource NullToBoolConverter}}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,6">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="{Binding ReplyToSender}"
+                               TextColor="{StaticResource PrimaryLight}"
+                               FontSize="11" FontFamily="OpenSansSemibold" />
+                        <Label Text="{Binding ReplyToPreview}"
+                               TextColor="{StaticResource TextSecondary}"
+                               FontSize="12" MaxLines="2" LineBreakMode="TailTruncation" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Text content -->
                 <Label
                     Text="{Binding DecryptedText}"
                     TextColor="White"
                     FontSize="15"
                     IsVisible="{Binding Type, Converter={StaticResource MessageTypeToTextVisibleConverter}}" />
+
+                <!-- Image -->
+                <Image
+                    Source="{Binding MediaUrl}"
+                    Aspect="AspectFill"
+                    WidthRequest="220" HeightRequest="160"
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToImageVisibleConverter}}" />
+
+                <!-- Video -->
+                <Grid IsVisible="{Binding Type, Converter={StaticResource MessageTypeToVideoVisibleConverter}}"
+                      WidthRequest="220" HeightRequest="160">
+                    <Image Source="{Binding ThumbnailUrl}" Aspect="AspectFill" />
+                    <Border BackgroundColor="#80000000" StrokeShape="Ellipse" StrokeThickness="0"
+                            WidthRequest="48" HeightRequest="48" HorizontalOptions="Center" VerticalOptions="Center">
+                        <Label Text="&#x25B6;" FontSize="22" TextColor="White"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <!-- Document card -->
+                <Border
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToDocumentVisibleConverter}}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,6">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="&#x1F4CE;" FontSize="28" VerticalOptions="Center" />
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                            <Label Text="{Binding FileName}" FontSize="13" TextColor="White"
+                                   MaxLines="1" LineBreakMode="MiddleTruncation" />
+                            <Label Text="{Binding FileSizeBytes, StringFormat='{0} bytes'}"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Contact card -->
+                <Border
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToContactVisibleConverter}}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,8">
+                    <HorizontalStackLayout Spacing="10">
+                        <Border StrokeShape="Ellipse" StrokeThickness="0"
+                                BackgroundColor="{StaticResource Primary}"
+                                WidthRequest="40" HeightRequest="40">
+                            <Label Text="&#x1F464;" FontSize="20"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                            <Label Text="{Binding FileName}" FontSize="13" FontFamily="OpenSansSemibold"
+                                   TextColor="White" MaxLines="1" LineBreakMode="TailTruncation" />
+                            <Label Text="Contact" FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Border>
+
+                <!-- Voice note -->
                 <HorizontalStackLayout
                     IsVisible="{Binding Type, Converter={StaticResource MessageTypeToVoiceVisibleConverter}}"
                     Spacing="8">
                     <ImageButton Source="play_icon.png" WidthRequest="32" HeightRequest="32" />
                     <Slider WidthRequest="120" Minimum="0" Maximum="1" />
-                    <Label Text="{Binding VoiceNoteDurationSeconds, StringFormat='{0}s'}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="{Binding VoiceNoteDurationSeconds, StringFormat='{0}s'}"
+                           FontSize="12" TextColor="{StaticResource TextSecondary}" />
                 </HorizontalStackLayout>
-                <Label
-                    Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
-                    TextColor="{StaticResource TextSecondary}"
-                    FontSize="10"
-                    HorizontalOptions="End" />
+
+                <!-- Link preview -->
+                <Border
+                    IsVisible="{Binding LinkPreview, Converter={StaticResource NullToBoolConverter}}"
+                    BackgroundColor="#22FFFFFF"
+                    StrokeShape="RoundRectangle 8"
+                    StrokeThickness="0"
+                    Padding="8,6">
+                    <VerticalStackLayout Spacing="3">
+                        <Label Text="{Binding LinkPreview.Domain}" FontSize="10" TextColor="{StaticResource PrimaryLight}" />
+                        <Label Text="{Binding LinkPreview.Title}" FontSize="13" FontFamily="OpenSansSemibold" TextColor="White" MaxLines="2" />
+                        <Label Text="{Binding LinkPreview.Description}" FontSize="12" TextColor="{StaticResource TextSecondary}" MaxLines="2" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Sticker -->
+                <Image
+                    Source="{Binding StickerUrl}"
+                    WidthRequest="160" HeightRequest="160"
+                    Aspect="AspectFit"
+                    IsVisible="{Binding Type, Converter={StaticResource MessageTypeToStickerVisibleConverter}}" />
+
+                <!-- Timestamp + edited -->
+                <HorizontalStackLayout HorizontalOptions="End" Spacing="4">
+                    <Label
+                        Text="edited"
+                        FontSize="9"
+                        TextColor="{StaticResource TextSecondary}"
+                        Opacity="0.7"
+                        IsVisible="{Binding IsEdited}" />
+                    <Label
+                        Text="{Binding Timestamp, StringFormat='{0:HH:mm}'}"
+                        TextColor="{StaticResource TextSecondary}"
+                        FontSize="10"
+                        HorizontalOptions="End" />
+                </HorizontalStackLayout>
             </VerticalStackLayout>
         </Border>
     </Grid>

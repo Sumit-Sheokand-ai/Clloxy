@@ -87,6 +87,21 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
+    <!-- ── Glassmorphism card (auth forms, elevated surfaces) ── -->
+    <Style x:Key="GlassCardStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 24" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{StaticResource GlassBorder}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource GlassSurface}" />
+        <Setter Property="Padding" Value="22,22" />
+    </Style>
+
+    <!-- ── Hairline divider ── -->
+    <Style x:Key="DividerStyle" TargetType="BoxView">
+        <Setter Property="HeightRequest" Value="0.5" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface2}" />
+    </Style>
+
     <!-- ── OTP single-digit box ── -->
     <Style x:Key="OtpBoxStyle" TargetType="Border">
         <Setter Property="StrokeShape" Value="RoundRectangle 14" />

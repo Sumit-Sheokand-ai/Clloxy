@@ -100,6 +100,33 @@ namespace LinkUp.Services
             }
         }
 
+        public async Task<T?> GetDataAsync<T>(string endpoint)
+        {
+            var result = await GetAsync<T>(endpoint);
+            return result.IsSuccess ? result.Data : default;
+        }
+
+        public async Task<T?> PostDataAsync<T>(string endpoint, object? body = null)
+        {
+            var result = await PostAsync<T>(endpoint, body);
+            return result.IsSuccess ? result.Data : default;
+        }
+
+        public async Task PostVoidAsync(string endpoint, object? body = null)
+        {
+            await PostAsync<object>(endpoint, body);
+        }
+
+        public async Task PutVoidAsync(string endpoint, object? body = null)
+        {
+            await PutAsync<object>(endpoint, body);
+        }
+
+        public async Task DeleteVoidAsync(string endpoint)
+        {
+            await DeleteAsync<object>(endpoint);
+        }
+
         private static async Task<ApiResponse<T>> ParseResponseAsync<T>(HttpResponseMessage response)
         {
             var json = await response.Content.ReadAsStringAsync();

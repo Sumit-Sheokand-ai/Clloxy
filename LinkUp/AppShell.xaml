@@ -9,6 +9,8 @@
     xmlns:call="clr-namespace:LinkUp.Pages.Call"
     xmlns:settings="clr-namespace:LinkUp.Pages.Settings"
     xmlns:group="clr-namespace:LinkUp.Pages.Group"
+    xmlns:status="clr-namespace:LinkUp.Pages.Status"
+    xmlns:channel="clr-namespace:LinkUp.Pages.Main"
     Shell.FlyoutBehavior="Disabled"
     Shell.BackgroundColor="#0E0C1E"
     Shell.TitleColor="White">
@@ -19,11 +21,6 @@
         ContentTemplate="{DataTemplate auth:PhoneEntryPage}"
         Route="PhoneEntry" />
 
-    <ShellContent
-        x:Name="VerificationShell"
-        ContentTemplate="{DataTemplate auth:VerificationPage}"
-        Route="Verification" />
-
     <!-- Main tab bar (shown after login) -->
     <TabBar x:Name="MainTabBar" IsVisible="False">
         <Tab Title="Chats" Icon="chat_icon.png">
@@ -31,10 +28,25 @@
                 ContentTemplate="{DataTemplate main:ConversationListPage}"
                 Route="ConversationList" />
         </Tab>
+        <Tab Title="Status" Icon="status_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate status:StatusFeedPage}"
+                Route="StatusFeed" />
+        </Tab>
         <Tab Title="Groups" Icon="group_icon.png">
             <ShellContent
                 ContentTemplate="{DataTemplate group:GroupListPage}"
                 Route="Groups" />
+        </Tab>
+        <Tab Title="Calls" Icon="calls_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate call:CallsPage}"
+                Route="Calls" />
+        </Tab>
+        <Tab Title="Channels" Icon="channel_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate main:ChannelListPage}"
+                Route="ChannelList" />
         </Tab>
         <Tab Title="You" Icon="settings_icon.png">
             <ShellContent

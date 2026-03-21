@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.GlobalNotificationsPage"
+    x:DataType="vm:GlobalNotificationsViewModel"
+    Title="Notifications"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+
+            <Label Text="MESSAGES" Style="{StaticResource SectionHeaderStyle}" Margin="20,14,16,8" />
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0">
+                <VerticalStackLayout Spacing="0">
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <Label Grid.Column="0" Text="Message Notifications" FontSize="15" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding MessageNotificationsEnabled}" OnColor="{StaticResource Primary}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <Label Grid.Column="0" Text="Show Preview" FontSize="15" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding ShowPreview}" OnColor="{StaticResource Primary}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <Label Grid.Column="0" Text="Vibrate" FontSize="15" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding VibrateMessages}" OnColor="{StaticResource Primary}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <BoxView HeightRequest="10" BackgroundColor="{StaticResource Background}" />
+
+            <Label Text="GROUPS" Style="{StaticResource SectionHeaderStyle}" Margin="20,14,16,8" />
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0">
+                <VerticalStackLayout Spacing="0">
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <Label Grid.Column="0" Text="Group Notifications" FontSize="15" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding GroupNotificationsEnabled}" OnColor="{StaticResource Primary}" />
+                    </Grid>
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <Label Grid.Column="0" Text="Vibrate" FontSize="15" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1" IsToggled="{Binding VibrateGroups}" OnColor="{StaticResource Primary}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

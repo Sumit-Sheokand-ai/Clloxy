@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.DeleteAccountPage"
+    x:DataType="vm:DeleteAccountViewModel"
+    Title="Delete Account"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="24,20">
+
+            <Border StrokeShape="Ellipse" StrokeThickness="0"
+                    BackgroundColor="#330000" WidthRequest="72" HeightRequest="72"
+                    HorizontalOptions="Center">
+                <Label Text="⚠️" FontSize="36" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+
+            <Label Text="Delete Your Account"
+                   FontFamily="OpenSansSemibold" FontSize="22"
+                   TextColor="{StaticResource TextPrimary}"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="This action is permanent and cannot be undone. All your messages, groups, and account data will be deleted."
+                   FontSize="14" TextColor="{StaticResource TextSecondary}"
+                   HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+
+            <Border BackgroundColor="#1A330000" StrokeShape="RoundRectangle 12"
+                    StrokeThickness="1" Stroke="#44FF0000" Padding="16,12">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="What will be deleted:" FontFamily="OpenSansSemibold"
+                           FontSize="14" TextColor="#FF6B6B" />
+                    <Label Text="• All your messages and media" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="• Your account and profile" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="• Your encryption keys" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Label Text="• Membership in all groups" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Enter your phone number to confirm:" FontSize="14"
+                   TextColor="{StaticResource TextSecondary}" />
+
+            <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource InputBorder}"
+                    BackgroundColor="{StaticResource Surface}" Padding="16,0">
+                <Entry
+                    Text="{Binding ConfirmPhone}"
+                    Placeholder="+1 234 567 8900"
+                    Keyboard="Telephone"
+                    HeightRequest="48"
+                    PlaceholderColor="{StaticResource TextSecondary}" />
+            </Border>
+
+            <Button
+                Text="Delete My Account"
+                Command="{Binding DeleteAccountCommand}"
+                BackgroundColor="#CC0000"
+                TextColor="White"
+                CornerRadius="24"
+                HeightRequest="52"
+                FontFamily="OpenSansSemibold"
+                FontSize="16" />
+
+            <Button
+                Text="Cancel"
+                Command="{Binding CancelCommand}"
+                BackgroundColor="Transparent"
+                TextColor="{StaticResource TextSecondary}"
+                BorderColor="{StaticResource GlassBorder}"
+                BorderWidth="1"
+                CornerRadius="24"
+                HeightRequest="48" />
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                               HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

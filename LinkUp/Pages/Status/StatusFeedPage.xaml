@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Status"
+    xmlns:models="clr-namespace:LinkUp.Models"
+    x:Class="LinkUp.Pages.Status.StatusFeedPage"
+    x:DataType="vm:StatusFeedViewModel"
+    Title="Status"
+    BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- My status card -->
+        <Border Grid.Row="0" BackgroundColor="{StaticResource Surface}"
+                StrokeThickness="0" Padding="16,12">
+            <Grid ColumnDefinitions="60,*,Auto">
+                <!-- Add/view own status ring -->
+                <Grid Grid.Column="0" WidthRequest="52" HeightRequest="52">
+                    <Border StrokeShape="Ellipse" StrokeThickness="2"
+                            Stroke="{StaticResource Primary}"
+                            WidthRequest="52" HeightRequest="52">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Label Text="{Binding MyInitials}" TextColor="White" FontSize="20"
+                               FontFamily="OpenSansSemibold" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Border BackgroundColor="{StaticResource Primary}" StrokeShape="Ellipse" StrokeThickness="0"
+                            WidthRequest="22" HeightRequest="22" HorizontalOptions="End" VerticalOptions="End">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding AddStatusCommand}" />
+                        </Border.GestureRecognizers>
+                        <Label Text="+" FontSize="16" FontFamily="OpenSansSemibold" TextColor="White"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="2">
+                    <Label Text="My Status" FontSize="15" FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource TextPrimary}" />
+                    <Label Text="{Binding MyStatusSubtitle}" FontSize="12"
+                           TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Contacts status list -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding ContactStatuses}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+                    <Label Text="No status updates" FontSize="16" TextColor="{StaticResource TextSecondary}"
+                           HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:UserStatus">
+                    <Grid ColumnDefinitions="60,*" Padding="16,10">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:StatusFeedViewModel}}, Path=ViewStatusCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+
+                        <!-- Status ring (colored if unviewed) -->
+                        <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="2.5"
+                                Stroke="{Binding IsViewedByMe, Converter={StaticResource BoolToColorConverter}}"
+                                WidthRequest="50" HeightRequest="50">
+                            <Label Text="{Binding UserName, Converter={StaticResource InitialsConverter}}"
+                                   TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="2">
+                            <Label Text="{Binding UserName}" FontSize="15" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding CreatedAt, StringFormat='{0:HH:mm}'}"
+                                   FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

@@ -136,4 +136,103 @@ namespace LinkUp.Converters
         public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
             throw new NotImplementedException();
     }
+
+    // MessageType → Image visible
+    public class MessageTypeToImageVisibleConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is MessageType t && t == MessageType.Image;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    // MessageType → Video visible
+    public class MessageTypeToVideoVisibleConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is MessageType t && t == MessageType.Video;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    // MessageType → Document visible
+    public class MessageTypeToDocumentVisibleConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is MessageType t && t == MessageType.Document;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    // MessageType → Sticker visible
+    public class MessageTypeToStickerVisibleConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is MessageType t && t == MessageType.Sticker;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    // MessageType → Contact visible
+    public class MessageTypeToContactVisibleConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is MessageType t && t == MessageType.Contact;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    // Bool → call icon text
+    public class BoolToCallIconConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is true ? "📹" : "📞";
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    // Bool → missed call color
+    public class BoolToMissedColorConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is true ? Color.FromArgb("#E53935") : Color.FromArgb("#8B8FA8");
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    // Bool → status ring color (unviewed = Primary, viewed = grey)
+    public class BoolToStatusRingColorConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is true ? Color.FromArgb("#8B8FA8") : Color.FromArgb("#7B4DE8");
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>MessageStatus → tick color: Read = Primary teal, others = TextSecondary grey.</summary>
+    public class MessageStatusToColorConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is MessageStatus.Read ? Color.FromArgb("#7B4DE8") : Color.FromArgb("#8B8FA8");
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>Returns true if MessageType == DateSeparator.</summary>
+    public class MessageTypeDateSeparatorVisibleConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is MessageType t && t == MessageType.DateSeparator;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>Returns true if MessageType != DateSeparator (used to hide bubbles on separator rows).</summary>
+    public class MessageTypeIsNotDateSeparatorConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is not MessageType t || t != MessageType.DateSeparator;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
 }

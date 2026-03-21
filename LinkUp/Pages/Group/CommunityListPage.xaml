@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
+    x:Class="LinkUp.Pages.Group.CommunityListPage"
+    x:DataType="vm:CommunityListViewModel"
+    Title="Communities"
+    BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="New" Command="{Binding CreateCommunityCommand}" IconImageSource="add_icon.png" />
+    </ContentPage.ToolbarItems>
+
+    <CollectionView ItemsSource="{Binding Communities}" SelectionMode="None">
+        <CollectionView.EmptyView>
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+                <Label Text="No communities yet" FontSize="17" FontFamily="OpenSansSemibold"
+                       TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
+                <Label Text="Create or join a community to connect groups together."
+                       FontSize="13" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </CollectionView.EmptyView>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="vm:CommunityItem">
+                <Grid ColumnDefinitions="60,*" Padding="16,10">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer
+                            Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CommunityListViewModel}}, Path=OpenCommunityCommand}"
+                            CommandParameter="{Binding .}" />
+                    </Grid.GestureRecognizers>
+                    <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
+                            WidthRequest="46" HeightRequest="46">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#3A3480" Offset="0.0" />
+                                <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Label Text="{Binding Name, Converter={StaticResource InitialsConverter}}"
+                               TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
+                               HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="3">
+                        <Label Text="{Binding Name}" FontSize="15" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource TextPrimary}" />
+                        <Label Text="{Binding Role}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

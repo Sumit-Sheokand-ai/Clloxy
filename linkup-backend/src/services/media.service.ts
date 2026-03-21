@@ -1,4 +1,4 @@
-import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import crypto from 'crypto';
 import { env } from '../config/env';
@@ -35,5 +35,9 @@ export const mediaService = {
   async getDownloadUrl(storageKey: string): Promise<string> {
     const command = new GetObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: storageKey });
     return getSignedUrl(s3, command, { expiresIn: 300 });
+  },
+
+  async deleteObject(storageKey: string): Promise<void> {
+    await s3.send(new DeleteObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: storageKey }));
   },
 };

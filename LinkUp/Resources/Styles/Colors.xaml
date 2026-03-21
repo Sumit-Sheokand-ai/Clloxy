@@ -4,46 +4,51 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
-    <!-- ── Clloxy Brand Palette ── -->
-    <!-- Primary purple (matches logo) -->
-    <Color x:Key="Primary">#7B4DE8</Color>
-    <Color x:Key="PrimaryDark">#5930BE</Color>
-    <Color x:Key="PrimaryLight">#A07AF5</Color>
+    <!-- ── Clloxy Brand Palette — Cipher Dark ── -->
+    <!-- Primary indigo: jewel-tone, rich depth, not candy-purple -->
+    <Color x:Key="Primary">#6366F1</Color>
+    <Color x:Key="PrimaryDark">#4338CA</Color>
+    <Color x:Key="PrimaryLight">#818CF8</Color>
 
-    <!-- Cyan accent (logo bottom-right) -->
-    <Color x:Key="Secondary">#00C8D8</Color>
+    <!-- Muted teal accent -->
+    <Color x:Key="Secondary">#06B6D4</Color>
 
-    <!-- Pink accent (logo bottom-left) -->
-    <Color x:Key="AccentPink">#E0427C</Color>
+    <!-- Dusty rose accent (not hot pink) -->
+    <Color x:Key="AccentPink">#C06070</Color>
 
-    <!-- Gold (logo lettering) -->
-    <Color x:Key="Gold">#C9A83A</Color>
+    <!-- Deep warm gold -->
+    <Color x:Key="Gold">#B5973A</Color>
 
-    <!-- ── Surfaces (dark, purple-tinted) ── -->
-    <Color x:Key="Background">#0C0B16</Color>
-    <Color x:Key="Surface">#141228</Color>
-    <Color x:Key="Surface2">#1C1935</Color>
-    <Color x:Key="SurfaceDark">#252248</Color>
+    <!-- ── Surfaces (near-black, barely any tint) ── -->
+    <Color x:Key="Background">#08090E</Color>
+    <Color x:Key="Surface">#0F0F17</Color>
+    <Color x:Key="Surface2">#16162A</Color>
+    <Color x:Key="SurfaceDark">#1E1E30</Color>
 
     <!-- ── Text ── -->
-    <Color x:Key="TextPrimary">#FFFFFF</Color>
-    <Color x:Key="TextSecondary">#9B98B8</Color>
+    <Color x:Key="TextPrimary">#F1F0FA</Color>
+    <Color x:Key="TextSecondary">#696880</Color>
     <Color x:Key="TextOnPrimary">#FFFFFF</Color>
 
     <!-- ── Chat bubbles ── -->
-    <Color x:Key="SentBubble">#2A1D58</Color>
-    <Color x:Key="ReceivedBubble">#1C1935</Color>
-    <Color x:Key="ChatBackground">#0C0B16</Color>
+    <Color x:Key="SentBubble">#1D1A38</Color>
+    <Color x:Key="ReceivedBubble">#131321</Color>
+    <Color x:Key="ChatBackground">#08090E</Color>
 
-    <!-- ── Presence ── -->
-    <Color x:Key="OnlineDot">#00C8D8</Color>
+    <!-- ── Presence — green = online (universal standard) ── -->
+    <Color x:Key="OnlineDot">#22C55E</Color>
 
     <!-- ── Status ── -->
-    <Color x:Key="Error">#FF4A6A</Color>
-    <Color x:Key="Success">#00C8D8</Color>
-    <Color x:Key="Warning">#FFB830</Color>
+    <Color x:Key="Error">#F43F5E</Color>
+    <Color x:Key="Success">#22C55E</Color>
+    <Color x:Key="Warning">#F59E0B</Color>
 
     <!-- ── Input border ── -->
-    <Color x:Key="InputBorder">#353158</Color>
+    <Color x:Key="InputBorder">#25243A</Color>
+
+    <!-- ── Glass / cinematic surfaces ── -->
+    <Color x:Key="GlassSurface">#0DFFFFFF</Color>  <!-- white 5% -->
+    <Color x:Key="GlassBorder">#18FFFFFF</Color>   <!-- white ~9% -->
+    <Color x:Key="GlowPrimary">#336366F1</Color>   <!-- primary 20% -->
 
 </ResourceDictionary>

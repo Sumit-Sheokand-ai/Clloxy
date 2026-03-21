@@ -80,10 +80,12 @@ namespace LinkUp.ViewModels.Auth
         {
             get
             {
-                var p = Uri.UnescapeDataString(Phone?.Trim() ?? string.Empty);
+                // Decode percent-encoding BEFORE trimming so a leading space
+                // ('+' decoded by MAUI Shell query-param handling) is still visible.
+                var p = Uri.UnescapeDataString(Phone ?? string.Empty);
                 if (p.Length > 0 && p[0] == ' ')
-                    return '+' + p[1..];
-                return p;
+                    p = '+' + p[1..];
+                return p.Trim();
             }
         }
 
@@ -96,9 +98,14 @@ namespace LinkUp.ViewModels.Auth
             try
             {
                 var phone = NormalizedPhone;
+                // Decode DisplayName — Shell nav can URL-encode it; empty string must become null
+                // so the backend's Zod min(1) check isn't violated.
+                var displayName = string.IsNullOrWhiteSpace(DisplayName)
+                    ? null
+                    : Uri.UnescapeDataString(DisplayName.Trim()).Replace('+', ' ');
                 var result = await _authService.VerifyOtpAsync(
                     phone, Code.Trim(), Purpose,
-                    Purpose == "REGISTER" ? DisplayName : null);
+                    Purpose == "REGISTER" ? displayName : null);
 
                 if (!result.Success)
                 {
@@ -107,8 +114,8 @@ namespace LinkUp.ViewModels.Auth
                     return;
                 }
 
-                if (!string.IsNullOrWhiteSpace(DisplayName))
-                    await _secureStorage.SetAsync(Constants.AuthDisplayName, DisplayName);
+                if (!string.IsNullOrWhiteSpace(displayName))
+                    await _secureStorage.SetAsync(Constants.AuthDisplayName, displayName);
                 if (!string.IsNullOrWhiteSpace(phone))
                     await _secureStorage.SetAsync(Constants.AuthPhone, phone);
 

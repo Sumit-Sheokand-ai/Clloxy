@@ -21,9 +21,12 @@ namespace LinkUp
         {
             base.OnCreate(savedInstanceState);
 
+#if !DEBUG
             // FLAG_SECURE: prevents screenshots and screen recording,
             // and marks this window as secure in the app switcher.
+            // Disabled in debug builds so adb screencap works during testing.
             Window!.SetFlags(WindowManagerFlags.Secure, WindowManagerFlags.Secure);
+#endif
         }
     }
 }

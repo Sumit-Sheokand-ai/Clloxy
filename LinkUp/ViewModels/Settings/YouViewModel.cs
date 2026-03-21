@@ -45,6 +45,15 @@ namespace LinkUp.ViewModels.Settings
         [ObservableProperty]
         public partial string CurrentTheme { get; set; }
 
+        [ObservableProperty]
+        public partial string About { get; set; } = "Hey there! I am using Clloxy.";
+
+        [ObservableProperty]
+        public partial string LastSeenVisibility { get; set; } = "Everyone";
+
+        [ObservableProperty]
+        public partial string ProfilePhotoVisibility { get; set; } = "Everyone";
+
         // Guard to avoid re-entrancy in OnIsAppLockEnabledChanged
         private bool _appLockChanging;
 
@@ -316,6 +325,78 @@ namespace LinkUp.ViewModels.Settings
             return name.Length >= 2
                 ? $"{char.ToUpper(name[0])}{char.ToUpper(name[1])}"
                 : char.ToUpper(name[0]).ToString();
+        }
+
+        [RelayCommand]
+        private async Task EditAboutAsync()
+        {
+            var newAbout = await Shell.Current.CurrentPage.DisplayPromptAsync(
+                "About", "What's on your mind?", initialValue: About, maxLength: 139);
+            if (newAbout == null) return;
+            About = newAbout;
+            try
+            {
+                await _apiClient.PutAsync<object>("/api/users/me/about", new { about = newAbout });
+            }
+            catch { }
+        }
+
+        [RelayCommand]
+        private async Task SetLastSeenVisibilityAsync()
+        {
+            var choice = await Shell.Current.CurrentPage.DisplayActionSheet(
+                "Last Seen & Online", "Cancel", null, "Everyone", "My Contacts", "Nobody");
+            if (choice == null || choice == "Cancel") return;
+            LastSeenVisibility = choice;
+            var code = choice == "Nobody" ? "NOBODY" : choice == "My Contacts" ? "CONTACTS" : "EVERYONE";
+            try { await _apiClient.PutAsync<object>("/api/users/me/privacy", new { lastSeenVisibility = code }); } catch { }
+        }
+
+        [RelayCommand]
+        private async Task SetProfilePhotoVisibilityAsync()
+        {
+            var choice = await Shell.Current.CurrentPage.DisplayActionSheet(
+                "Profile Photo", "Cancel", null, "Everyone", "My Contacts", "Nobody");
+            if (choice == null || choice == "Cancel") return;
+            ProfilePhotoVisibility = choice;
+            var code = choice == "Nobody" ? "NOBODY" : choice == "My Contacts" ? "CONTACTS" : "EVERYONE";
+            try { await _apiClient.PutAsync<object>("/api/users/me/privacy", new { profilePhotoVisibility = code }); } catch { }
+        }
+
+        [RelayCommand]
+        private async Task GoToTwoStepAsync()
+        {
+            await Shell.Current.GoToAsync("TwoStep");
+        }
+
+        [RelayCommand]
+        private async Task GoToPrivacySettingsAsync()
+        {
+            await Shell.Current.GoToAsync("PrivacySettings");
+        }
+
+        [RelayCommand]
+        private async Task GoToChatBackupAsync()
+        {
+            await Shell.Current.GoToAsync("ChatBackup");
+        }
+
+        [RelayCommand]
+        private async Task GoToQrCodeProfileAsync()
+        {
+            await Shell.Current.GoToAsync("QrCodeProfile");
+        }
+
+        [RelayCommand]
+        private async Task GoToAccountInfoAsync()
+        {
+            await Shell.Current.GoToAsync("AccountInfo");
+        }
+
+        [RelayCommand]
+        private async Task GoToDeleteAccountAsync()
+        {
+            await Shell.Current.GoToAsync("DeleteAccount");
         }
 
         // DTOs for API responses

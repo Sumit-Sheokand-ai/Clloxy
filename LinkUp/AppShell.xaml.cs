@@ -22,13 +22,83 @@ namespace LinkUp
             // Settings sub-pages
             Routing.RegisterRoute("WallpaperPicker", typeof(Pages.Settings.WallpaperPickerPage));
             Routing.RegisterRoute("StorageData", typeof(Pages.Settings.StorageDataPage));
+
+            // Chat extended routes
+            Routing.RegisterRoute("ChatPage", typeof(Pages.Main.ChatPage));
+            Routing.RegisterRoute("ContactProfile", typeof(Pages.Main.ContactProfilePage));
+            Routing.RegisterRoute("ForwardPicker", typeof(Pages.Main.ForwardPickerPage));
+            Routing.RegisterRoute("StarredMessages", typeof(Pages.Main.StarredMessagesPage));
+            Routing.RegisterRoute("StatusCompose", typeof(Pages.Status.StatusComposePage));
+            Routing.RegisterRoute("StatusViewer", typeof(Pages.Status.StatusViewerPage));
+            Routing.RegisterRoute("GroupInfoPage", typeof(Pages.Group.GroupInfoPage));
+            Routing.RegisterRoute("CreatePoll", typeof(Pages.Group.CreatePollPage));
+            Routing.RegisterRoute("TwoStep", typeof(Pages.Auth.TwoStepPage));
+            Routing.RegisterRoute("BroadcastList", typeof(Pages.Main.BroadcastListPage));
+
+            // Phase 4 & 5 routes
+            Routing.RegisterRoute("LocationPicker", typeof(Pages.Main.LocationPickerPage));
+            Routing.RegisterRoute("GifSearch", typeof(Pages.Main.GifSearchPage));
+            Routing.RegisterRoute("CustomNotification", typeof(Pages.Settings.CustomNotificationPage));
+
+            // Phase 5 — Search
+            Routing.RegisterRoute("GlobalSearch", typeof(Pages.Main.GlobalSearchPage));
+
+            // Phase 7 — Media attachments
+            Routing.RegisterRoute("StickerPicker", typeof(Pages.Main.StickerPickerPage));
+
+            // Phase 8 — Channels & Communities
+            Routing.RegisterRoute("ChannelPage", typeof(Pages.Main.ChannelPage));
+            Routing.RegisterRoute("CreateChannel", typeof(Pages.Main.CreateChannelPage));
+            Routing.RegisterRoute("CommunityList", typeof(Pages.Group.CommunityListPage));
+            Routing.RegisterRoute("CommunityInfo", typeof(Pages.Group.CommunityInfoPage));
+            Routing.RegisterRoute("CreateCommunity", typeof(Pages.Group.CreateCommunityPage));
+
+            // Phase 9 — Group calls
+            Routing.RegisterRoute("GroupCall", typeof(Pages.Call.GroupCallPage));
+
+            // Phase 10 — Privacy & notifications
+            Routing.RegisterRoute("PrivacySettings", typeof(Pages.Settings.PrivacySettingsPage));
+            Routing.RegisterRoute("GlobalNotifications", typeof(Pages.Settings.GlobalNotificationsPage));
+            Routing.RegisterRoute("DisappearingMessages", typeof(Pages.Settings.DisappearingMessagesPage));
+
+            // Phase 13 & 14 — Backup & QR
+            Routing.RegisterRoute("ChatBackup", typeof(Pages.Settings.ChatBackupPage));
+            Routing.RegisterRoute("QrCodeProfile", typeof(Pages.Settings.QrCodeProfilePage));
+
+            // Sprint 1 — Message context menu
+            Routing.RegisterRoute("MessageInfo", typeof(Pages.Main.MessageInfoPage));
+
+            // Sprint 2 — New chat flow
+            Routing.RegisterRoute("NewChat", typeof(Pages.Main.NewChatPage));
+
+            // Sprint 3 — Media viewer + audio
+            Routing.RegisterRoute("MediaViewer", typeof(Pages.Main.MediaViewerPage));
+
+            // Sprint 5 — Group enhancements
+            Routing.RegisterRoute("GroupChatPage", typeof(Pages.Group.GroupChatPage));
+
+            // Sprint 6 — In-chat search
+            Routing.RegisterRoute("InChatSearch", typeof(Pages.Main.InChatSearchPage));
+
+            // Sprint 8 — Live location viewer
+            Routing.RegisterRoute("LiveLocationViewer", typeof(Pages.Main.LiveLocationViewerPage));
+
+            // Sprint 9 — Account management
+            Routing.RegisterRoute("DeleteAccount", typeof(Pages.Settings.DeleteAccountPage));
+            Routing.RegisterRoute("AccountInfo", typeof(Pages.Settings.AccountInfoPage));
+            Routing.RegisterRoute("ChangePhone", typeof(Pages.Settings.ChangePhonePage));
+
+            // Sprint 10 — Safety numbers
+            Routing.RegisterRoute("SafetyNumber", typeof(Pages.Main.SafetyNumberPage));
+
+            // Sprint Z — Onboarding
+            Routing.RegisterRoute("Onboarding", typeof(Pages.Auth.OnboardingPage));
         }
 
         public void ShowMainTabs()
         {
             MainTabBar.IsVisible = true;
             PhoneEntryShell.IsVisible = false;
-            VerificationShell.IsVisible = false;
             CurrentItem = MainTabBar;
         }
 
@@ -36,7 +106,6 @@ namespace LinkUp
         {
             MainTabBar.IsVisible = false;
             PhoneEntryShell.IsVisible = true;
-            VerificationShell.IsVisible = false;
             CurrentItem = PhoneEntryShell;
         }
     }

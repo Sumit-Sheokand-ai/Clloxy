@@ -1,99 +1,67 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LinkUp.Database;
-using LinkUp.Database.Models;
 using LinkUp.Models;
 using LinkUp.Services;
+using LinkUp.Services.Abstractions;
 
 namespace LinkUp.ViewModels.Chat
 {
     public partial class ConversationListViewModel : ObservableObject
     {
-        private readonly MessagingService _messagingService;
-        private readonly LocalDatabase _db;
-
-        private ObservableCollection<Conversation> _allConversations = new();
-        private CancellationTokenSource? _searchDebounce;
+        private readonly IApiClient _apiClient;
+        private readonly WebSocketService _wsService;
 
         [ObservableProperty]
-        public partial ObservableCollection<Conversation> Conversations { get; set; }
+        public partial bool IsConnected { get; set; } = true;
+
+        [ObservableProperty]
+        public partial ObservableCollection<Conversation> Conversations { get; set; } = new();
+
+        [ObservableProperty]
+        public partial ObservableCollection<Conversation> PinnedConversations { get; set; } = new();
+
+        [ObservableProperty]
+        public partial ObservableCollection<Conversation> ActiveConversations { get; set; } = new();
+
+        [ObservableProperty]
+        public partial ObservableCollection<Conversation> ArchivedConversations { get; set; } = new();
+
+        [ObservableProperty]
+        public partial string SearchQuery { get; set; } = string.Empty;
 
         [ObservableProperty]
         public partial bool IsLoading { get; set; }
 
-        private string _searchQuery = string.Empty;
-        public string SearchQuery
-        {
-            get => _searchQuery;
-            set
-            {
-                if (SetProperty(ref _searchQuery, value))
-                    DebounceSearch();
-            }
-        }
+        [ObservableProperty]
+        public partial bool ShowArchived { get; set; }
 
-        public ConversationListViewModel(MessagingService messagingService, LocalDatabase db)
-        {
-            _messagingService = messagingService;
-            _db = db;
-            Conversations = new ObservableCollection<Conversation>();
-            _messagingService.MessageReceived += OnMessageReceived;
-        }
+        private List<Conversation> _allConversations = new();
 
-        private void DebounceSearch()
+        public ConversationListViewModel(IApiClient apiClient, WebSocketService wsService)
         {
-            _searchDebounce?.Cancel();
-            _searchDebounce = new CancellationTokenSource();
-            var token = _searchDebounce.Token;
-
-            Task.Delay(400, token).ContinueWith(_ =>
-            {
-                if (token.IsCancellationRequested) return;
-                MainThread.BeginInvokeOnMainThread(ApplySearch);
-            }, TaskScheduler.Default);
-        }
-
-        private void ApplySearch()
-        {
-            if (string.IsNullOrWhiteSpace(SearchQuery))
-            {
-                Conversations = new ObservableCollection<Conversation>(_allConversations);
-            }
-            else
-            {
-                var q = SearchQuery.Trim().ToLowerInvariant();
-                var filtered = _allConversations.Where(c =>
-                    c.PeerDisplayName?.Contains(q, StringComparison.OrdinalIgnoreCase) == true ||
-                    c.LastMessagePreview?.Contains(q, StringComparison.OrdinalIgnoreCase) == true);
-                Conversations = new ObservableCollection<Conversation>(filtered);
-            }
+            _apiClient = apiClient;
+            _wsService = wsService;
+            _wsService.ConnectionStatusChanged += connected =>
+                MainThread.BeginInvokeOnMainThread(() => IsConnected = connected);
         }
 
         [RelayCommand]
-        private async Task LoadConversationsAsync()
+        public async Task LoadConversationsAsync()
         {
             IsLoading = true;
             try
             {
-                var conn = await _db.GetConnectionAsync();
-                var localConvs = await conn.Table<LocalConversation>()
-                    .OrderByDescending(c => c.LastMessageAt)
-                    .ToListAsync();
-
-                var convs = localConvs.Select(c => new Conversation
+                var response = await _apiClient.GetDataAsync<ConversationListResponse>("/api/conversations");
+                if (response?.Conversations != null)
                 {
-                    Id = c.Id,
-                    PeerId = c.Id,
-                    PeerDisplayName = c.DisplayName,
-                    PeerAvatarUrl = c.AvatarUrl,
-                    LastMessageAt = c.LastMessageAt,
-                    UnreadCount = c.UnreadCount,
-                    IsGroup = c.IsGroup,
-                });
-
-                _allConversations = new ObservableCollection<Conversation>(convs);
-                ApplySearch();
+                    _allConversations = response.Conversations;
+                    ApplyFilter();
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[ConvList] Load error: {ex.Message}");
             }
             finally
             {
@@ -101,39 +69,129 @@ namespace LinkUp.ViewModels.Chat
             }
         }
 
+        partial void OnSearchQueryChanged(string value) => ApplyFilter();
+
+        private void ApplyFilter()
+        {
+            var filtered = string.IsNullOrWhiteSpace(SearchQuery)
+                ? _allConversations
+                : _allConversations.Where(c =>
+                    c.PeerDisplayName.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase));
+
+            var list = filtered.ToList();
+            PinnedConversations = new ObservableCollection<Conversation>(
+                list.Where(c => c.IsPinned).OrderByDescending(c => c.LastMessageAt));
+            ActiveConversations = new ObservableCollection<Conversation>(
+                list.Where(c => !c.IsPinned && !c.IsArchived).OrderByDescending(c => c.LastMessageAt));
+            ArchivedConversations = new ObservableCollection<Conversation>(
+                list.Where(c => c.IsArchived).OrderByDescending(c => c.LastMessageAt));
+
+            // Combined list for simple view
+            Conversations = new ObservableCollection<Conversation>(
+                PinnedConversations.Concat(ActiveConversations));
+        }
+
         [RelayCommand]
         private async Task OpenChatAsync(Conversation conversation)
         {
-            await Shell.Current.GoToAsync($"Chat?peerId={conversation.PeerId}&peerName={Uri.EscapeDataString(conversation.PeerDisplayName)}");
+            if (conversation.IsGroup)
+                await Shell.Current.GoToAsync($"GroupChat?GroupId={conversation.PeerId}&GroupName={Uri.EscapeDataString(conversation.PeerDisplayName)}");
+            else
+                await Shell.Current.GoToAsync($"ChatPage?peerId={conversation.PeerId}&peerName={Uri.EscapeDataString(conversation.PeerDisplayName)}");
         }
 
-        private void OnMessageReceived(ChatMessage message)
+        [RelayCommand]
+        private async Task PinConversationAsync(Conversation conversation)
         {
-            MainThread.BeginInvokeOnMainThread(() =>
+            try
             {
-                var existing = _allConversations.FirstOrDefault(c => c.Id == message.ConversationId);
-                if (existing != null)
-                {
-                    existing.LastMessagePreview = message.Type == MessageType.Text ? message.DecryptedText : "[Voice Note]";
-                    existing.LastMessageAt = message.Timestamp;
-                    if (!message.IsSentByMe) existing.UnreadCount++;
-                    var idx = _allConversations.IndexOf(existing);
-                    _allConversations.Move(idx, 0);
-                }
-                else
-                {
-                    _allConversations.Insert(0, new Conversation
-                    {
-                        Id = message.ConversationId,
-                        PeerId = message.SenderId,
-                        PeerDisplayName = message.SenderId,
-                        LastMessagePreview = message.DecryptedText,
-                        LastMessageAt = message.Timestamp,
-                        UnreadCount = 1,
-                    });
-                }
-                ApplySearch();
-            });
+                await _apiClient.PutVoidAsync(
+                    $"/api/conversations/{conversation.PeerId}/settings",
+                    new { pin = !conversation.IsPinned });
+                conversation.IsPinned = !conversation.IsPinned;
+                ApplyFilter();
+            }
+            catch { }
+        }
+
+        [RelayCommand]
+        private async Task ArchiveConversationAsync(Conversation conversation)
+        {
+            try
+            {
+                await _apiClient.PutVoidAsync(
+                    $"/api/conversations/{conversation.PeerId}/settings",
+                    new { archive = !conversation.IsArchived });
+                conversation.IsArchived = !conversation.IsArchived;
+                ApplyFilter();
+            }
+            catch { }
+        }
+
+        [RelayCommand]
+        private async Task MuteConversationAsync(Conversation conversation)
+        {
+            try
+            {
+                var muteUntil = conversation.IsMuted
+                    ? null
+                    : DateTime.UtcNow.AddDays(7).ToString("o");
+
+                await _apiClient.PutVoidAsync(
+                    $"/api/conversations/{conversation.PeerId}/settings",
+                    new { muteUntil });
+                conversation.IsMuted = !conversation.IsMuted;
+                ApplyFilter();
+            }
+            catch { }
+        }
+
+        [RelayCommand]
+        private async Task ShowArchivedAsync()
+        {
+            ShowArchived = !ShowArchived;
+        }
+
+        [RelayCommand]
+        private async Task GoToNewChatAsync()
+        {
+            // Navigate to contact discovery/new chat page
+            await Task.CompletedTask;
+        }
+
+        [RelayCommand]
+        private async Task GoToBroadcastListAsync()
+        {
+            await Shell.Current.GoToAsync("BroadcastList");
+        }
+
+        [RelayCommand]
+        private async Task GoToStarredMessagesAsync()
+        {
+            await Shell.Current.GoToAsync("StarredMessages");
+        }
+
+        [RelayCommand]
+        private async Task OpenGlobalSearchAsync()
+        {
+            await Shell.Current.GoToAsync("GlobalSearch");
+        }
+
+        [RelayCommand]
+        private async Task RefreshAsync()
+        {
+            await LoadConversationsAsync();
+        }
+
+        [RelayCommand]
+        private async Task GoToNewChatAsync2()
+        {
+            await Shell.Current.GoToAsync("NewChat");
+        }
+
+        private class ConversationListResponse
+        {
+            public List<Conversation> Conversations { get; set; } = new();
         }
     }
 }

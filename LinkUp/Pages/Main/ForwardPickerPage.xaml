@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Chat"
+    xmlns:models="clr-namespace:LinkUp.Models"
+    x:Class="LinkUp.Pages.Main.ForwardPickerPage"
+    x:DataType="vm:ForwardPickerViewModel"
+    Title="Forward to"
+    BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Search -->
+        <Border Grid.Row="0" StrokeShape="RoundRectangle 14" Stroke="{StaticResource InputBorder}"
+                BackgroundColor="{StaticResource Surface}" Margin="14,10,14,4" Padding="14,0">
+            <Entry Text="{Binding SearchQuery}" Placeholder="Search chats and groups" HeightRequest="46" />
+        </Border>
+
+        <!-- Conversation list with checkboxes -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding FilteredConversations}" SelectionMode="None">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Conversation">
+                    <Grid ColumnDefinitions="*,Auto" Padding="16,12">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ForwardPickerViewModel}}, Path=ToggleSelectionCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                            <Label Text="{Binding PeerDisplayName}" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding LastMessagePreview}" FontSize="12" TextColor="{StaticResource TextSecondary}" MaxLines="1" LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <CheckBox Grid.Column="1"
+                                  IsChecked="{Binding Source={RelativeSource AncestorType={x:Type vm:ForwardPickerViewModel}}, Path=SelectedIds, Converter={StaticResource ContainsConverter}, ConverterParameter={Binding Id}}"
+                                  Color="{StaticResource Primary}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Send button -->
+        <Button Grid.Row="2"
+                Text="{Binding ForwardButtonText}"
+                Command="{Binding ForwardCommand}"
+                IsEnabled="{Binding HasSelection}"
+                Margin="16,12"
+                CornerRadius="12"
+                FontFamily="OpenSansSemibold">
+            <Button.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                    <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                </LinearGradientBrush>
+            </Button.Background>
+        </Button>
+
+    </Grid>
+</ContentPage>

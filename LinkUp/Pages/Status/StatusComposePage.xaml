@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Status"
+    x:Class="LinkUp.Pages.Status.StatusComposePage"
+    x:DataType="vm:StatusComposeViewModel"
+    Title="New Status"
+    BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="16">
+
+        <!-- Media preview / placeholder -->
+        <Border Grid.Row="0" StrokeShape="RoundRectangle 16"
+                BackgroundColor="{StaticResource Surface}"
+                HeightRequest="280" Margin="0,0,0,16">
+            <Grid>
+                <Image Source="{Binding PreviewImageUrl}" Aspect="AspectFill"
+                       IsVisible="{Binding HasMedia}" />
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12"
+                                     IsVisible="{Binding HasMedia, Converter={StaticResource InvertedBoolConverter}}">
+                    <Label Text="&#x1F4F8;" FontSize="48" HorizontalOptions="Center" />
+                    <Label Text="Tap to add photo or video" FontSize="14"
+                           TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding PickMediaCommand}" />
+                </Border.GestureRecognizers>
+            </Grid>
+        </Border>
+
+        <!-- Caption input -->
+        <Border Grid.Row="1" StrokeShape="RoundRectangle 12"
+                Stroke="{StaticResource InputBorder}"
+                BackgroundColor="{StaticResource Surface}"
+                Padding="14,10">
+            <Editor Text="{Binding Caption}" Placeholder="Add a caption..."
+                    AutoSize="TextChanges" MaxLength="700" />
+        </Border>
+
+        <!-- Post button -->
+        <Button Grid.Row="2" Text="Post Status"
+                Command="{Binding PostStatusCommand}"
+                IsEnabled="{Binding CanPost}"
+                Margin="0,16,0,0"
+                CornerRadius="12"
+                FontFamily="OpenSansSemibold">
+            <Button.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                    <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                </LinearGradientBrush>
+            </Button.Background>
+        </Button>
+    </Grid>
+</ContentPage>
