@@ -7,7 +7,7 @@ export function generateLiveKitToken(
   userId: string,
   roomName: string,
   isAdmin = false,
-): string {
+): Promise<string> {
   const at = new AccessToken(LIVEKIT_API_KEY, LIVEKIT_API_SECRET, {
     identity: userId,
   });
