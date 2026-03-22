@@ -424,8 +424,9 @@ router.post('/me/change-phone/request', authenticate, async (req, res) => {
 
   try {
     const redis = getRedis();
+    if (!redis) { res.status(503).json({ error: 'Service temporarily unavailable' }); return; }
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    await redis.set(`change_phone:${req.user!.sub}`, JSON.stringify({ phone: parse.data.newPhone, otp }), { EX: 600 });
+    await redis.set(`change_phone:${req.user!.sub}`, JSON.stringify({ phone: parse.data.newPhone, otp }), { ex: 600 });
     // In production: send OTP via SMS; here we log for development
     console.log(`[ChangePhone] OTP for ${parse.data.newPhone}: ${otp}`);
     res.json({ sent: true });
@@ -441,10 +442,11 @@ router.post('/me/change-phone/confirm', authenticate, async (req, res) => {
 
   try {
     const redis = getRedis();
+    if (!redis) { res.status(503).json({ error: 'Service temporarily unavailable' }); return; }
     const raw = await redis.get(`change_phone:${req.user!.sub}`);
     if (!raw) { res.status(400).json({ error: 'OTP expired or not found' }); return; }
 
-    const { phone, otp } = JSON.parse(raw) as { phone: string; otp: string };
+    const { phone, otp } = JSON.parse(String(raw)) as { phone: string; otp: string };
     if (phone !== parse.data.newPhone || otp !== parse.data.otp) {
       res.status(400).json({ error: 'Invalid code' }); return;
     }

@@ -15,7 +15,7 @@ router.post('/:id/call/start', async (req, res) => {
   const { isVideo = false } = req.body;
 
   // Verify caller is a group member
-  const { rows: memberRows } = await query(
+  const memberRows = await query(
     `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id = $2`,
     [groupId, callerId],
   );
@@ -23,10 +23,10 @@ router.post('/:id/call/start', async (req, res) => {
 
   const callId = randomUUID();
   const roomName = `group:${groupId}:${callId}`;
-  const token = generateLiveKitToken(callerId, roomName, true);
+  const token = await generateLiveKitToken(callerId, roomName, true);
 
   // Fetch group name + all member IDs
-  const { rows: groupRows } = await query(
+  const groupRows = await query<{ name: string; member_ids: string[] }>(
     `SELECT g.name, array_agg(gm.user_id) AS member_ids
      FROM groups_tbl g
      JOIN group_members gm ON gm.group_id = g.id
@@ -39,7 +39,7 @@ router.post('/:id/call/start', async (req, res) => {
   const { name: groupName, member_ids } = groupRows[0];
 
   // Fetch caller display name
-  const { rows: callerRows } = await query(
+  const callerRows = await query<{ display_name: string }>(
     `SELECT display_name FROM users WHERE id = $1`,
     [callerId],
   );
@@ -49,7 +49,7 @@ router.post('/:id/call/start', async (req, res) => {
   const payload = { groupId, callId, callerId, callerName, isVideo, roomName };
   for (const memberId of member_ids as string[]) {
     if (memberId !== callerId) {
-      sendToUser(memberId, { type: 'group:call:incoming', payload });
+      sendToUser(memberId, 'group:call:incoming', payload);
     }
   }
 
@@ -65,17 +65,17 @@ router.post('/:id/call/join', async (req, res) => {
   if (!callId) { res.status(400).json({ error: 'callId required' }); return; }
 
   // Verify caller is a group member
-  const { rows: memberRows } = await query(
+  const memberRows = await query(
     `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id = $2`,
     [groupId, userId],
   );
   if (!memberRows.length) { res.status(403).json({ error: 'Not a member' }); return; }
 
   const roomName = `group:${groupId}:${callId}`;
-  const token = generateLiveKitToken(userId, roomName);
+  const token = await generateLiveKitToken(userId, roomName);
 
   // Return group name + current online participants (simplified: return all members)
-  const { rows: groupRows } = await query(
+  const groupRows = await query<{ name: string; participants: unknown[] }>(
     `SELECT g.name,
        json_agg(json_build_object(
          'userId', u.id, 'displayName', u.display_name, 'isMuted', false
@@ -101,7 +101,7 @@ router.post('/:id/call/end', async (req, res) => {
   const { callId } = req.body;
 
   // Fetch all member IDs to notify
-  const { rows } = await query(
+  const rows = await query<{ member_ids: string[] }>(
     `SELECT array_agg(user_id) AS member_ids FROM group_members WHERE group_id = $1`,
     [groupId],
   );
@@ -109,7 +109,7 @@ router.post('/:id/call/end', async (req, res) => {
 
   for (const memberId of memberIds) {
     if (memberId !== userId) {
-      sendToUser(memberId, { type: 'group:call:ended', payload: { groupId, callId } });
+      sendToUser(memberId, 'group:call:ended', { groupId, callId });
     }
   }
 
