@@ -21,6 +21,7 @@ namespace Clloxy.ViewModels.Settings
         [ObservableProperty] public partial bool IsRestoring { get; set; }
         [ObservableProperty] public partial string StatusMessage { get; set; } = string.Empty;
         [ObservableProperty] public partial string? LastBackupInfo { get; set; }
+        [ObservableProperty] public partial bool VoiceTranscriptsEnabled { get; set; } = true;
 
         private const string BackupKeySecureKey = "backup.key";
 

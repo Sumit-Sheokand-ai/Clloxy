@@ -21,6 +21,7 @@ namespace Clloxy.ViewModels.Chat
         private readonly DeviceRegistrationService _deviceRegService;
         private readonly IApiClient _apiClient;
         private readonly MediaEncryptionService _mediaEncryption;
+        private readonly ITranscriptionService _transcriptionService;
 
         [ObservableProperty]
         public partial string PeerId { get; set; }
@@ -72,7 +73,8 @@ namespace Clloxy.ViewModels.Chat
             IAuthService authService,
             DeviceRegistrationService deviceRegService,
             IApiClient apiClient,
-            MediaEncryptionService mediaEncryption)
+            MediaEncryptionService mediaEncryption,
+            ITranscriptionService transcriptionService)
         {
             _messagingService = messagingService;
             _messageRepo = messageRepo;
@@ -81,6 +83,7 @@ namespace Clloxy.ViewModels.Chat
             _deviceRegService = deviceRegService;
             _apiClient = apiClient;
             _mediaEncryption = mediaEncryption;
+            _transcriptionService = transcriptionService;
 
             PeerId = string.Empty;
             PeerName = string.Empty;
@@ -626,8 +629,8 @@ namespace Clloxy.ViewModels.Chat
 
         public async Task TranscribeMessageAsync(ChatMessage message)
         {
-            // Stub — on-device voice transcription to be implemented in a future task
-            await Task.CompletedTask;
+            var transcript = await _transcriptionService.TranscribeAudioAsync(message.LocalMediaPath ?? string.Empty);
+            message.Transcript = transcript ?? "Transcript unavailable";
         }
 
         public async Task DeleteForEveryoneAsync(ChatMessage message)
