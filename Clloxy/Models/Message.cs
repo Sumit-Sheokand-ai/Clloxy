@@ -87,6 +87,9 @@ namespace Clloxy.Models
 
         // Sticker
         public string? StickerUrl { get; set; }
+
+        // Delete for everyone
+        public bool IsDeletedForEveryone { get; set; }
     }
 
     public class PollOption

@@ -32,6 +32,7 @@ namespace Clloxy.Services
         private byte[]? _localEncryptionKey;
 
         public event Action<ChatMessage>? MessageReceived;
+        public event Action<string>? MessageDeletedForEveryone;  // messageId
 
         public MessagingService(
             WebSocketService wsService,
@@ -51,6 +52,7 @@ namespace Clloxy.Services
             _apiClient = apiClient;
 
             _wsService.MessageReceived += OnMessageReceived;
+            _wsService.MessageDeleted += OnMessageDeleted;
             _wsService.ConnectionStatusChanged += OnConnectionStatusChanged;
             _wsService.PreKeysLow += OnPreKeysLow;
         }
@@ -65,6 +67,11 @@ namespace Clloxy.Services
         {
             if (isConnected)
                 Task.Run(ProcessOutboxAsync);
+        }
+
+        private void OnMessageDeleted(string messageId, string deletedBy)
+        {
+            MainThread.BeginInvokeOnMainThread(() => MessageDeletedForEveryone?.Invoke(messageId));
         }
 
         // Phase O: Offline queue processing

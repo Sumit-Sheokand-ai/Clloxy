@@ -88,6 +88,7 @@ namespace Clloxy.ViewModels.Chat
             Messages = new ObservableCollection<ChatMessage>();
 
             _messagingService.MessageReceived += OnMessageReceived;
+            _messagingService.MessageDeletedForEveryone += OnMessageDeletedForEveryone;
         }
 
         [RelayCommand]
@@ -515,6 +516,16 @@ namespace Clloxy.ViewModels.Chat
             MainThread.BeginInvokeOnMainThread(() => Messages.Add(message));
         }
 
+        private void OnMessageDeletedForEveryone(string messageId)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                var message = Messages.FirstOrDefault(m => m.Id == messageId);
+                if (message != null)
+                    message.IsDeletedForEveryone = true;
+            });
+        }
+
         // ── Date Separators ──────────────────────────────────────────────────
 
         private static IEnumerable<ChatMessage> InjectDateSeparators(IEnumerable<ChatMessage> messages)
@@ -584,11 +595,16 @@ namespace Clloxy.ViewModels.Chat
             try
             {
                 if (choice == "Delete for everyone")
-                    await _apiClient.DeleteVoidAsync($"/api/messages/{message.Id}");
-
-                var idx = Messages.IndexOf(message);
-                if (idx >= 0)
-                    Messages.RemoveAt(idx);
+                {
+                    await _apiClient.DeleteVoidAsync($"/api/messages/{message.Id}?scope=all");
+                    message.IsDeletedForEveryone = true;
+                }
+                else
+                {
+                    var idx = Messages.IndexOf(message);
+                    if (idx >= 0)
+                        Messages.RemoveAt(idx);
+                }
             }
             catch (Exception ex)
             {
@@ -618,14 +634,12 @@ namespace Clloxy.ViewModels.Chat
         {
             try
             {
-                await _apiClient.DeleteVoidAsync($"/api/messages/{message.Id}");
-                var idx = Messages.IndexOf(message);
-                if (idx >= 0)
-                    Messages.RemoveAt(idx);
+                await _apiClient.DeleteVoidAsync($"/api/messages/{message.Id}?scope=all");
+                message.IsDeletedForEveryone = true;
             }
             catch (Exception ex)
             {
-                ErrorMessage = $"Delete failed: {ex.Message}";
+                ErrorMessage = ex.Message;
             }
         }
 
