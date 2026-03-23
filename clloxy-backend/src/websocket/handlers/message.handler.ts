@@ -3,6 +3,7 @@ import { pushService } from '../../services/push.service';
 import { send, sendToUser, AuthenticatedWs, userSockets } from '../server';
 import { getRedis } from '../../config/redis';
 import { logger } from '../../config/logger';
+import { canEditMessage } from './message-edit.util';
 
 // Signal Protocol ciphertext bounds:
 // - Minimum: version byte (1) + MAC (8) + header (~20) + at least 1 byte content = ~32 bytes
@@ -322,8 +323,7 @@ async function handleMessageEdit(ws: AuthenticatedWs, p: MessageEditPayload): Pr
 
   if (!rows.length) return;
 
-  const ageMs = Date.now() - rows[0].server_timestamp.getTime();
-  if (ageMs > 15 * 60 * 1000) {
+  if (!canEditMessage(rows[0].server_timestamp)) {
     send(ws, 'message:error', { error: 'Edit window expired (15 minutes)' });
     return;
   }
