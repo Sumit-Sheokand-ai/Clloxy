@@ -10,6 +10,7 @@ namespace Clloxy.ViewModels.Group
     public partial class CommunityInfoViewModel : ObservableObject
     {
         private readonly IApiClient _apiClient;
+        private readonly IAuthService _authService;
         private string? _inviteToken;
 
         [ObservableProperty] public partial string CommunityId { get; set; } = string.Empty;
@@ -21,9 +22,10 @@ namespace Clloxy.ViewModels.Group
         [ObservableProperty]
         public partial ObservableCollection<CommunityEventDto> Events { get; set; } = new();
 
-        public CommunityInfoViewModel(IApiClient apiClient)
+        public CommunityInfoViewModel(IApiClient apiClient, IAuthService authService)
         {
             _apiClient = apiClient;
+            _authService = authService;
         }
 
         public async Task LoadAsync()
@@ -36,13 +38,17 @@ namespace Clloxy.ViewModels.Group
                 Description = info.Description;
                 _inviteToken = info.InviteToken;
 
-                var myMember = info.Members.FirstOrDefault(m => m.Role == "ADMIN");
+                var currentUserId = _authService.CurrentUserId;
+                var myMember = info.Members.FirstOrDefault(m => m.UserId == currentUserId && m.Role == "ADMIN");
                 IsAdmin = myMember != null;
 
                 Groups = new ObservableCollection<CommunityGroupItem>(
                     info.Groups.Select(g => new CommunityGroupItem { GroupId = g.GroupId, Name = g.Name }));
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"CommunityInfoViewModel.LoadAsync: {ex}");
+            }
 
             await LoadEventsAsync(CommunityId);
         }
@@ -94,7 +100,7 @@ namespace Clloxy.ViewModels.Group
             public List<MemberDto> Members { get; set; } = new();
             public List<GroupDto> Groups { get; set; } = new();
         }
-        private class MemberDto { public string Role { get; set; } = "MEMBER"; }
+        private class MemberDto { public string UserId { get; set; } = string.Empty; public string Role { get; set; } = "MEMBER"; }
         private class GroupDto
         {
             public string GroupId { get; set; } = string.Empty;

@@ -5,6 +5,7 @@ using Clloxy.Services.Abstractions;
 
 namespace Clloxy.ViewModels.Group
 {
+    [QueryProperty(nameof(GroupId), "GroupId")]
     public partial class GroupMessageHistoryViewModel : ObservableObject
     {
         private readonly IApiClient _apiClient;
@@ -17,7 +18,8 @@ namespace Clloxy.ViewModels.Group
 
         public List<int> HistoryOptions { get; } = new() { 0, 25, 50, 100 };
 
-        public string? GroupId { get; set; }
+        [ObservableProperty]
+        public partial string? GroupId { get; set; }
 
         public GroupMessageHistoryViewModel(IApiClient apiClient)
         {

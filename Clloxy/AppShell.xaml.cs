@@ -52,6 +52,8 @@ namespace Clloxy
             Routing.RegisterRoute("CommunityList", typeof(Pages.Group.CommunityListPage));
             Routing.RegisterRoute("CommunityInfo", typeof(Pages.Group.CommunityInfoPage));
             Routing.RegisterRoute("CreateCommunity", typeof(Pages.Group.CreateCommunityPage));
+            Routing.RegisterRoute("GroupMessageHistory", typeof(Pages.Group.GroupMessageHistoryPage));
+            Routing.RegisterRoute("CommunityEvents", typeof(Pages.Community.CommunityEventsPage));
 
             // Phase 9 — Group calls
             Routing.RegisterRoute("GroupCall", typeof(Pages.Call.GroupCallPage));

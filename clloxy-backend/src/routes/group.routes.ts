@@ -916,10 +916,11 @@ router.delete('/:id/message-queue/:queueId', async (req, res) => {
 
 // POST /api/groups/:id/members/:userId/history-bundle
 // Admin sends recent encrypted messages to a newly joined member
-router.post('/:id/members/:userId/history-bundle', authenticate, async (req, res) => {
+router.post('/:id/members/:userId/history-bundle', async (req, res) => {
   try {
     const { id: groupId, userId: newMemberId } = req.params;
-    const count = Math.min(parseInt(req.query.count as string) || 25, 100);
+    const countSchema = z.coerce.number().int().min(1).max(100).default(25);
+    const count = countSchema.catch(25).parse(req.query.count);
 
     // Admin/moderator check
     const membership = await query<{ role: string }>(

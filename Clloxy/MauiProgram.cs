@@ -220,6 +220,7 @@ namespace LinkUp
             builder.Services.AddTransient<ViewModels.Group.GroupEventsViewModel>();
             builder.Services.AddTransient<ViewModels.Group.CreateGroupEventViewModel>();
             builder.Services.AddTransient<ViewModels.Group.VoiceChatViewModel>();
+            builder.Services.AddTransient<ViewModels.Group.GroupMessageHistoryViewModel>();
 
             // Phase 11 — WhatsApp feature parity (Pages)
             builder.Services.AddTransient<Pages.Main.KeptMessagesPage>();
@@ -232,6 +233,8 @@ namespace LinkUp
             builder.Services.AddTransient<Pages.Group.GroupEventsPage>();
             builder.Services.AddTransient<Pages.Group.CreateGroupEventPage>();
             builder.Services.AddTransient<Pages.Group.VoiceChatPage>();
+            builder.Services.AddTransient<Pages.Group.GroupMessageHistoryPage>();
+            builder.Services.AddTransient<Pages.Community.CommunityEventsPage>();
 
             // HTTP client
             builder.Services.AddHttpClient("clloxy", client =>
