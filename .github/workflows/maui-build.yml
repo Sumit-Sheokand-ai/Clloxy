@@ -1,0 +1,77 @@
+name: MAUI Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Clloxy/**'
+      - 'Clloxy.Android.Signal/**'
+      - '.github/workflows/maui-build.yml'
+  pull_request:
+    paths:
+      - 'Clloxy/**'
+      - 'Clloxy.Android.Signal/**'
+      - '.github/workflows/maui-build.yml'
+
+jobs:
+  build-android:
+    name: Build Android (Release)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Install MAUI workload (Android)
+        run: dotnet workload install maui-android --no-interactive
+
+      - name: Restore NuGet packages
+        working-directory: Clloxy
+        run: dotnet restore Clloxy.csproj -f net9.0-android
+
+      - name: Build Android (Release, no signing)
+        working-directory: Clloxy
+        run: |
+          dotnet build Clloxy.csproj \
+            -f net9.0-android \
+            -c Release \
+            /p:AndroidSigningKeyStore="" \
+            /p:AndroidSigningStorePass="" \
+            /p:AndroidSigningKeyAlias="" \
+            /p:AndroidSigningKeyPass="" \
+            --no-restore
+
+  build-ios:
+    name: Build iOS (Release, no IPA)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Install MAUI workload (iOS)
+        run: dotnet workload install maui-ios --no-interactive
+
+      - name: Restore NuGet packages
+        working-directory: Clloxy
+        run: dotnet restore Clloxy.csproj -f net9.0-ios
+
+      - name: Build iOS (Release, no IPA)
+        working-directory: Clloxy
+        run: |
+          dotnet build Clloxy.csproj \
+            -f net9.0-ios \
+            -c Release \
+            /p:BuildIpa=false \
+            /p:_RequireCodeSigning=false \
+            --no-restore

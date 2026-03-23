@@ -93,6 +93,18 @@ namespace Clloxy
 
             // Sprint Z — Onboarding
             Routing.RegisterRoute("Onboarding", typeof(Pages.Auth.OnboardingPage));
+
+            // Phase 11 — WhatsApp feature parity
+            Routing.RegisterRoute("KeptMessages", typeof(Pages.Main.KeptMessagesPage));
+            Routing.RegisterRoute("StarredChannelUpdates", typeof(Pages.Main.StarredChannelUpdatesPage));
+            Routing.RegisterRoute("QuickReplies", typeof(Pages.Settings.QuickRepliesPage));
+            Routing.RegisterRoute("AwayMessage", typeof(Pages.Settings.AwayMessagePage));
+            Routing.RegisterRoute("PrivacyCheckup", typeof(Pages.Settings.PrivacyCheckupPage));
+            Routing.RegisterRoute("ManageFolders", typeof(Pages.Settings.ManageFoldersPage));
+            Routing.RegisterRoute("StatusAudience", typeof(Pages.Settings.StatusAudiencePage));
+            Routing.RegisterRoute("GroupEvents", typeof(Pages.Group.GroupEventsPage));
+            Routing.RegisterRoute("createGroupEvent", typeof(Pages.Group.CreateGroupEventPage));
+            Routing.RegisterRoute("VoiceChat", typeof(Pages.Group.VoiceChatPage));
         }
 
         public void ShowMainTabs()

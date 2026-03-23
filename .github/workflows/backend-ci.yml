@@ -1,0 +1,75 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'clloxy-backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    paths:
+      - 'clloxy-backend/**'
+      - '.github/workflows/backend-ci.yml'
+
+jobs:
+  build-and-test:
+    name: Build, Test & Audit
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: testpassword
+          POSTGRES_DB: clloxy_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: clloxy-backend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: clloxy-backend
+        run: npm ci
+
+      - name: TypeScript build check
+        working-directory: clloxy-backend
+        run: npm run build
+        env:
+          # Provide stub values so env validation passes at build time
+          DATABASE_URL: postgresql://postgres:testpassword@localhost:5432/clloxy_test
+          JWT_SECRET: test-secret-at-least-32-characters-long
+          JWT_REFRESH_SECRET: test-refresh-secret-at-least-32-chars
+          PORT: '3000'
+          NODE_ENV: test
+
+      - name: Run tests
+        working-directory: clloxy-backend
+        run: npm test
+        env:
+          DATABASE_URL: postgresql://postgres:testpassword@localhost:5432/clloxy_test
+          JWT_SECRET: test-secret-at-least-32-characters-long
+          JWT_REFRESH_SECRET: test-refresh-secret-at-least-32-chars
+          PORT: '3000'
+          NODE_ENV: test
+          LIVEKIT_API_KEY: test-key
+          LIVEKIT_API_SECRET: test-secret
+
+      - name: Security audit
+        working-directory: clloxy-backend
+        run: npm audit --audit-level=high
+        continue-on-error: true  # Warn but don't fail CI on transitive vuln noise

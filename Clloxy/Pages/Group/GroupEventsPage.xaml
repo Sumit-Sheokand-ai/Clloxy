@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
+    x:Class="LinkUp.Pages.Group.GroupEventsPage"
+    x:DataType="vm:GroupEventsViewModel"
+    Title="Events"
+    BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="+" Command="{Binding CreateEventCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*">
+        <CollectionView ItemsSource="{Binding Events}"
+                        EmptyView="No upcoming events.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:GroupEventItem">
+                    <Border Margin="16,8,16,0" Padding="14,12"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+
+                            <Label Grid.Row="0" Grid.Column="0"
+                                   Text="{Binding Title}"
+                                   TextColor="{StaticResource TextPrimary}"
+                                   FontSize="15" FontAttributes="Bold" />
+
+                            <Label Grid.Row="1" Grid.Column="0"
+                                   Text="{Binding StartsAt, StringFormat='{0:ddd, MMM d · h:mm tt}'}"
+                                   TextColor="{StaticResource Primary}"
+                                   FontSize="13" />
+
+                            <Label Grid.Row="2" Grid.Column="0"
+                                   Text="{Binding Description}"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   FontSize="12"
+                                   IsVisible="{Binding HasDescription}"
+                                   MaxLines="2" LineBreakMode="TailTruncation" />
+
+                            <VerticalStackLayout Grid.Row="0" Grid.Column="1" Grid.RowSpan="3"
+                                                 VerticalOptions="Center" Spacing="4">
+                                <Label Text="{Binding GoingCount, StringFormat='{0} going'}"
+                                       TextColor="{StaticResource TextSecondary}" FontSize="12"
+                                       HorizontalOptions="End" />
+                                <Button Text="{Binding RsvpLabel}"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupEventsViewModel}}, Path=RsvpCommand}"
+                                        CommandParameter="{Binding .}"
+                                        BackgroundColor="{StaticResource Primary}"
+                                        TextColor="White"
+                                        CornerRadius="8"
+                                        HeightRequest="32"
+                                        FontSize="12"
+                                        Padding="12,0" />
+                            </VerticalStackLayout>
+
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator IsRunning="{Binding IsLoading}"
+                           IsVisible="{Binding IsLoading}"
+                           Color="{StaticResource Primary}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

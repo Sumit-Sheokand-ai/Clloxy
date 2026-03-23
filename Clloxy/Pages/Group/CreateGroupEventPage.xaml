@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
+    x:Class="LinkUp.Pages.Group.CreateGroupEventPage"
+    x:DataType="vm:CreateGroupEventViewModel"
+    Title="New Event"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <!-- Title -->
+            <Border Padding="14,12" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Event Title" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                    <Entry Text="{Binding Title}"
+                           Placeholder="What's the event?"
+                           PlaceholderColor="{StaticResource TextSecondary}"
+                           TextColor="{StaticResource TextPrimary}"
+                           BackgroundColor="Transparent" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Description -->
+            <Border Padding="14,12" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Description (optional)" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                    <Editor Text="{Binding Description}"
+                            Placeholder="Add details..."
+                            PlaceholderColor="{StaticResource TextSecondary}"
+                            TextColor="{StaticResource TextPrimary}"
+                            BackgroundColor="Transparent"
+                            MinimumHeightRequest="60"
+                            MaxLength="500" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Start date/time -->
+            <Border Padding="14,12" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                    <Label Grid.Column="0" Grid.Row="0"
+                           Text="Start Date &amp; Time"
+                           TextColor="{StaticResource TextPrimary}" FontSize="15" />
+                    <DatePicker Grid.Column="1" Grid.Row="0"
+                                Date="{Binding StartDate}"
+                                TextColor="{StaticResource TextPrimary}"
+                                BackgroundColor="Transparent"
+                                MinimumDate="{Binding Today}" />
+                    <TimePicker Grid.Column="2" Grid.Row="0"
+                                Time="{Binding StartTime}"
+                                TextColor="{StaticResource TextPrimary}"
+                                BackgroundColor="Transparent" />
+                </Grid>
+            </Border>
+
+            <!-- End date/time (optional) -->
+            <Border Padding="14,12" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="Add End Time (optional)"
+                           TextColor="{StaticResource TextPrimary}" FontSize="15"
+                           VerticalOptions="Center" />
+                    <Switch Grid.Column="1" IsToggled="{Binding HasEndTime}"
+                            OnColor="{StaticResource Primary}" />
+                </Grid>
+            </Border>
+
+            <Border Padding="14,12" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                    IsVisible="{Binding HasEndTime}">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                    <Label Grid.Column="0" Text="End Date &amp; Time"
+                           TextColor="{StaticResource TextPrimary}" FontSize="15"
+                           VerticalOptions="Center" />
+                    <DatePicker Grid.Column="1"
+                                Date="{Binding EndDate}"
+                                TextColor="{StaticResource TextPrimary}"
+                                BackgroundColor="Transparent"
+                                MinimumDate="{Binding Today}" />
+                    <TimePicker Grid.Column="2"
+                                Time="{Binding EndTime}"
+                                TextColor="{StaticResource TextPrimary}"
+                                BackgroundColor="Transparent" />
+                </Grid>
+            </Border>
+
+            <!-- Create button -->
+            <Button Text="Create Event"
+                    Command="{Binding CreateCommand}"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="White"
+                    CornerRadius="12"
+                    HeightRequest="48"
+                    IsEnabled="{Binding IsNotLoading}"
+                    Margin="0,8,0,0" />
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource Primary}" HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -491,4 +491,132 @@ router.get('/me/export', authenticate, async (req, res) => {
   }
 });
 
+// ============================================================
+// Block unknown messages toggle
+// ============================================================
+
+router.put('/me/privacy/block-unknown-messages', authenticate, async (req, res) => {
+  const parse = z.object({ blockUnknownMessages: z.boolean() }).safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  try {
+    await execute(
+      `UPDATE users SET block_unknown_messages = $1 WHERE id = $2`,
+      [parse.data.blockUnknownMessages, req.user!.sub],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Strict settings preset — batch-apply all restrictive privacy defaults
+// ============================================================
+
+router.post('/me/privacy/strict', authenticate, async (req, res) => {
+  try {
+    await execute(
+      `UPDATE users SET
+         last_seen_visibility         = 'NOBODY',
+         profile_photo_visibility     = 'CONTACTS',
+         about_visibility             = 'CONTACTS',
+         status_visibility            = 'CONTACTS',
+         groups_who_can_add           = 'CONTACTS',
+         read_receipts_enabled        = FALSE,
+         silence_unknown_callers      = TRUE,
+         block_unknown_messages       = TRUE
+       WHERE id = $1`,
+      [req.user!.sub],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Privacy settings summary (for Privacy Checkup)
+// ============================================================
+
+router.get('/me/privacy', authenticate, async (req, res) => {
+  try {
+    const rows = await query<{
+      last_seen_visibility: string;
+      profile_photo_visibility: string;
+      about_visibility: string;
+      status_visibility: string;
+      groups_who_can_add: string;
+      read_receipts_enabled: boolean;
+      silence_unknown_callers: boolean;
+      block_unknown_messages: boolean;
+    }>(
+      `SELECT last_seen_visibility, profile_photo_visibility, about_visibility, status_visibility,
+              groups_who_can_add, read_receipts_enabled, silence_unknown_callers, block_unknown_messages
+       FROM users WHERE id = $1`,
+      [req.user!.sub],
+    );
+    if (!rows.length) { res.status(404).json({ error: 'Not found' }); return; }
+    const r = rows[0];
+    res.json({
+      lastSeenVisibility:      r.last_seen_visibility,
+      profilePhotoVisibility:  r.profile_photo_visibility,
+      aboutVisibility:         r.about_visibility,
+      statusVisibility:        r.status_visibility,
+      groupsWhoCanAdd:         r.groups_who_can_add,
+      readReceiptsEnabled:     r.read_receipts_enabled,
+      silenceUnknownCallers:   r.silence_unknown_callers,
+      blockUnknownMessages:    r.block_unknown_messages,
+    });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// PUT /api/users/me/privacy — update individual privacy fields
+router.put('/me/privacy', authenticate, async (req, res) => {
+  const schema = z.object({
+    lastSeenVisibility:      z.enum(['EVERYONE', 'CONTACTS', 'NOBODY']).optional(),
+    profilePhotoVisibility:  z.enum(['EVERYONE', 'CONTACTS', 'NOBODY']).optional(),
+    aboutVisibility:         z.enum(['EVERYONE', 'CONTACTS', 'NOBODY']).optional(),
+    statusVisibility:        z.enum(['CONTACTS', 'EVERYONE', 'NOBODY', 'CUSTOM']).optional(),
+    groupsWhoCanAdd:         z.enum(['EVERYONE', 'CONTACTS', 'NOBODY']).optional(),
+    readReceiptsEnabled:     z.boolean().optional(),
+    silenceUnknownCallers:   z.boolean().optional(),
+    blockUnknownMessages:    z.boolean().optional(),
+  });
+  const parse = schema.safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  const sets: string[] = [];
+  const vals: unknown[] = [];
+  let i = 1;
+
+  const fieldMap: Record<string, string> = {
+    lastSeenVisibility:     'last_seen_visibility',
+    profilePhotoVisibility: 'profile_photo_visibility',
+    aboutVisibility:        'about_visibility',
+    statusVisibility:       'status_visibility',
+    groupsWhoCanAdd:        'groups_who_can_add',
+    readReceiptsEnabled:    'read_receipts_enabled',
+    silenceUnknownCallers:  'silence_unknown_callers',
+    blockUnknownMessages:   'block_unknown_messages',
+  };
+
+  for (const [key, col] of Object.entries(fieldMap)) {
+    const val = (parse.data as Record<string, unknown>)[key];
+    if (val !== undefined) { sets.push(`${col} = $${i++}`); vals.push(val); }
+  }
+
+  if (!sets.length) { res.status(400).json({ error: 'Nothing to update' }); return; }
+
+  vals.push(req.user!.sub);
+  try {
+    await execute(`UPDATE users SET ${sets.join(', ')} WHERE id = $${i}`, vals);
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 export default router;

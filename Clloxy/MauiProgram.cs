@@ -1,23 +1,24 @@
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using Plugin.Fingerprint;
-using Clloxy.Services;
-using Clloxy.Services.Abstractions;
-using Clloxy.Database;
-using Clloxy.ViewModels.Auth;
-using Clloxy.ViewModels.Chat;
-using Clloxy.ViewModels.Call;
-using Clloxy.ViewModels.Group;
-using Clloxy.ViewModels.Settings;
-using Clloxy.ViewModels.Status;
-using Clloxy.Pages.Auth;
-using Clloxy.Pages.Main;
-using Clloxy.Pages.Call;
-using Clloxy.Pages.Group;
-using Clloxy.Pages.Settings;
-using Clloxy.Pages.Status;
+using LinkUp.Services;
+using LinkUp.Services.Abstractions;
+using LinkUp.Database;
+using LinkUp.ViewModels.Auth;
+using LinkUp.ViewModels.Chat;
+using LinkUp.ViewModels.Call;
+using LinkUp.ViewModels.Group;
+using LinkUp.ViewModels.Settings;
+using LinkUp.ViewModels.Status;
+using LinkUp.ViewModels.Channel;
+using LinkUp.Pages.Auth;
+using LinkUp.Pages.Main;
+using LinkUp.Pages.Call;
+using LinkUp.Pages.Group;
+using LinkUp.Pages.Settings;
+using LinkUp.Pages.Status;
 
-namespace Clloxy
+namespace LinkUp
 {
     public static class MauiProgram
     {
@@ -199,6 +200,30 @@ namespace Clloxy
             builder.Services.AddTransient<Pages.Main.SafetyNumberPage>();
             // Sprint Z — Onboarding
             builder.Services.AddTransient<Pages.Auth.OnboardingPage>();
+
+            // Phase 11 — WhatsApp feature parity (ViewModels)
+            builder.Services.AddTransient<ViewModels.Chat.KeptMessagesViewModel>();
+            builder.Services.AddTransient<ViewModels.Channel.StarredChannelUpdatesViewModel>();
+            builder.Services.AddTransient<QuickRepliesViewModel>();
+            builder.Services.AddTransient<AwayMessageViewModel>();
+            builder.Services.AddTransient<PrivacyCheckupViewModel>();
+            builder.Services.AddTransient<ManageFoldersViewModel>();
+            builder.Services.AddTransient<StatusAudienceViewModel>();
+            builder.Services.AddTransient<ViewModels.Group.GroupEventsViewModel>();
+            builder.Services.AddTransient<ViewModels.Group.CreateGroupEventViewModel>();
+            builder.Services.AddTransient<ViewModels.Group.VoiceChatViewModel>();
+
+            // Phase 11 — WhatsApp feature parity (Pages)
+            builder.Services.AddTransient<Pages.Main.KeptMessagesPage>();
+            builder.Services.AddTransient<Pages.Main.StarredChannelUpdatesPage>();
+            builder.Services.AddTransient<Pages.Settings.QuickRepliesPage>();
+            builder.Services.AddTransient<Pages.Settings.AwayMessagePage>();
+            builder.Services.AddTransient<Pages.Settings.PrivacyCheckupPage>();
+            builder.Services.AddTransient<Pages.Settings.ManageFoldersPage>();
+            builder.Services.AddTransient<Pages.Settings.StatusAudiencePage>();
+            builder.Services.AddTransient<Pages.Group.GroupEventsPage>();
+            builder.Services.AddTransient<Pages.Group.CreateGroupEventPage>();
+            builder.Services.AddTransient<Pages.Group.VoiceChatPage>();
 
             // HTTP client
             builder.Services.AddHttpClient("clloxy", client =>

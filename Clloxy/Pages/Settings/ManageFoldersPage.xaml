@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.ManageFoldersPage"
+    x:DataType="vm:ManageFoldersViewModel"
+    Title="Chat Folders"
+    BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <CollectionView Grid.Row="0"
+                        ItemsSource="{Binding Folders}"
+                        EmptyView="No custom folders yet.">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:FolderItem">
+                    <Border Margin="16,8,16,0" Padding="14,12"
+                            BackgroundColor="{StaticResource Surface}"
+                            StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="{Binding Name}"
+                                       TextColor="{StaticResource TextPrimary}"
+                                       FontSize="15" FontAttributes="Bold" />
+                                <Label Text="{Binding ConversationCount, StringFormat='{0} chats'}"
+                                       TextColor="{StaticResource TextSecondary}"
+                                       FontSize="12" />
+                            </VerticalStackLayout>
+                            <Button Grid.Column="1"
+                                    Text="Edit"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{StaticResource Primary}"
+                                    FontSize="13"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ManageFoldersViewModel}}, Path=EditCommand}"
+                                    CommandParameter="{Binding .}" />
+                            <Button Grid.Column="2"
+                                    Text="Delete"
+                                    BackgroundColor="Transparent"
+                                    TextColor="#EF5350"
+                                    FontSize="13"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ManageFoldersViewModel}}, Path=DeleteCommand}"
+                                    CommandParameter="{Binding Id}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator Grid.Row="0"
+                           IsRunning="{Binding IsLoading}"
+                           IsVisible="{Binding IsLoading}"
+                           Color="{StaticResource Primary}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+
+        <Button Grid.Row="1"
+                Text="+ New Folder"
+                Command="{Binding AddFolderCommand}"
+                BackgroundColor="{StaticResource Primary}"
+                TextColor="White"
+                CornerRadius="12"
+                HeightRequest="48"
+                Margin="16" />
+    </Grid>
+</ContentPage>

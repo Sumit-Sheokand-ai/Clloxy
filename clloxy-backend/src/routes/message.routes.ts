@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
+import crypto from 'crypto';
 import { authenticate } from '../middleware/authenticate';
 import { query, execute } from '../db/connection';
 import { sendToUser } from '../websocket/server';
@@ -401,6 +402,333 @@ router.post('/link-preview/fetch', authenticate, async (req, res) => {
     res.json(preview);
   } catch {
     res.status(500).json({ error: 'Failed to fetch preview' });
+  }
+});
+
+// ============================================================
+// Pin messages (up to 3 per conversation/group, with duration)
+// ============================================================
+
+// POST /api/messages/:id/pin
+router.post('/:id/pin', async (req, res) => {
+  const schema = z.object({
+    targetType: z.enum(['dm', 'group']),
+    targetId:   z.string().uuid(),  // peerId (other user) for dm, groupId for group
+    duration:   z.enum(['24h', '7d', '30d', 'forever']).default('7d'),
+  });
+  const parse = schema.safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  const { targetType, targetId, duration } = parse.data;
+  const userId = req.user!.sub;
+
+  try {
+    // Enforce max 3 pins per conversation
+    const countResult = await query<{ count: string }>(
+      targetType === 'dm'
+        ? `SELECT COUNT(*)::text AS count FROM pinned_messages WHERE peer_id = $1 AND expires_at > NOW() OR expires_at IS NULL`
+        : `SELECT COUNT(*)::text AS count FROM pinned_messages WHERE group_id = $1 AND (expires_at > NOW() OR expires_at IS NULL)`,
+      [targetId],
+    );
+    if (parseInt(countResult[0]?.count ?? '0') >= 3) {
+      res.status(409).json({ error: 'Maximum 3 pinned messages reached. Unpin one first.' }); return;
+    }
+
+    let expiresAt: Date | null = null;
+    if (duration === '24h') expiresAt = new Date(Date.now() + 24 * 3600 * 1000);
+    else if (duration === '7d') expiresAt = new Date(Date.now() + 7 * 24 * 3600 * 1000);
+    else if (duration === '30d') expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000);
+
+    const pinId = crypto.randomUUID();
+    await execute(
+      `INSERT INTO pinned_messages (id, peer_id, group_id, message_id, pinned_by_id, duration, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [
+        pinId,
+        targetType === 'dm' ? targetId : null,
+        targetType === 'group' ? targetId : null,
+        req.params.id,
+        userId,
+        duration,
+        expiresAt,
+      ],
+    );
+
+    // Notify relevant users
+    if (targetType === 'group') {
+      const members = await query<{ user_id: string }>(
+        `SELECT user_id FROM group_members WHERE group_id = $1 AND removed_at IS NULL`,
+        [targetId],
+      );
+      for (const m of members) {
+        sendToUser(m.user_id, 'message:pinned', { targetType, targetId, messageId: req.params.id, duration });
+      }
+    } else {
+      sendToUser(targetId, 'message:pinned', { targetType, targetId, messageId: req.params.id, duration });
+    }
+
+    res.status(201).json({ pinId });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// DELETE /api/messages/:id/pin
+router.delete('/:id/pin', async (req, res) => {
+  try {
+    await execute(
+      `DELETE FROM pinned_messages WHERE message_id = $1 AND pinned_by_id = $2`,
+      [req.params.id, req.user!.sub],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET /api/messages/pins/dm/:peerId — get DM pins
+router.get('/pins/dm/:peerId', async (req, res) => {
+  try {
+    const pins = await query<{ id: string; message_id: string; duration: string; pinned_at: Date; expires_at: Date | null }>(
+      `SELECT id, message_id, duration, pinned_at, expires_at
+       FROM pinned_messages
+       WHERE peer_id = $1 AND (expires_at > NOW() OR expires_at IS NULL)
+       ORDER BY pinned_at DESC`,
+      [req.params.peerId],
+    );
+    res.json({ pins });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Kept messages (prevent disappearing in timed chats)
+// ============================================================
+
+// POST /api/messages/:id/keep
+router.post('/:id/keep', async (req, res) => {
+  const userId = req.user!.sub;
+  const unkeepBlockedAt = new Date(Date.now() + 25 * 24 * 3600 * 1000);
+  try {
+    await execute(
+      `INSERT INTO kept_messages (user_id, message_id, unkeep_blocked_at)
+       VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+      [userId, req.params.id, unkeepBlockedAt],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// DELETE /api/messages/:id/keep
+router.delete('/:id/keep', async (req, res) => {
+  const userId = req.user!.sub;
+  try {
+    const rows = await query<{ unkeep_blocked_at: Date }>(
+      `SELECT unkeep_blocked_at FROM kept_messages WHERE user_id = $1 AND message_id = $2`,
+      [userId, req.params.id],
+    );
+    if (rows.length && rows[0].unkeep_blocked_at < new Date()) {
+      res.status(409).json({ error: 'Cannot unkeep after 25 days' }); return;
+    }
+    await execute(
+      `DELETE FROM kept_messages WHERE user_id = $1 AND message_id = $2`,
+      [userId, req.params.id],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET /api/messages/kept — list all kept messages for the user
+router.get('/kept', async (req, res) => {
+  try {
+    const messages = await query<{
+      id: string; sender_id: string; ciphertext: Buffer; server_timestamp: Date; kept_at: Date;
+    }>(
+      `SELECT m.id, m.sender_id, m.ciphertext, m.server_timestamp, km.kept_at
+       FROM kept_messages km
+       JOIN messages m ON m.id = km.message_id
+       WHERE km.user_id = $1 AND m.deleted_at IS NULL
+       ORDER BY km.kept_at DESC`,
+      [req.user!.sub],
+    );
+    res.json({
+      messages: messages.map((m) => ({
+        messageId: m.id,
+        senderId: m.sender_id,
+        ciphertext: m.ciphertext.toString('base64'),
+        serverTimestamp: m.server_timestamp,
+        keptAt: m.kept_at,
+      })),
+    });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Clear chat history
+// ============================================================
+
+// DELETE /api/messages/conversations/:peerId — clear all messages in a DM
+router.delete('/conversations/:peerId', async (req, res) => {
+  const scope = (req.query.scope as string | undefined) ?? 'self';
+  const userId = req.user!.sub;
+
+  // Check advanced chat privacy — block export/clear if enabled for both sides
+  const privacyCheck = await query<{ block_export: boolean }>(
+    `SELECT block_export FROM conversation_settings
+     WHERE owner_id = $1 AND peer_id = $2`,
+    [req.params.peerId, userId],
+  );
+  if (privacyCheck.length && privacyCheck[0].block_export && scope === 'all') {
+    res.status(403).json({ error: 'Clearing for everyone is blocked by the other user\'s advanced privacy settings' });
+    return;
+  }
+
+  try {
+    if (scope === 'all') {
+      // Soft-delete for both sides — only sender can clear all
+      await execute(
+        `UPDATE messages SET deleted_at = NOW(), deleted_by = $1
+         WHERE ((sender_id = $1 AND recipient_id = $2) OR (sender_id = $2 AND recipient_id = $1))
+           AND deleted_at IS NULL`,
+        [userId, req.params.peerId],
+      );
+      sendToUser(req.params.peerId, 'chat:cleared', { peerId: userId });
+    } else {
+      // scope=self: hide from requester only
+      await execute(
+        `UPDATE messages SET deleted_at = NOW(), deleted_by = $1
+         WHERE recipient_id = $1 AND sender_id = $2 AND deleted_at IS NULL`,
+        [userId, req.params.peerId],
+      );
+    }
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Forward messages (with server-side limit enforcement)
+// ============================================================
+
+// POST /api/messages/:id/forward — forward a message to up to 5 recipients
+router.post('/:id/forward', async (req, res) => {
+  const schema = z.object({
+    recipientIds: z.array(z.string().uuid()).min(1).max(5),
+  });
+  const parse = schema.safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Forward limit: max 5 recipients per forward action' }); return; }
+
+  const userId = req.user!.sub;
+  const { recipientIds } = parse.data;
+
+  try {
+    const original = await query<{
+      ciphertext: Buffer; message_type: string; content_type: string;
+      forward_count: number; media_id: string | null;
+    }>(
+      `SELECT ciphertext, message_type, COALESCE(content_type,'text') AS content_type,
+              forward_count, media_id
+       FROM messages
+       WHERE id = $1 AND deleted_at IS NULL`,
+      [req.params.id],
+    );
+    if (!original.length) { res.status(404).json({ error: 'Message not found' }); return; }
+
+    const { ciphertext, message_type, content_type, forward_count, media_id } = original[0];
+    const newForwardCount = forward_count + 1;
+
+    // For already-forwarded content (forward_count >= 1), max 1 group among recipients
+    // The client should enforce this UI-side; server records the count.
+
+    const userDeviceId = req.user!.deviceId;
+
+    const createdIds: string[] = [];
+    for (const recipientId of recipientIds) {
+      // Find recipient device
+      const devices = await query<{ id: string }>(
+        `SELECT id FROM devices WHERE user_id = $1 ORDER BY last_active_at DESC NULLS LAST LIMIT 1`,
+        [recipientId],
+      );
+      if (!devices.length) continue;
+
+      const msgId = crypto.randomUUID();
+      await execute(
+        `INSERT INTO messages (id, sender_id, recipient_id, sender_device_id, recipient_device_id,
+           ciphertext, message_type, content_type, media_id, is_forwarded, forward_count)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [msgId, userId, recipientId, userDeviceId, devices[0].id,
+         ciphertext, message_type, content_type, media_id ?? null, true, newForwardCount],
+      );
+      sendToUser(recipientId, 'message:new', {
+        messageId: msgId, senderId: userId, isForwarded: true, forwardCount: newForwardCount,
+      });
+      createdIds.push(msgId);
+    }
+    res.status(201).json({ forwardedIds: createdIds });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Storage summary
+// ============================================================
+
+// GET /api/messages/storage-summary — per-conversation media size
+router.get('/storage-summary', async (req, res) => {
+  const userId = req.user!.sub;
+  try {
+    const rows = await query<{
+      peer_id: string; total_bytes: string; file_count: string;
+    }>(
+      `SELECT
+         CASE WHEN m.sender_id = $1 THEN m.recipient_id ELSE m.sender_id END AS peer_id,
+         SUM(ma.encrypted_size)::text AS total_bytes,
+         COUNT(*)::text AS file_count
+       FROM messages m
+       JOIN media_attachments ma ON ma.id = m.media_attachment_id
+       WHERE (m.sender_id = $1 OR m.recipient_id = $1)
+         AND m.deleted_at IS NULL AND ma.expires_at IS NULL
+       GROUP BY peer_id
+       ORDER BY SUM(ma.encrypted_size) DESC`,
+      [userId],
+    );
+    res.json({
+      summary: rows.map((r) => ({
+        peerId: r.peer_id,
+        totalBytes: parseInt(r.total_bytes),
+        fileCount: parseInt(r.file_count),
+      })),
+    });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// DELETE /api/messages/media/:peerId — delete media attachments for a conversation
+router.delete('/media/:peerId', async (req, res) => {
+  const userId = req.user!.sub;
+  try {
+    await execute(
+      `UPDATE media_attachments SET expires_at = NOW()
+       WHERE id IN (
+         SELECT media_attachment_id FROM messages
+         WHERE ((sender_id = $1 AND recipient_id = $2) OR (sender_id = $2 AND recipient_id = $1))
+           AND media_attachment_id IS NOT NULL AND deleted_at IS NULL
+       )`,
+      [userId, req.params.peerId],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 

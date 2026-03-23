@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.StatusAudiencePage"
+    x:DataType="vm:StatusAudienceViewModel"
+    Title="Status Audience"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Label Text="Who can see your status updates?"
+                   TextColor="{StaticResource TextSecondary}"
+                   FontSize="14"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,4" />
+
+            <!-- Visibility options -->
+            <Border Padding="4" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <VerticalStackLayout>
+
+                    <Grid Padding="12,10" ColumnDefinitions="Auto,*">
+                        <RadioButton Grid.Column="0"
+                                     IsChecked="{Binding IsEveryone}"
+                                     GroupName="audience" />
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="My Contacts" TextColor="{StaticResource TextPrimary}" FontSize="15" />
+                            <Label Text="All contacts in your address book" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{StaticResource SurfaceVariant}" Margin="12,0" />
+
+                    <Grid Padding="12,10" ColumnDefinitions="Auto,*">
+                        <RadioButton Grid.Column="0"
+                                     IsChecked="{Binding IsContactsExcept}"
+                                     GroupName="audience" />
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="My Contacts Except..." TextColor="{StaticResource TextPrimary}" FontSize="15" />
+                            <Label Text="{Binding ExcludedCount, StringFormat='{0} excluded'}"
+                                   TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <BoxView HeightRequest="1" Color="{StaticResource SurfaceVariant}" Margin="12,0" />
+
+                    <Grid Padding="12,10" ColumnDefinitions="Auto,*">
+                        <RadioButton Grid.Column="0"
+                                     IsChecked="{Binding IsCustom}"
+                                     GroupName="audience" />
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="Only Share With..." TextColor="{StaticResource TextPrimary}" FontSize="15" />
+                            <Label Text="{Binding IncludedCount, StringFormat='{0} contacts'}"
+                                   TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+
+            <Button
+                Text="Save"
+                Command="{Binding SaveCommand}"
+                BackgroundColor="{StaticResource Primary}"
+                TextColor="White"
+                CornerRadius="12"
+                HeightRequest="48"
+                IsEnabled="{Binding IsNotLoading}"
+                Margin="0,8,0,0" />
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource Primary}" HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

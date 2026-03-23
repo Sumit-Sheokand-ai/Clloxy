@@ -10,18 +10,28 @@ router.use(authenticate);
 // POST /api/status — create a new status
 router.post('/', async (req, res) => {
   const schema = z.object({
-    mediaUrl: z.string().url().optional(),
-    mediaId: z.string().uuid().optional(),
-    caption: z.string().max(700).optional(),
-    contentType: z.enum(['image', 'video', 'text', 'voice']).default('image'),
+    mediaUrl:        z.string().url().optional(),
+    mediaId:         z.string().uuid().optional(),
+    caption:         z.string().max(700).optional(),
+    contentType:     z.enum(['image', 'video', 'text', 'voice', 'question']).default('image'),
+    audienceType:    z.enum(['CONTACTS', 'EVERYONE', 'NOBODY', 'CUSTOM']).default('CONTACTS'),
+    mentionedUserIds: z.array(z.string().uuid()).default([]),
+    // Question sticker fields
+    pollQuestion:    z.string().max(500).optional(),
+    pollOptions:     z.array(z.object({ id: z.string(), text: z.string().min(1).max(100) })).max(12).optional(),
   });
   const parse = schema.safeParse(req.body);
   if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
 
+  if (parse.data.contentType === 'question' && !parse.data.pollQuestion) {
+    res.status(400).json({ error: 'pollQuestion required for question type status' }); return;
+  }
+
   try {
     const id = await insertReturning(
-      `INSERT INTO user_status (id, user_id, media_url, media_id, caption, content_type)
-       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+      `INSERT INTO user_status (id, user_id, media_url, media_id, caption, content_type,
+          audience_type, mentioned_user_ids, poll_question, poll_options)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
       [
         crypto.randomUUID(),
         req.user!.sub,
@@ -29,8 +39,19 @@ router.post('/', async (req, res) => {
         parse.data.mediaId ?? null,
         parse.data.caption ?? null,
         parse.data.contentType,
+        parse.data.audienceType,
+        parse.data.mentionedUserIds,
+        parse.data.pollQuestion ?? null,
+        parse.data.pollOptions ? JSON.stringify(parse.data.pollOptions) : null,
       ],
     );
+
+    // Notify mentioned users via WS
+    for (const mentionedId of parse.data.mentionedUserIds) {
+      const { sendToUser } = await import('../websocket/server');
+      sendToUser(mentionedId, 'status:mention', { statusId: id, byUserId: req.user!.sub });
+    }
+
     res.status(201).json({ statusId: id });
   } catch {
     res.status(500).json({ error: 'Internal server error' });
@@ -208,6 +229,61 @@ router.delete('/:id', async (req, res) => {
     );
     if (!result.length) { res.status(404).json({ error: 'Not found' }); return; }
     res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/status/:id/answer — submit answer to a question sticker
+router.post('/:id/answer', async (req, res) => {
+  const parse = z.object({ answer: z.string().min(1).max(500) }).safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  try {
+    const status = await query<{ user_id: string; content_type: string }>(
+      `SELECT user_id, content_type FROM user_status WHERE id = $1 AND expires_at > NOW()`,
+      [req.params.id],
+    );
+    if (!status.length) { res.status(404).json({ error: 'Status not found or expired' }); return; }
+    if (status[0].content_type !== 'question') { res.status(400).json({ error: 'Not a question status' }); return; }
+
+    await execute(
+      `INSERT INTO status_poll_answers (status_id, user_id, answer) VALUES ($1, $2, $3)
+       ON CONFLICT (status_id, user_id) DO UPDATE SET answer = EXCLUDED.answer, created_at = NOW()`,
+      [req.params.id, req.user!.sub, parse.data.answer],
+    );
+
+    // Notify the status owner of the new answer
+    const { sendToUser } = await import('../websocket/server');
+    sendToUser(status[0].user_id, 'status:poll_answer', {
+      statusId: req.params.id,
+      fromUserId: req.user!.sub,
+    });
+
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET /api/status/:id/answers — get all answers (status owner only)
+router.get('/:id/answers', async (req, res) => {
+  try {
+    const ownerCheck = await query<{ user_id: string }>(
+      `SELECT user_id FROM user_status WHERE id = $1`, [req.params.id],
+    );
+    if (!ownerCheck.length || ownerCheck[0].user_id !== req.user!.sub) {
+      res.status(403).json({ error: 'Not your status' }); return;
+    }
+    const answers = await query<{ user_id: string; display_name: string; answer: string; created_at: Date }>(
+      `SELECT spa.user_id, u.display_name, spa.answer, spa.created_at
+       FROM status_poll_answers spa
+       JOIN users u ON u.id = spa.user_id
+       WHERE spa.status_id = $1
+       ORDER BY spa.created_at DESC`,
+      [req.params.id],
+    );
+    res.json({ answers });
   } catch {
     res.status(500).json({ error: 'Internal server error' });
   }

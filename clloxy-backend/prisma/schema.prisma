@@ -41,6 +41,9 @@ model User {
   twoStepHint       String?   @map("two_step_hint")
   twoStepEnabledAt  DateTime? @map("two_step_enabled_at")
 
+  // Advanced privacy
+  blockUnknownMessages Boolean @default(false) @map("block_unknown_messages")
+
   // Account lifecycle
   deletionRequestedAt DateTime? @map("deletion_requested_at")
   deletedAt           DateTime? @map("deleted_at")
@@ -75,12 +78,23 @@ model User {
   channelFollowers    ChannelFollower[]
   channelPostsPosted  ChannelPost[]
   channelPostReactions ChannelPostReaction[]
-  groupJoinRequests   GroupJoinRequest[]   @relation("JoinRequester")
-  joinRequestsReviewed GroupJoinRequest[]  @relation("JoinReviewer")
-  starredMessages     StarredMessage[]
-  backupRecords       BackupRecord[]
-  messageReactions    MessageReaction[]
+  groupJoinRequests    GroupJoinRequest[]    @relation("JoinRequester")
+  joinRequestsReviewed GroupJoinRequest[]   @relation("JoinReviewer")
+  starredMessages      StarredMessage[]
+  backupRecords        BackupRecord[]
+  messageReactions     MessageReaction[]
   conversationSettings ConversationSettings[] @relation("SettingsOwner")
+  quickReplies         QuickReply[]
+  awayMessage          AwayMessage?
+  chatFolders          ChatFolder[]
+  statusPrivacyList    StatusPrivacyCustomList[]
+  keptMessages         KeptMessage[]
+  groupMemberTags      GroupMemberTag[]      @relation("TagOwner")
+  starredChannelPosts  StarredChannelPost[]
+  channelReports       ChannelReport[]
+  statusPollAnswers    StatusPollAnswer[]
+  groupEventRsvps      GroupEventRsvp[]
+  groupMessageQueue    GroupMessageQueue[]   @relation("MessageQueueSender")
 
   @@map("users")
 }
@@ -210,6 +224,13 @@ model Message {
   viewOnce          Boolean           @default(false) @map("view_once")
   mentions          String[]          // Array of userId UUIDs
 
+  // Forwarding tracking (for forwarding limits enforcement)
+  isForwarded       Boolean           @default(false) @map("is_forwarded")
+  forwardCount      Int               @default(0)     @map("forward_count")
+
+  // Group message support
+  groupId           String?           @map("group_id")
+
   // Reply/quote support
   replyToMessageId  String?           @map("reply_to_message_id")
   replyToSenderId   String?           @map("reply_to_sender_id")
@@ -223,9 +244,12 @@ model Message {
   reactions         MessageReaction[]
   starredBy         StarredMessage[]
   linkPreview       LinkPreview?
+  pinnedIn          PinnedMessage[]
+  keptBy            KeptMessage[]
 
   @@index([recipientId, deliveredAt])
   @@index([senderId])
+  @@index([groupId])
   @@map("messages")
 }
 
@@ -271,15 +295,16 @@ model LinkPreview {
 // ============================================================
 
 model MediaAttachment {
-  id            String        @id @default(uuid())
-  uploaderId    String        @map("uploader_id")
-  uploader      User          @relation(fields: [uploaderId], references: [id])
-  storageKey    String        @map("storage_key") // S3/R2 object key
-  encryptedSize BigInt        @map("encrypted_size") // Size of encrypted blob in bytes
-  mimeType      String?       @map("mime_type") // e.g. "audio/ogg; codecs=opus"
-  createdAt     DateTime      @default(now()) @map("created_at")
-  expiresAt     DateTime?     @map("expires_at") // For auto-deletion
-  ttlExpiresAt  DateTime?     @map("ttl_expires_at")
+  id              String        @id @default(uuid())
+  uploaderId      String        @map("uploader_id")
+  uploader        User          @relation(fields: [uploaderId], references: [id])
+  storageKey      String        @map("storage_key") // S3/R2 object key
+  encryptedSize   BigInt        @map("encrypted_size") // Size of encrypted blob in bytes
+  mimeType        String?       @map("mime_type") // e.g. "audio/ogg; codecs=opus"
+  durationSeconds Int?          @map("duration_seconds") // For audio/video notes
+  createdAt       DateTime      @default(now()) @map("created_at")
+  expiresAt       DateTime?     @map("expires_at") // For auto-deletion
+  ttlExpiresAt    DateTime?     @map("ttl_expires_at")
 
   messages      Message[]
   statusPosts   UserStatus[]
@@ -299,27 +324,32 @@ enum GroupMemberRole {
 }
 
 model Group {
-  id                    String        @id @default(uuid())
-  name                  String
-  avatarUrl             String?       @map("avatar_url")
-  description           String?
-  createdBy             String        @map("created_by")
-  inviteToken           String?       @unique @map("invite_token")
-  requiresApproval      Boolean       @default(false) @map("requires_approval")
-  sendMessagesRestriction String      @default("ALL") @map("send_messages_restriction")
-  editInfoRestriction   String        @default("ALL") @map("edit_info_restriction")
-  pinnedMessageId       String?       @map("pinned_message_id")
-  createdAt             DateTime      @default(now()) @map("created_at")
-  updatedAt             DateTime      @updatedAt @map("updated_at")
+  id                      String        @id @default(uuid())
+  name                    String
+  avatarUrl               String?       @map("avatar_url")
+  description             String?
+  createdBy               String        @map("created_by")
+  inviteToken             String?       @unique @map("invite_token")
+  requiresApproval        Boolean       @default(false) @map("requires_approval")
+  sendMessagesRestriction String        @default("ALL") @map("send_messages_restriction") // ALL | ADMINS_ONLY | ADMIN_REVIEW
+  editInfoRestriction     String        @default("ALL") @map("edit_info_restriction")
+  pinnedMessageId         String?       @map("pinned_message_id")
+  voiceChatRoomId         String?       @map("voice_chat_room_id") // LiveKit room for drop-in voice chat
+  voiceChatActiveAt       DateTime?     @map("voice_chat_active_at")
+  createdAt               DateTime      @default(now()) @map("created_at")
+  updatedAt               DateTime      @updatedAt @map("updated_at")
 
-  members       GroupMember[]
-  senderKeys    SenderKey[]
-  joinRequests  GroupJoinRequest[]
-  polls         Poll[]
-  communityGroups CommunityGroup[]
+  members           GroupMember[]
+  senderKeys        SenderKey[]
+  joinRequests      GroupJoinRequest[]
+  polls             Poll[]
+  communityGroups   CommunityGroup[]
   scheduledMessages ScheduledMessage[]
-  callLogs      CallLog[]
-  liveLocations LiveLocation[]
+  callLogs          CallLog[]
+  liveLocations     LiveLocation[]
+  pinnedMessages    PinnedMessage[]
+  events            GroupEvent[]
+  messageQueue      GroupMessageQueue[]
 
   @@map("groups_tbl")
 }
@@ -333,6 +363,8 @@ model GroupMember {
   role      GroupMemberRole @default(MEMBER)
   joinedAt  DateTime        @default(now()) @map("joined_at")
   removedAt DateTime?       @map("removed_at")
+
+  memberTags GroupMemberTag[] @relation("TaggedMember")
 
   @@unique([groupId, userId])
   @@map("group_members")
@@ -506,11 +538,17 @@ model ConversationSettings {
   peerId                 String?   @map("peer_id")
   groupId                String?   @map("group_id")
   isPinned               Boolean   @default(false) @map("is_pinned")
+  pinOrder               Int?      @map("pin_order") // lower = higher in list
   isArchived             Boolean   @default(false) @map("is_archived")
   isMuted                Boolean   @default(false) @map("is_muted")
   mutedUntil             DateTime? @map("muted_until")
   disappearTimerSeconds  Int       @default(0) @map("disappear_timer_seconds")
   chatColor              String?   @map("chat_color")
+  chatWallpaper          String?   @map("chat_wallpaper") // local asset name or URI
+  // Advanced chat privacy
+  blockExport            Boolean   @default(false) @map("block_export")
+  blockForward           Boolean   @default(false) @map("block_forward")
+  blockScreenshot        Boolean   @default(false) @map("block_screenshot")
   updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at")
 
   @@map("conversation_settings")
@@ -529,12 +567,20 @@ model UserStatus {
   mediaAttachmentId String?         @map("media_attachment_id")
   mediaAttachment   MediaAttachment? @relation(fields: [mediaAttachmentId], references: [id])
   caption           String?
-  contentType       String          @default("text") @map("content_type")
+  contentType       String          @default("text") @map("content_type") // text|image|video|voice|question
+  // Audience control
+  audienceType      String          @default("CONTACTS") @map("audience_type") // CONTACTS|EVERYONE|NOBODY|CUSTOM
+  // Mentions — mentioned users can see status even if outside normal audience
+  mentionedUserIds  String[]        @default([]) @map("mentioned_user_ids")
+  // Question sticker support
+  pollQuestion      String?         @map("poll_question")
+  pollOptions       Json?           @map("poll_options") // [{id, text}]
   createdAt         DateTime        @default(now()) @map("created_at")
   expiresAt         DateTime        @default(dbgenerated("NOW() + INTERVAL '24 hours'")) @map("expires_at")
 
-  views     StatusView[]
-  reactions StatusReaction[]
+  views       StatusView[]
+  reactions   StatusReaction[]
+  pollAnswers StatusPollAnswer[]
 
   @@map("user_status")
 }
@@ -681,18 +727,22 @@ model CommunityGroup {
 // ============================================================
 
 model Channel {
-  id          String   @id @default(uuid())
-  name        String
-  description String?
-  avatarUrl   String?  @map("avatar_url")
-  ownerId     String   @map("owner_id")
-  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  inviteToken String?  @unique @map("invite_token")
-  createdAt   DateTime @default(now()) @map("created_at")
-  updatedAt   DateTime @updatedAt @map("updated_at")
+  id                String   @id @default(uuid())
+  name              String
+  description       String?
+  avatarUrl         String?  @map("avatar_url")
+  ownerId           String   @map("owner_id")
+  owner             User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  inviteToken       String?  @unique @map("invite_token")
+  retentionDays     Int      @default(30) @map("retention_days") // 1|7|30|60|0=forever
+  isRestricted      Boolean  @default(false) @map("is_restricted")
+  restrictionReason String?  @map("restriction_reason")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
 
   followers ChannelFollower[]
   posts     ChannelPost[]
+  reports   ChannelReport[]
 
   @@map("channels")
 }
@@ -720,8 +770,10 @@ model ChannelPost {
   mediaAttachment MediaAttachment? @relation(fields: [mediaId], references: [id])
   serverTimestamp DateTime        @default(now()) @map("server_timestamp")
   deletedAt       DateTime?       @map("deleted_at")
+  isPinned        Boolean         @default(false) @map("is_pinned")
 
-  reactions ChannelPostReaction[]
+  reactions  ChannelPostReaction[]
+  starredBy  StarredChannelPost[]
 
   @@index([channelId, serverTimestamp])
   @@map("channel_posts")
@@ -752,4 +804,223 @@ model BackupRecord {
   createdAt     DateTime @default(now()) @map("created_at")
 
   @@map("backup_records")
+}
+
+// ============================================================
+// Pinned Messages (DM + Group, up to 3 per conversation/group)
+// ============================================================
+
+model PinnedMessage {
+  id          String    @id @default(uuid())
+  // Exactly one of peerId or groupId must be set
+  peerId      String?   @map("peer_id")   // for DM pin: the OTHER user's ID
+  groupId     String?   @map("group_id")
+  group       Group?    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  messageId   String    @map("message_id")
+  message     Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  pinnedById  String    @map("pinned_by_id")
+  duration    String    @default("7d") @map("duration") // "24h" | "7d" | "30d" | "forever"
+  pinnedAt    DateTime  @default(now()) @map("pinned_at")
+  expiresAt   DateTime? @map("expires_at")
+
+  @@map("pinned_messages")
+}
+
+// ============================================================
+// Kept Messages (prevent disappearing in timed chats)
+// ============================================================
+
+model KeptMessage {
+  userId            String    @map("user_id")
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId         String    @map("message_id")
+  message           Message   @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  keptAt            DateTime  @default(now()) @map("kept_at")
+  unkeepBlockedAt   DateTime  @map("unkeep_blocked_at") // keptAt + 25 days
+
+  @@id([userId, messageId])
+  @@map("kept_messages")
+}
+
+// ============================================================
+// Chat Folders / Lists
+// ============================================================
+
+model ChatFolder {
+  id              String   @id @default(uuid())
+  userId          String   @map("user_id")
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  filterType      String   @default("CUSTOM") @map("filter_type") // UNREAD|FAVORITES|GROUPS|CUSTOM
+  sortOrder       Int      @default(0) @map("sort_order")
+  conversationIds String[] @default([]) @map("conversation_ids") // explicit for CUSTOM folders
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("chat_folders")
+}
+
+// ============================================================
+// Quick Replies (Business)
+// ============================================================
+
+model QuickReply {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  shortcut  String   @db.VarChar(25) // e.g. "/thanks"
+  message   String   @db.VarChar(1000)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([userId, shortcut])
+  @@map("quick_replies")
+}
+
+// ============================================================
+// Away Messages (Business)
+// ============================================================
+
+model AwayMessage {
+  id        String   @id @default(uuid())
+  userId    String   @unique @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isEnabled Boolean  @default(false) @map("is_enabled")
+  message   String   @db.VarChar(1000)
+  schedule  Json?    // { from: "HH:mm", to: "HH:mm", days: [0-6] } null=always
+  audience  String   @default("ALL") @map("audience") // ALL|CONTACTS|NON_CONTACTS
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("away_messages")
+}
+
+// ============================================================
+// Group Events (Schedule + RSVP)
+// ============================================================
+
+model GroupEvent {
+  id          String   @id @default(uuid())
+  groupId     String   @map("group_id")
+  group       Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdById String   @map("created_by_id")
+  title       String   @db.VarChar(200)
+  description String?  @db.VarChar(1000)
+  eventAt     DateTime @map("event_at")
+  location    String?  @db.VarChar(300)
+  isPinned    Boolean  @default(false) @map("is_pinned")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  rsvps GroupEventRsvp[]
+
+  @@map("group_events")
+}
+
+model GroupEventRsvp {
+  eventId  String     @map("event_id")
+  event    GroupEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  userId   String     @map("user_id")
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  response String     @default("GOING") // GOING|NOT_GOING|MAYBE
+  rsvpedAt DateTime   @default(now()) @map("rsvped_at")
+
+  @@id([eventId, userId])
+  @@map("group_event_rsvps")
+}
+
+// ============================================================
+// Group Member Custom Tags
+// ============================================================
+
+model GroupMemberTag {
+  groupId  String      @map("group_id")
+  memberId String      @map("member_id")
+  member   GroupMember @relation("TaggedMember", fields: [groupId, memberId], references: [groupId, userId], onDelete: Cascade)
+  ownerId  String      @map("owner_id")  // who set this tag
+  owner    User        @relation("TagOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  tag      String      @db.VarChar(60)
+
+  @@id([groupId, memberId, ownerId])
+  @@map("group_member_tags")
+}
+
+// ============================================================
+// Group Message Queue (for Admin Review mode)
+// ============================================================
+
+model GroupMessageQueue {
+  id          String    @id @default(uuid())
+  groupId     String    @map("group_id")
+  group       Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  senderId    String    @map("sender_id")
+  sender      User      @relation("MessageQueueSender", fields: [senderId], references: [id], onDelete: Cascade)
+  ciphertext  Bytes
+  contentType String    @default("text") @map("content_type")
+  queuedAt    DateTime  @default(now()) @map("queued_at")
+  reviewedAt  DateTime? @map("reviewed_at")
+  approved    Boolean?
+  reviewerId  String?   @map("reviewer_id")
+
+  @@map("group_message_queue")
+}
+
+// ============================================================
+// Starred Channel Posts
+// ============================================================
+
+model StarredChannelPost {
+  userId    String      @map("user_id")
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  postId    String      @map("post_id")
+  post      ChannelPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  starredAt DateTime    @default(now()) @map("starred_at")
+
+  @@id([userId, postId])
+  @@map("starred_channel_posts")
+}
+
+// ============================================================
+// Channel Reports
+// ============================================================
+
+model ChannelReport {
+  id         String   @id @default(uuid())
+  channelId  String   @map("channel_id")
+  channel    Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  reporterId String   @map("reporter_id")
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String   @db.VarChar(500)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("channel_reports")
+}
+
+// ============================================================
+// Status Privacy Custom Audience
+// ============================================================
+
+model StatusPrivacyCustomList {
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contactId String   @map("contact_id")
+  addedAt   DateTime @default(now()) @map("added_at")
+
+  @@id([userId, contactId])
+  @@map("status_privacy_custom_list")
+}
+
+// ============================================================
+// Status Poll Answers (for Question sticker)
+// ============================================================
+
+model StatusPollAnswer {
+  id        String     @id @default(uuid())
+  statusId  String     @map("status_id")
+  status    UserStatus @relation(fields: [statusId], references: [id], onDelete: Cascade)
+  userId    String     @map("user_id")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answer    String     @db.VarChar(500)
+  createdAt DateTime   @default(now()) @map("created_at")
+
+  @@unique([statusId, userId])
+  @@map("status_poll_answers")
 }

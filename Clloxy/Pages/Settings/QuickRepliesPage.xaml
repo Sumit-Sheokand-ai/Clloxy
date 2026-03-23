@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.QuickRepliesPage"
+    x:DataType="vm:QuickRepliesViewModel"
+    Title="Quick Replies"
+    BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Add" Command="{Binding ShowAddDialogCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*">
+        <CollectionView
+            Grid.Row="0"
+            ItemsSource="{Binding QuickReplies}"
+            EmptyView="No quick replies yet. Tap Add to create one.">
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Border
+                        Margin="12,6"
+                        Padding="14,12"
+                        BackgroundColor="{StaticResource Surface}"
+                        StrokeShape="RoundRectangle 12"
+                        StrokeThickness="0">
+                        <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto">
+                            <Label
+                                Grid.Column="0" Grid.Row="0"
+                                Text="{Binding Shortcut}"
+                                TextColor="{StaticResource Primary}"
+                                FontAttributes="Bold"
+                                FontSize="14" />
+                            <Label
+                                Grid.Column="0" Grid.Row="1"
+                                Text="{Binding Message}"
+                                TextColor="{StaticResource TextSecondary}"
+                                FontSize="13"
+                                LineBreakMode="TailTruncation" />
+                            <ImageButton
+                                Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
+                                Source="edit_icon.png"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:QuickRepliesViewModel}}, Path=EditCommand}"
+                                CommandParameter="{Binding .}"
+                                BackgroundColor="Transparent"
+                                WidthRequest="36" HeightRequest="36" />
+                            <ImageButton
+                                Grid.Column="2" Grid.Row="0" Grid.RowSpan="2"
+                                Source="delete_icon.png"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:QuickRepliesViewModel}}, Path=DeleteCommand}"
+                                CommandParameter="{Binding Id}"
+                                BackgroundColor="Transparent"
+                                WidthRequest="36" HeightRequest="36" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <ActivityIndicator
+            Grid.Row="0"
+            IsRunning="{Binding IsLoading}"
+            IsVisible="{Binding IsLoading}"
+            Color="{StaticResource Primary}"
+            VerticalOptions="Center"
+            HorizontalOptions="Center" />
+    </Grid>
+</ContentPage>

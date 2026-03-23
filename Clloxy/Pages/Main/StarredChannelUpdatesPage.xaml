@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Channel"
+    x:Class="LinkUp.Pages.Main.StarredChannelUpdatesPage"
+    x:DataType="vm:StarredChannelUpdatesViewModel"
+    Title="Starred Updates"
+    BackgroundColor="{StaticResource Background}">
+
+    <CollectionView
+        ItemsSource="{Binding StarredPosts}"
+        EmptyView="No starred updates">
+
+        <CollectionView.ItemTemplate>
+            <DataTemplate>
+                <Border
+                    Margin="12,6"
+                    Padding="14,12"
+                    BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12"
+                    StrokeThickness="0">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <Label
+                            Grid.Column="0" Grid.Row="0"
+                            Text="{Binding ChannelName}"
+                            TextColor="{StaticResource Primary}"
+                            FontAttributes="Bold"
+                            FontSize="13" />
+                        <Label
+                            Grid.Column="0" Grid.Row="1"
+                            Text="[Channel Update]"
+                            TextColor="{StaticResource TextPrimary}"
+                            FontSize="14"
+                            LineBreakMode="TailTruncation" />
+                        <Label
+                            Grid.Column="1" Grid.Row="0"
+                            Text="{Binding StarredAt, StringFormat='{0:MMM d}'}"
+                            TextColor="{StaticResource TextSecondary}"
+                            FontSize="11" />
+                    </Grid>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

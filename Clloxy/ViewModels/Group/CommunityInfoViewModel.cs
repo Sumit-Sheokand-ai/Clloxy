@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Clloxy.Services.Abstractions;
+using LinkUp.Services.Abstractions;
 
-namespace Clloxy.ViewModels.Group
+namespace LinkUp.ViewModels.Group
 {
     [QueryProperty(nameof(CommunityId), "CommunityId")]
     public partial class CommunityInfoViewModel : ObservableObject
@@ -26,7 +26,7 @@ namespace Clloxy.ViewModels.Group
         {
             try
             {
-                var info = await _apiClient.GetDataAsync<CommunityInfoResponse>($"/api/communities/{CommunityId}");
+                var info = await _apiClient.GetAsync<CommunityInfoResponse>($"/api/communities/{CommunityId}");
                 if (info == null) return;
                 Name = info.Name;
                 Description = info.Description;
@@ -48,7 +48,7 @@ namespace Clloxy.ViewModels.Group
             await Share.Default.RequestAsync(new ShareTextRequest
             {
                 Title = "Join my community on Clloxy",
-                Text = $"Join {Name} on Clloxy: clloxy://community/join/{_inviteToken}",
+                Text = $"Join {Name} on Clloxy: linkup://community/join/{_inviteToken}",
             });
         }
 

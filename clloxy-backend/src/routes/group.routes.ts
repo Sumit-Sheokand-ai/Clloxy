@@ -652,5 +652,362 @@ router.get('/:id/join-requests', async (req, res) => {
   }
 });
 
+// ============================================================
+// Group Events
+// ============================================================
+
+// POST /api/groups/:id/events — create a group event
+router.post('/:id/events', async (req, res) => {
+  const schema = z.object({
+    title:       z.string().min(1).max(200),
+    description: z.string().max(1000).optional(),
+    eventAt:     z.string().datetime(),
+    location:    z.string().max(300).optional(),
+  });
+  const parse = schema.safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  try {
+    const membership = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!membership.length) { res.status(403).json({ error: 'Not a member' }); return; }
+
+    const eventId = crypto.randomUUID();
+    await execute(
+      `INSERT INTO group_events (id, group_id, created_by_id, title, description, event_at, location)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+      [eventId, req.params.id, req.user!.sub, parse.data.title, parse.data.description ?? null,
+       new Date(parse.data.eventAt), parse.data.location ?? null],
+    );
+
+    // Notify members
+    const members = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND removed_at IS NULL`,
+      [req.params.id],
+    );
+    for (const m of members) {
+      sendToUser(m.user_id, 'group:event:created', { groupId: req.params.id, eventId, title: parse.data.title });
+    }
+    res.status(201).json({ eventId });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET /api/groups/:id/events — list upcoming events
+router.get('/:id/events', async (req, res) => {
+  try {
+    const membership = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!membership.length) { res.status(403).json({ error: 'Not a member' }); return; }
+
+    const events = await query<{
+      id: string; title: string; description: string | null; event_at: Date;
+      location: string | null; is_pinned: boolean; created_by_id: string; going_count: number;
+    }>(
+      `SELECT ge.id, ge.title, ge.description, ge.event_at, ge.location, ge.is_pinned, ge.created_by_id,
+              (SELECT COUNT(*) FROM group_event_rsvps ger WHERE ger.event_id = ge.id AND ger.response = 'GOING')::int AS going_count
+       FROM group_events ge
+       WHERE ge.group_id = $1
+       ORDER BY ge.is_pinned DESC, ge.event_at ASC
+       LIMIT 100`,
+      [req.params.id],
+    );
+    res.json({ events });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/groups/:id/events/:eventId/rsvp — RSVP to an event
+router.post('/:id/events/:eventId/rsvp', async (req, res) => {
+  const parse = z.object({ response: z.enum(['GOING', 'NOT_GOING', 'MAYBE']) }).safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  try {
+    await execute(
+      `INSERT INTO group_event_rsvps (event_id, user_id, response)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (event_id, user_id) DO UPDATE SET response = EXCLUDED.response, rsvped_at = NOW()`,
+      [req.params.eventId, req.user!.sub, parse.data.response],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/groups/:id/events/:eventId/pin — admin only, pin event
+router.post('/:id/events/:eventId/pin', async (req, res) => {
+  try {
+    const callerRole = await query<{ role: string }>(
+      `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!callerRole.length || callerRole[0].role !== 'ADMIN') {
+      res.status(403).json({ error: 'Admins only' }); return;
+    }
+    await execute(`UPDATE group_events SET is_pinned = TRUE WHERE id = $1 AND group_id = $2`, [req.params.eventId, req.params.id]);
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Group Member Custom Tags
+// ============================================================
+
+// PUT /api/groups/:id/members/:userId/tag — set a tag for a member
+router.put('/:id/members/:userId/tag', async (req, res) => {
+  const parse = z.object({ tag: z.string().min(1).max(60) }).safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  try {
+    const membership = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!membership.length) { res.status(403).json({ error: 'Not a member' }); return; }
+
+    await execute(
+      `INSERT INTO group_member_tags (group_id, member_id, owner_id, tag)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (group_id, member_id, owner_id) DO UPDATE SET tag = EXCLUDED.tag`,
+      [req.params.id, req.params.userId, req.user!.sub, parse.data.tag],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// DELETE /api/groups/:id/members/:userId/tag — remove tag
+router.delete('/:id/members/:userId/tag', async (req, res) => {
+  try {
+    await execute(
+      `DELETE FROM group_member_tags WHERE group_id = $1 AND member_id = $2 AND owner_id = $3`,
+      [req.params.id, req.params.userId, req.user!.sub],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Silent Group Exit
+// ============================================================
+
+// Extend the existing leave route is already handled;
+// add a dedicated silent endpoint for clarity
+router.post('/:id/leave-silent', async (req, res) => {
+  const groupId = req.params.id;
+  const userId = req.user!.sub;
+
+  try {
+    const adminRows = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND role = 'ADMIN' AND removed_at IS NULL`,
+      [groupId],
+    );
+    const isLastAdmin = adminRows.length === 1 && adminRows[0].user_id === userId;
+    if (isLastAdmin) {
+      const others = await query<{ user_id: string }>(
+        `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id != $2 AND removed_at IS NULL LIMIT 1`,
+        [groupId, userId],
+      );
+      if (others.length) {
+        res.status(400).json({ error: 'Promote another member to ADMIN before leaving' }); return;
+      }
+    }
+
+    await execute(
+      `UPDATE group_members SET removed_at = NOW() WHERE group_id = $1 AND user_id = $2`,
+      [groupId, userId],
+    );
+    await execute(
+      `DELETE FROM sender_keys WHERE group_id = $1 AND device_id IN (SELECT id FROM devices WHERE user_id = $2)`,
+      [groupId, userId],
+    );
+
+    // Notify only admins (silent exit — no notification to regular members)
+    const admins = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND role = 'ADMIN' AND removed_at IS NULL`,
+      [groupId],
+    );
+    for (const a of admins) {
+      sendToUser(a.user_id, 'group:member_left_silent', { groupId, userId });
+    }
+
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Group Message Queue (Admin Review mode)
+// ============================================================
+
+// GET /api/groups/:id/message-queue — admin only, list pending messages
+router.get('/:id/message-queue', async (req, res) => {
+  try {
+    const callerRole = await query<{ role: string }>(
+      `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!callerRole.length || callerRole[0].role !== 'ADMIN') {
+      res.status(403).json({ error: 'Admins only' }); return;
+    }
+    const items = await query<{
+      id: string; sender_id: string; content_type: string; queued_at: Date;
+    }>(
+      `SELECT id, sender_id, content_type, queued_at FROM group_message_queue
+       WHERE group_id = $1 AND reviewed_at IS NULL
+       ORDER BY queued_at ASC`,
+      [req.params.id],
+    );
+    res.json({ queue: items });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/groups/:id/message-queue/:queueId/approve — approve a queued message
+router.post('/:id/message-queue/:queueId/approve', async (req, res) => {
+  try {
+    const callerRole = await query<{ role: string }>(
+      `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!callerRole.length || callerRole[0].role !== 'ADMIN') {
+      res.status(403).json({ error: 'Admins only' }); return;
+    }
+
+    const rows = await query<{
+      sender_id: string; ciphertext: Buffer; content_type: string;
+    }>(
+      `UPDATE group_message_queue SET approved = TRUE, reviewed_at = NOW(), reviewer_id = $3
+       WHERE id = $1 AND group_id = $2 AND reviewed_at IS NULL
+       RETURNING sender_id, ciphertext, content_type`,
+      [req.params.queueId, req.params.id, req.user!.sub],
+    );
+    if (!rows.length) { res.status(404).json({ error: 'Not found or already reviewed' }); return; }
+
+    // Fan out the approved message to all members
+    const members = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND removed_at IS NULL`,
+      [req.params.id],
+    );
+    for (const m of members) {
+      sendToUser(m.user_id, 'group:message:approved', {
+        groupId: req.params.id,
+        senderId: rows[0].sender_id,
+        ciphertext: rows[0].ciphertext.toString('base64'),
+        contentType: rows[0].content_type,
+      });
+    }
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// DELETE /api/groups/:id/message-queue/:queueId — reject a queued message
+router.delete('/:id/message-queue/:queueId', async (req, res) => {
+  try {
+    const callerRole = await query<{ role: string }>(
+      `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!callerRole.length || callerRole[0].role !== 'ADMIN') {
+      res.status(403).json({ error: 'Admins only' }); return;
+    }
+    await execute(
+      `UPDATE group_message_queue SET approved = FALSE, reviewed_at = NOW(), reviewer_id = $3
+       WHERE id = $1 AND group_id = $2 AND reviewed_at IS NULL`,
+      [req.params.queueId, req.params.id, req.user!.sub],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Group Voice Chat (drop-in)
+// ============================================================
+
+// POST /api/groups/:id/voice-chat/start — start or join voice chat
+router.post('/:id/voice-chat/start', async (req, res) => {
+  const groupId = req.params.id;
+  const userId  = req.user!.sub;
+
+  try {
+    const membership = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [groupId, userId],
+    );
+    if (!membership.length) { res.status(403).json({ error: 'Not a member' }); return; }
+
+    const roomId = `voice-chat-${groupId}`;
+    // Record the voice chat room
+    await execute(
+      `UPDATE groups_tbl SET voice_chat_room_id = $1, voice_chat_active_at = NOW() WHERE id = $2`,
+      [roomId, groupId],
+    );
+
+    // Generate LiveKit token
+    const { AccessToken } = await import('livekit-server-sdk');
+    const { env } = await import('../config/env');
+    const token = new AccessToken(env.LIVEKIT_API_KEY, env.LIVEKIT_API_SECRET, { identity: userId });
+    token.addGrant({ roomJoin: true, room: roomId, canPublish: true, canSubscribe: true });
+
+    // Notify other members
+    const members = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id != $2 AND removed_at IS NULL`,
+      [groupId, userId],
+    );
+    for (const m of members) {
+      sendToUser(m.user_id, 'group:voice_chat:active', { groupId, roomId, startedBy: userId });
+    }
+
+    res.json({ roomId, token: await token.toJwt() });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/groups/:id/voice-chat/end — end voice chat (admin or owner only)
+router.post('/:id/voice-chat/end', async (req, res) => {
+  try {
+    const callerRole = await query<{ role: string }>(
+      `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!callerRole.length || callerRole[0].role !== 'ADMIN') {
+      res.status(403).json({ error: 'Admins only' }); return;
+    }
+    await execute(
+      `UPDATE groups_tbl SET voice_chat_room_id = NULL, voice_chat_active_at = NULL WHERE id = $1`,
+      [req.params.id],
+    );
+    const members = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND removed_at IS NULL`,
+      [req.params.id],
+    );
+    for (const m of members) {
+      sendToUser(m.user_id, 'group:voice_chat:ended', { groupId: req.params.id });
+    }
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 export default router;
 

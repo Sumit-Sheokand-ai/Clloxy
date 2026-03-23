@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
+    x:Class="LinkUp.Pages.Group.VoiceChatPage"
+    x:DataType="vm:VoiceChatViewModel"
+    Title="Voice Chat"
+    BackgroundColor="{StaticResource Background}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="0,48,0,32">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="4" Margin="0,0,0,16">
+            <Label Text="{Binding GroupName}"
+                   TextColor="{StaticResource TextPrimary}"
+                   FontSize="18" FontAttributes="Bold"
+                   HorizontalOptions="Center" />
+            <Label Text="Voice Chat"
+                   TextColor="{StaticResource TextSecondary}"
+                   FontSize="13"
+                   HorizontalOptions="Center" />
+            <Label Text="{Binding ParticipantCount, StringFormat='{0} listening'}"
+                   TextColor="{StaticResource Primary}"
+                   FontSize="13"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <!-- Participants grid -->
+        <CollectionView Grid.Row="1"
+                        ItemsSource="{Binding Participants}"
+                        Margin="16,0">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="4" VerticalItemSpacing="12" HorizontalItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:VoiceChatParticipant">
+                    <VerticalStackLayout HorizontalOptions="Center" Spacing="4">
+                        <Grid WidthRequest="60" HeightRequest="60">
+                            <Border WidthRequest="60" HeightRequest="60"
+                                    StrokeShape="Ellipse"
+                                    Stroke="Transparent"
+                                    StrokeThickness="0">
+                                <Image Source="{Binding AvatarUrl}"
+                                       WidthRequest="60" HeightRequest="60"
+                                       Aspect="AspectFill" />
+                            </Border>
+                            <Border WidthRequest="60" HeightRequest="60"
+                                    StrokeShape="Ellipse"
+                                    Stroke="#4CAF50"
+                                    StrokeThickness="3"
+                                    BackgroundColor="Transparent"
+                                    IsVisible="{Binding IsSpeaking}" />
+                        </Grid>
+                        <Label Text="{Binding DisplayName}"
+                               TextColor="{StaticResource TextPrimary}"
+                               FontSize="11"
+                               HorizontalOptions="Center"
+                               MaxLines="1" LineBreakMode="TailTruncation" />
+                        <Label Text="🔇"
+                               IsVisible="{Binding IsMuted}"
+                               FontSize="10"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Controls -->
+        <HorizontalStackLayout Grid.Row="2"
+                               HorizontalOptions="Center"
+                               Spacing="24">
+
+            <Button Text="{Binding MuteLabel}"
+                    Command="{Binding ToggleMuteCommand}"
+                    BackgroundColor="{StaticResource Surface}"
+                    TextColor="{StaticResource TextPrimary}"
+                    WidthRequest="64" HeightRequest="64"
+                    CornerRadius="32"
+                    FontSize="24" />
+
+            <Button Text="👋"
+                    Command="{Binding LeaveCommand}"
+                    BackgroundColor="#EF5350"
+                    TextColor="White"
+                    WidthRequest="64" HeightRequest="64"
+                    CornerRadius="32"
+                    FontSize="24" />
+
+        </HorizontalStackLayout>
+    </Grid>
+</ContentPage>

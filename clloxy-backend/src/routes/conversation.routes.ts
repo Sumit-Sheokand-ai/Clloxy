@@ -12,6 +12,11 @@ const settingsSchema = z.object({
   muteUntil: z.string().datetime().nullable().optional(),
   disappearTimerSeconds: z.number().int().min(0).optional(),
   chatColor: z.string().max(20).optional(),
+  chatWallpaper: z.string().max(255).optional(),
+  // Advanced chat privacy
+  blockExport: z.boolean().optional(),
+  blockForward: z.boolean().optional(),
+  blockScreenshot: z.boolean().optional(),
 });
 
 // GET /api/conversations — list all conversations with settings
@@ -99,7 +104,11 @@ router.put('/:peerId/settings', async (req, res) => {
   if (disappearTimerSeconds !== undefined) {
     updates.push(`disappear_timer_seconds = $${values.push(disappearTimerSeconds)}`);
   }
-  if (chatColor !== undefined) { updates.push(`chat_color = $${values.push(chatColor)}`); }
+  if (chatColor !== undefined)     { updates.push(`chat_color = $${values.push(chatColor)}`); }
+  if (parsed.data.chatWallpaper !== undefined)  { updates.push(`chat_wallpaper = $${values.push(parsed.data.chatWallpaper)}`); }
+  if (parsed.data.blockExport !== undefined)    { updates.push(`block_export = $${values.push(parsed.data.blockExport)}`); }
+  if (parsed.data.blockForward !== undefined)   { updates.push(`block_forward = $${values.push(parsed.data.blockForward)}`); }
+  if (parsed.data.blockScreenshot !== undefined){ updates.push(`block_screenshot = $${values.push(parsed.data.blockScreenshot)}`); }
 
   if (updates.length === 0) { res.json({ ok: true }); return; }
   updates.push(`updated_at = NOW()`);

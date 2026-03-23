@@ -225,4 +225,150 @@ router.delete('/:id/posts/:postId/react', async (req, res) => {
   }
 });
 
+// ============================================================
+// Pin channel post (owner only — one pinned post at a time)
+// ============================================================
+
+router.post('/:id/posts/:postId/pin', async (req, res) => {
+  try {
+    const ownerCheck = await query<{ owner_id: string }>(
+      `SELECT owner_id FROM channels WHERE id = $1`, [req.params.id],
+    );
+    if (!ownerCheck.length || ownerCheck[0].owner_id !== req.user!.sub) {
+      res.status(403).json({ error: 'Only channel owner can pin posts' }); return;
+    }
+    // Unpin any existing pinned post first
+    await execute(`UPDATE channel_posts SET is_pinned = FALSE WHERE channel_id = $1`, [req.params.id]);
+    // Pin the new post
+    await execute(
+      `UPDATE channel_posts SET is_pinned = TRUE WHERE id = $1 AND channel_id = $2`,
+      [req.params.postId, req.params.id],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// DELETE /api/channels/:id/posts/:postId/pin — unpin
+router.delete('/:id/posts/:postId/pin', async (req, res) => {
+  try {
+    const ownerCheck = await query<{ owner_id: string }>(
+      `SELECT owner_id FROM channels WHERE id = $1`, [req.params.id],
+    );
+    if (!ownerCheck.length || ownerCheck[0].owner_id !== req.user!.sub) {
+      res.status(403).json({ error: 'Only channel owner can unpin' }); return;
+    }
+    await execute(
+      `UPDATE channel_posts SET is_pinned = FALSE WHERE id = $1 AND channel_id = $2`,
+      [req.params.postId, req.params.id],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Star/unstar channel posts
+// ============================================================
+
+router.post('/:id/posts/:postId/star', async (req, res) => {
+  try {
+    await execute(
+      `INSERT INTO starred_channel_posts (user_id, post_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+      [req.user!.sub, req.params.postId],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.delete('/:id/posts/:postId/star', async (req, res) => {
+  try {
+    await execute(
+      `DELETE FROM starred_channel_posts WHERE user_id = $1 AND post_id = $2`,
+      [req.user!.sub, req.params.postId],
+    );
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// GET /api/channels/:id/posts/starred — list starred posts in a channel
+router.get('/:id/posts/starred', async (req, res) => {
+  try {
+    const posts = await query<{ id: string; ciphertext: Buffer; content_type: string; server_timestamp: Date; starred_at: Date }>(
+      `SELECT cp.id, cp.ciphertext, cp.content_type, cp.server_timestamp, scp.starred_at
+       FROM starred_channel_posts scp
+       JOIN channel_posts cp ON cp.id = scp.post_id
+       WHERE scp.user_id = $1 AND cp.channel_id = $2 AND cp.deleted_at IS NULL
+       ORDER BY scp.starred_at DESC`,
+      [req.user!.sub, req.params.id],
+    );
+    res.json({ posts: posts.map((p) => ({ ...p, ciphertext: p.ciphertext.toString('base64') })) });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Report a channel
+// ============================================================
+
+router.post('/:id/report', async (req, res) => {
+  const parse = z.object({ reason: z.string().min(1).max(500) }).safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  try {
+    await execute(
+      `INSERT INTO channel_reports (channel_id, reporter_id, reason) VALUES ($1, $2, $3)`,
+      [req.params.id, req.user!.sub, parse.data.reason],
+    );
+    res.status(201).json({ status: 'Report submitted. We will review it.' });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// ============================================================
+// Update channel settings (owner only) — retention, description, etc.
+// ============================================================
+
+router.put('/:id', async (req, res) => {
+  const schema = z.object({
+    name:          z.string().min(1).max(100).optional(),
+    description:   z.string().max(500).optional(),
+    avatarUrl:     z.string().url().optional(),
+    retentionDays: z.number().int().min(0).max(365).optional(), // 0 = forever
+  });
+  const parse = schema.safeParse(req.body);
+  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
+
+  try {
+    const ownerCheck = await query<{ owner_id: string }>(
+      `SELECT owner_id FROM channels WHERE id = $1`, [req.params.id],
+    );
+    if (!ownerCheck.length || ownerCheck[0].owner_id !== req.user!.sub) {
+      res.status(403).json({ error: 'Owner only' }); return;
+    }
+
+    const sets: string[] = ['updated_at = NOW()'];
+    const vals: unknown[] = [req.params.id];
+    let i = 2;
+    if (parse.data.name !== undefined)          { sets.push(`name = $${i++}`);           vals.push(parse.data.name); }
+    if (parse.data.description !== undefined)   { sets.push(`description = $${i++}`);    vals.push(parse.data.description); }
+    if (parse.data.avatarUrl !== undefined)     { sets.push(`avatar_url = $${i++}`);     vals.push(parse.data.avatarUrl); }
+    if (parse.data.retentionDays !== undefined) { sets.push(`retention_days = $${i++}`); vals.push(parse.data.retentionDays); }
+    if (sets.length === 1) { res.status(400).json({ error: 'Nothing to update' }); return; }
+
+    await execute(`UPDATE channels SET ${sets.join(', ')} WHERE id = $1`, vals);
+    res.status(204).send();
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 export default router;

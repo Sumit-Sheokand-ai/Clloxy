@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.PrivacyCheckupPage"
+    x:DataType="vm:PrivacyCheckupViewModel"
+    Title="Privacy Checkup"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+
+            <Label Text="Review and tighten your privacy settings"
+                   TextColor="{StaticResource TextSecondary}"
+                   FontSize="14"
+                   HorizontalOptions="Center"
+                   Margin="0,0,0,8" />
+
+            <!-- Last Seen -->
+            <Border Padding="16" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <Label Grid.Column="0" Grid.Row="0" Text="Last Seen &amp; Online"
+                           TextColor="{StaticResource TextPrimary}" FontAttributes="Bold" FontSize="15" />
+                    <Label Grid.Column="0" Grid.Row="1"
+                           Text="{Binding LastSeenVisibility}"
+                           TextColor="{StaticResource TextSecondary}" FontSize="13" />
+                    <Button Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
+                            Text="Change"
+                            Command="{Binding ChangeLastSeenCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Primary}"
+                            FontSize="13" />
+                </Grid>
+            </Border>
+
+            <!-- Profile Photo -->
+            <Border Padding="16" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <Label Grid.Column="0" Grid.Row="0" Text="Profile Photo"
+                           TextColor="{StaticResource TextPrimary}" FontAttributes="Bold" FontSize="15" />
+                    <Label Grid.Column="0" Grid.Row="1"
+                           Text="{Binding ProfilePhotoVisibility}"
+                           TextColor="{StaticResource TextSecondary}" FontSize="13" />
+                    <Button Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
+                            Text="Change"
+                            Command="{Binding ChangeProfilePhotoCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Primary}"
+                            FontSize="13" />
+                </Grid>
+            </Border>
+
+            <!-- About -->
+            <Border Padding="16" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <Label Grid.Column="0" Grid.Row="0" Text="About"
+                           TextColor="{StaticResource TextPrimary}" FontAttributes="Bold" FontSize="15" />
+                    <Label Grid.Column="0" Grid.Row="1"
+                           Text="{Binding AboutVisibility}"
+                           TextColor="{StaticResource TextSecondary}" FontSize="13" />
+                    <Button Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
+                            Text="Change"
+                            Command="{Binding ChangeAboutCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Primary}"
+                            FontSize="13" />
+                </Grid>
+            </Border>
+
+            <!-- Groups -->
+            <Border Padding="16" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                    <Label Grid.Column="0" Grid.Row="0" Text="Who Can Add Me to Groups"
+                           TextColor="{StaticResource TextPrimary}" FontAttributes="Bold" FontSize="15" />
+                    <Label Grid.Column="0" Grid.Row="1"
+                           Text="{Binding GroupsWhoCanAdd}"
+                           TextColor="{StaticResource TextSecondary}" FontSize="13" />
+                    <Button Grid.Column="1" Grid.Row="0" Grid.RowSpan="2"
+                            Text="Change"
+                            Command="{Binding ChangeGroupsCommand}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Primary}"
+                            FontSize="13" />
+                </Grid>
+            </Border>
+
+            <!-- Apply strict settings -->
+            <Button
+                Text="Apply All Strict Settings"
+                Command="{Binding ApplyStrictCommand}"
+                BackgroundColor="#C62828"
+                TextColor="White"
+                CornerRadius="12"
+                HeightRequest="48"
+                Margin="0,8,0,0" />
+
+            <Label
+                Text="This will set Last Seen, About, and Profile Photo to Contacts only, and disable Read Receipts."
+                TextColor="{StaticResource TextSecondary}"
+                FontSize="12"
+                HorizontalOptions="Center" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

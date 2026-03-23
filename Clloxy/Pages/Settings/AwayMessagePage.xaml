@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
+    x:Class="LinkUp.Pages.Settings.AwayMessagePage"
+    x:DataType="vm:AwayMessageViewModel"
+    Title="Away Message"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+
+            <!-- Enable toggle -->
+            <Border Padding="14,12" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout Grid.Column="0">
+                        <Label Text="Send Away Message" TextColor="{StaticResource TextPrimary}"
+                               FontSize="15" FontAttributes="Bold" />
+                        <Label Text="Auto-reply when you are away" TextColor="{StaticResource TextSecondary}"
+                               FontSize="13" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="{Binding IsEnabled}" OnColor="{StaticResource Primary}" />
+                </Grid>
+            </Border>
+
+            <!-- Message text -->
+            <Border Padding="14,12" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Away Message" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+                    <Editor
+                        Text="{Binding Message}"
+                        Placeholder="Enter your away message..."
+                        PlaceholderColor="{StaticResource TextSecondary}"
+                        TextColor="{StaticResource TextPrimary}"
+                        BackgroundColor="Transparent"
+                        MinimumHeightRequest="80"
+                        MaxLength="1000" />
+                    <Label Text="{Binding Message.Length, StringFormat='{0}/1000'}"
+                           TextColor="{StaticResource TextSecondary}" FontSize="11"
+                           HorizontalOptions="End" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Audience picker -->
+            <Border Padding="14,12" BackgroundColor="{StaticResource Surface}"
+                    StrokeShape="RoundRectangle 12" StrokeThickness="0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0" Text="Send to" TextColor="{StaticResource TextPrimary}" FontSize="15" />
+                    <Picker
+                        Grid.Column="1"
+                        SelectedItem="{Binding Audience}"
+                        TextColor="{StaticResource TextPrimary}"
+                        BackgroundColor="Transparent">
+                        <Picker.Items>
+                            <x:String>ALL</x:String>
+                            <x:String>CONTACTS</x:String>
+                            <x:String>NON_CONTACTS</x:String>
+                        </Picker.Items>
+                    </Picker>
+                </Grid>
+            </Border>
+
+            <!-- Save button -->
+            <Button
+                Text="Save"
+                Command="{Binding SaveCommand}"
+                BackgroundColor="{StaticResource Primary}"
+                TextColor="White"
+                CornerRadius="12"
+                HeightRequest="48"
+                IsEnabled="{Binding IsNotLoading}" />
+
+            <ActivityIndicator IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                               Color="{StaticResource Primary}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

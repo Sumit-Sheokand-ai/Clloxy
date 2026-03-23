@@ -46,7 +46,7 @@ namespace Clloxy.ViewModels.Settings
         public partial string CurrentTheme { get; set; }
 
         [ObservableProperty]
-        public partial string About { get; set; } = "Hey there! I am using Clloxy.";
+        public partial string About { get; set; } = "Hey there! I am using LinkUp.";
 
         [ObservableProperty]
         public partial string LastSeenVisibility { get; set; } = "Everyone";

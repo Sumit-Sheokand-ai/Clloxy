@@ -31,6 +31,10 @@ import communityRoutes from './routes/community.routes';
 import groupCallRoutes from './routes/groupcall.routes';
 import conversationRoutes from './routes/conversation.routes';
 import backupRoutes from './routes/backup.routes';
+import quickReplyRoutes from './routes/quickreply.routes';
+import awayMessageRoutes from './routes/awaymessage.routes';
+import chatFolderRoutes from './routes/chatfolder.routes';
+import statusAudienceRoutes from './routes/statusaudience.routes';
 import { startScheduler, stopScheduler } from './services/scheduler.service';
 
 // Initialize error tracking early so it catches startup errors
@@ -127,6 +131,10 @@ app.use('/api/communities', communityRoutes);
 app.use('/api/groups', groupCallRoutes); // phase 9 — group call sub-routes /:id/call/*
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/backup', backupRoutes);
+app.use('/api/quick-replies', quickReplyRoutes);
+app.use('/api/away-message', awayMessageRoutes);
+app.use('/api/chat-folders', chatFolderRoutes);
+app.use('/api/status-audience', statusAudienceRoutes);
 
 // Enhanced health check — verifies DB and Redis connectivity
 app.get('/health', async (_req, res) => {
