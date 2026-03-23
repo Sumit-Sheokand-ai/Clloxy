@@ -30,10 +30,6 @@ jobs:
       - name: Install MAUI workload (Android)
         run: dotnet workload install maui-android
 
-      - name: Restore NuGet packages
-        working-directory: Clloxy
-        run: dotnet restore Clloxy.csproj -f net10.0-android
-
       - name: Build Android (Release, no signing)
         working-directory: Clloxy
         run: |
@@ -43,8 +39,7 @@ jobs:
             /p:AndroidSigningKeyStore="" \
             /p:AndroidSigningStorePass="" \
             /p:AndroidSigningKeyAlias="" \
-            /p:AndroidSigningKeyPass="" \
-            --no-restore
+            /p:AndroidSigningKeyPass=""
 
   build-ios:
     name: Build iOS (Release, no IPA)
@@ -62,10 +57,6 @@ jobs:
       - name: Install MAUI workload (iOS)
         run: dotnet workload install maui-ios
 
-      - name: Restore NuGet packages
-        working-directory: Clloxy
-        run: dotnet restore Clloxy.csproj -f net10.0-ios
-
       - name: Build iOS (Release, no IPA)
         working-directory: Clloxy
         run: |
@@ -73,5 +64,4 @@ jobs:
             -f net10.0-ios \
             -c Release \
             /p:BuildIpa=false \
-            /p:_RequireCodeSigning=false \
-            --no-restore
+            /p:_RequireCodeSigning=false
