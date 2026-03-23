@@ -762,30 +762,6 @@ router.post('/:id/events/:eventId/pin', async (req, res) => {
 // Group Member Custom Tags
 // ============================================================
 
-// PUT /api/groups/:id/members/:userId/tag — set a tag for a member
-router.put('/:id/members/:userId/tag', async (req, res) => {
-  const parse = z.object({ tag: z.string().min(1).max(60) }).safeParse(req.body);
-  if (!parse.success) { res.status(400).json({ error: 'Validation failed' }); return; }
-
-  try {
-    const membership = await query<{ user_id: string }>(
-      `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
-      [req.params.id, req.user!.sub],
-    );
-    if (!membership.length) { res.status(403).json({ error: 'Not a member' }); return; }
-
-    await execute(
-      `INSERT INTO group_member_tags (group_id, member_id, owner_id, tag)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (group_id, member_id, owner_id) DO UPDATE SET tag = EXCLUDED.tag`,
-      [req.params.id, req.params.userId, req.user!.sub, parse.data.tag],
-    );
-    res.status(204).send();
-  } catch {
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
-
 // DELETE /api/groups/:id/members/:userId/tag — remove tag
 router.delete('/:id/members/:userId/tag', async (req, res) => {
   try {
@@ -1052,9 +1028,10 @@ router.post('/:id/voice-chat/end', async (req, res) => {
 // PATCH /api/groups/:id/members/:userId/tag
 router.patch('/:id/members/:userId/tag', async (req, res) => {
   try {
-    const { tag } = req.body;
-    if (!tag || typeof tag !== 'string' || tag.length > 50)
-      return res.status(400).json({ error: 'Invalid tag' });
+    const schema = z.object({ tag: z.string().min(1).max(60) });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: 'Invalid tag' });
+    const { tag } = parsed.data;
 
     // Check if requester is admin or moderator
     const callerRole = await query<{ role: string }>(
