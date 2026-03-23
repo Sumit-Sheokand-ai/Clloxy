@@ -22,23 +22,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup .NET 9
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Install MAUI workload (Android)
-        run: dotnet workload install maui-android --no-interactive
+        run: dotnet workload install maui-android
 
       - name: Restore NuGet packages
         working-directory: Clloxy
-        run: dotnet restore Clloxy.csproj -f net9.0-android
+        run: dotnet restore Clloxy.csproj -f net10.0-android
 
       - name: Build Android (Release, no signing)
         working-directory: Clloxy
         run: |
           dotnet build Clloxy.csproj \
-            -f net9.0-android \
+            -f net10.0-android \
             -c Release \
             /p:AndroidSigningKeyStore="" \
             /p:AndroidSigningStorePass="" \
@@ -54,23 +54,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup .NET 9
+      - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '9.0.x'
+          dotnet-version: '10.0.x'
 
       - name: Install MAUI workload (iOS)
-        run: dotnet workload install maui-ios --no-interactive
+        run: dotnet workload install maui-ios
 
       - name: Restore NuGet packages
         working-directory: Clloxy
-        run: dotnet restore Clloxy.csproj -f net9.0-ios
+        run: dotnet restore Clloxy.csproj -f net10.0-ios
 
       - name: Build iOS (Release, no IPA)
         working-directory: Clloxy
         run: |
           dotnet build Clloxy.csproj \
-            -f net9.0-ios \
+            -f net10.0-ios \
             -c Release \
             /p:BuildIpa=false \
             /p:_RequireCodeSigning=false \
