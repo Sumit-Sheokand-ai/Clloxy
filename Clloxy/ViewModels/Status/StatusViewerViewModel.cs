@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Clloxy.Models;
@@ -5,134 +6,68 @@ using Clloxy.Services.Abstractions;
 
 namespace Clloxy.ViewModels.Status
 {
-    [QueryProperty(nameof(StatusId), "statusId")]
+    [QueryProperty(nameof(UserId), "userId")]
     public partial class StatusViewerViewModel : ObservableObject
     {
         private readonly IApiClient _apiClient;
-        private CancellationTokenSource? _timerCts;
-        private const double StatusDurationSeconds = 5.0;
 
-        [ObservableProperty]
-        public partial string StatusId { get; set; } = string.Empty;
+        [ObservableProperty] public partial string? UserId { get; set; }
+        [ObservableProperty] public partial List<UserStatus> Stories { get; set; } = [];
+        [ObservableProperty] public partial int CurrentIndex { get; set; }
+        [ObservableProperty] public partial double Progress { get; set; }
+        [ObservableProperty] public partial bool IsLoading { get; set; }
 
-        [ObservableProperty]
-        public partial UserStatus? CurrentStatus { get; set; }
-
-        [ObservableProperty]
-        public partial double Progress { get; set; }
-
-        [ObservableProperty]
-        public partial bool IsLoading { get; set; }
+        public UserStatus? CurrentStory => Stories.Count > 0 && CurrentIndex < Stories.Count
+            ? Stories[CurrentIndex] : null;
 
         public StatusViewerViewModel(IApiClient apiClient)
         {
             _apiClient = apiClient;
         }
 
-        public async Task LoadAsync()
+        partial void OnCurrentIndexChanged(int value)
         {
-            if (string.IsNullOrEmpty(StatusId)) return;
+            OnPropertyChanged(nameof(CurrentStory));
+            Progress = 0;
+            _ = MarkViewedAsync();
+        }
 
+        public async Task LoadStoriesAsync(string userId)
+        {
             IsLoading = true;
             try
             {
-                var dto = await _apiClient.GetDataAsync<StatusDto>($"/api/status/{StatusId}");
-                if (dto != null)
-                {
-                    CurrentStatus = new UserStatus
-                    {
-                        Id = dto.Id,
-                        UserId = dto.UserId,
-                        UserName = dto.DisplayName,
-                        AvatarUrl = dto.AvatarUrl,
-                        MediaUrl = dto.MediaUrl,
-                        Caption = dto.Caption,
-                        ContentType = dto.ContentType,
-                        CreatedAt = dto.CreatedAt,
-                        ExpiresAt = dto.ExpiresAt,
-                    };
-                }
-
-                // Mark as viewed (fire-and-forget)
-                try { await _apiClient.PostVoidAsync($"/api/status/{StatusId}/view", new { }); } catch { }
-
-                StartProgressTimer();
+                Stories = await _apiClient.GetDataAsync<List<UserStatus>>($"/api/status/{userId}/stories") ?? [];
+                CurrentIndex = 0;
+                Progress = 0;
+                if (Stories.Count > 0) await MarkViewedAsync();
             }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[StatusViewer] Load error: {ex.Message}");
-            }
-            finally
-            {
-                IsLoading = false;
-            }
+            catch { Stories = []; }
+            finally { IsLoading = false; }
         }
 
-        private void StartProgressTimer()
+        private async Task MarkViewedAsync()
         {
-            _timerCts?.Cancel();
-            _timerCts = new CancellationTokenSource();
-            var token = _timerCts.Token;
-            Progress = 0;
-
-            _ = Task.Run(async () =>
+            if (CurrentIndex < Stories.Count)
             {
-                const int steps = 50;
-                var stepDelay = TimeSpan.FromSeconds(StatusDurationSeconds / steps);
-                for (int i = 1; i <= steps; i++)
-                {
-                    if (token.IsCancellationRequested) return;
-                    await Task.Delay(stepDelay, token).ConfigureAwait(false);
-                    var p = (double)i / steps;
-                    MainThread.BeginInvokeOnMainThread(() => Progress = p);
-                }
-
-                // Auto-close after status duration
-                if (!token.IsCancellationRequested)
-                    MainThread.BeginInvokeOnMainThread(async () => await CloseAsync());
-            }, token);
-        }
-
-        [RelayCommand]
-        private async Task ReactAsync(string emoji)
-        {
-            if (string.IsNullOrEmpty(StatusId)) return;
-            try
-            {
-                await _apiClient.PostVoidAsync($"/api/status/{StatusId}/react", new { emoji });
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"[StatusViewer] React error: {ex.Message}");
+                try { await _apiClient.PostAsync<object>($"/api/status/{Stories[CurrentIndex].Id}/view", new { }); }
+                catch { /* best-effort */ }
             }
         }
 
         [RelayCommand]
-        private async Task ReplyAsync()
+        private async Task Next()
         {
-            if (CurrentStatus == null) return;
-            _timerCts?.Cancel();
-            await Shell.Current.GoToAsync($"Chat?peerId={CurrentStatus.UserId}");
+            if (CurrentIndex < Stories.Count - 1)
+                CurrentIndex++;
+            else
+                await Shell.Current.GoToAsync("..");
         }
 
         [RelayCommand]
-        private async Task CloseAsync()
+        private async Task Previous()
         {
-            _timerCts?.Cancel();
-            await Shell.Current.GoToAsync("..");
-        }
-
-        private class StatusDto
-        {
-            public string Id { get; set; } = string.Empty;
-            public string UserId { get; set; } = string.Empty;
-            public string DisplayName { get; set; } = string.Empty;
-            public string? AvatarUrl { get; set; }
-            public string? MediaUrl { get; set; }
-            public string? Caption { get; set; }
-            public string ContentType { get; set; } = "image";
-            public DateTime CreatedAt { get; set; }
-            public DateTime ExpiresAt { get; set; }
+            if (CurrentIndex > 0) CurrentIndex--;
         }
     }
 }

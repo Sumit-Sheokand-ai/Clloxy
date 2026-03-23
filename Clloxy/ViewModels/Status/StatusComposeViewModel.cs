@@ -22,9 +22,15 @@ namespace Clloxy.ViewModels.Status
         [ObservableProperty]
         public partial bool IsPosting { get; set; }
 
+        [ObservableProperty]
+        public partial ImageSource? SelectedMedia { get; set; }
+
+        [ObservableProperty]
+        public partial string SelectedAudience { get; set; } = "CONTACTS";
+
         public bool CanPost => !IsPosting && (HasMedia || !string.IsNullOrWhiteSpace(Caption));
 
-        private string? _mediaUrl;
+        private string? _mediaFilePath;
 
         public StatusComposeViewModel(IApiClient apiClient)
         {
@@ -40,7 +46,8 @@ namespace Clloxy.ViewModels.Status
                 if (result != null)
                 {
                     PreviewImageUrl = result.FullPath;
-                    _mediaUrl = result.FullPath;
+                    _mediaFilePath = result.FullPath;
+                    SelectedMedia = ImageSource.FromFile(result.FullPath);
                     HasMedia = true;
                 }
             }
@@ -53,25 +60,41 @@ namespace Clloxy.ViewModels.Status
         [RelayCommand]
         private async Task PostStatusAsync()
         {
-            if (!CanPost) return;
-            IsPosting = true;
             try
             {
-                await _apiClient.PostAsync<object>("/api/status", new
+                IsBusy = true;
+                string? remoteMediaUrl = null;
+                if (_mediaFilePath != null && File.Exists(_mediaFilePath))
                 {
-                    mediaUrl = _mediaUrl,
+                    var presigned = await _apiClient.GetDataAsync<PresignedUrlDto>("/api/media/upload-url");
+                    if (presigned?.Url != null)
+                    {
+                        var bytes = await File.ReadAllBytesAsync(_mediaFilePath);
+                        using var http = new HttpClient();
+                        using var content = new ByteArrayContent(bytes);
+                        await http.PutAsync(presigned.Url, content);
+                        remoteMediaUrl = presigned.PublicUrl ?? presigned.Url;
+                    }
+                }
+                await _apiClient.PostVoidAsync("/api/status", new
+                {
                     caption = Caption,
+                    audience = SelectedAudience,
+                    contentType = _mediaFilePath != null ? "image" : "text",
+                    mediaUrl = remoteMediaUrl
                 });
                 await Shell.Current.GoToAsync("..");
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[StatusCompose] Post error: {ex.Message}");
+                await Shell.Current.DisplayAlert("Error", ex.Message, "OK");
             }
             finally
             {
-                IsPosting = false;
+                IsBusy = false;
             }
         }
     }
+
+    public record PresignedUrlDto(string Url, string? PublicUrl);
 }

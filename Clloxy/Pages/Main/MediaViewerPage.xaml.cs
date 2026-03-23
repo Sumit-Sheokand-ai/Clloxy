@@ -24,11 +24,16 @@ namespace Clloxy.Pages.Main
             if (ViewModel?.IsViewOnce == true && !ViewModel.AlreadyViewed)
             {
                 ViewModel.AlreadyViewed = true;
-                // Notify server — wipes ciphertext server-side
-                await _apiClient.PostVoidAsync($"/api/messages/{ViewModel.MessageId}/view-once-viewed", new { });
-                // Delete local decrypted media file if cached
-                if (ViewModel.LocalMediaPath != null && File.Exists(ViewModel.LocalMediaPath))
-                    File.Delete(ViewModel.LocalMediaPath);
+                try
+                {
+                    await _apiClient.PostVoidAsync($"/api/messages/{ViewModel.MessageId}/view-once-viewed");
+                }
+                catch { /* best-effort server notification */ }
+                finally
+                {
+                    if (!string.IsNullOrEmpty(ViewModel.LocalMediaPath) && File.Exists(ViewModel.LocalMediaPath))
+                        File.Delete(ViewModel.LocalMediaPath);
+                }
             }
         }
 
