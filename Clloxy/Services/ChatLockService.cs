@@ -8,15 +8,21 @@ namespace Clloxy.Services
     {
         private const string LockedChatIdsKey = "locked_chat_ids";
         private bool _isUnlocked;
+        private readonly BiometricService _biometricService;
 
         public bool IsUnlocked => _isUnlocked;
 
+        public ChatLockService(BiometricService biometricService)
+        {
+            _biometricService = biometricService;
+        }
+
         public async Task<bool> UnlockAsync()
         {
-            // Use biometric authentication if available
             try
             {
-                _isUnlocked = true; // Placeholder: replace with biometric check
+                var authenticated = await _biometricService.AuthenticateAsync("Unlock Clloxy");
+                _isUnlocked = authenticated;
                 return _isUnlocked;
             }
             catch

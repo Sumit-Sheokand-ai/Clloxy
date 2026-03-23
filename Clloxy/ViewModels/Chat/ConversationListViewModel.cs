@@ -11,6 +11,7 @@ namespace Clloxy.ViewModels.Chat
     {
         private readonly IApiClient _apiClient;
         private readonly WebSocketService _wsService;
+        private readonly ChatLockService _chatLockService;
 
         [ObservableProperty]
         public partial bool IsConnected { get; set; } = true;
@@ -36,12 +37,16 @@ namespace Clloxy.ViewModels.Chat
         [ObservableProperty]
         public partial bool ShowArchived { get; set; }
 
+        [ObservableProperty]
+        public partial bool HasLockedChats { get; set; }
+
         private List<Conversation> _allConversations = new();
 
-        public ConversationListViewModel(IApiClient apiClient, WebSocketService wsService)
+        public ConversationListViewModel(IApiClient apiClient, WebSocketService wsService, ChatLockService chatLockService)
         {
             _apiClient = apiClient;
             _wsService = wsService;
+            _chatLockService = chatLockService;
             _wsService.ConnectionStatusChanged += connected =>
                 MainThread.BeginInvokeOnMainThread(() => IsConnected = connected);
         }
@@ -187,6 +192,14 @@ namespace Clloxy.ViewModels.Chat
         private async Task GoToNewChatAsync2()
         {
             await Shell.Current.GoToAsync("NewChat");
+        }
+
+        [RelayCommand]
+        private async Task UnlockChats()
+        {
+            var unlocked = await _chatLockService.UnlockAsync();
+            if (unlocked)
+                await Shell.Current.GoToAsync("LockedChats");
         }
 
         private class ConversationListResponse

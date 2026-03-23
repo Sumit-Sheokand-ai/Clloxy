@@ -240,6 +240,20 @@
             Margin="0,8,0,0"
             ZIndex="10" />
 
+        <!-- Locked Chats section -->
+        <Frame
+            Grid.Row="2"
+            Margin="14,8,14,0"
+            CornerRadius="12"
+            IsVisible="{Binding HasLockedChats}"
+            VerticalOptions="Start"
+            ZIndex="5">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="🔒 Locked Chats" FontAttributes="Bold" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="View" Command="{Binding UnlockChatsCommand}" />
+            </Grid>
+        </Frame>
+
         <!-- FAB: New Chat -->
         <Border
             Grid.Row="2"

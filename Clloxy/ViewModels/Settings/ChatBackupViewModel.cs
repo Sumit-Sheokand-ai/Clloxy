@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -22,6 +23,8 @@ namespace Clloxy.ViewModels.Settings
         [ObservableProperty] public partial string StatusMessage { get; set; } = string.Empty;
         [ObservableProperty] public partial string? LastBackupInfo { get; set; }
         [ObservableProperty] public partial bool VoiceTranscriptsEnabled { get; set; } = true;
+        [ObservableProperty] public partial bool E2eeBackupEnabled { get; set; }
+        [ObservableProperty] public partial string BackupKeyOption { get; set; } = "PASSWORD"; // PASSWORD | KEY64
 
         private const string BackupKeySecureKey = "backup.key";
 
@@ -190,6 +193,33 @@ namespace Clloxy.ViewModels.Settings
             {
                 IsRestoring = false;
             }
+        }
+
+        [RelayCommand]
+        private async Task EnableE2EEBackup()
+        {
+            if (BackupKeyOption == "PASSWORD")
+            {
+                var password = await Shell.Current.DisplayPromptAsync(
+                    "Set Backup Password", "This password protects your encrypted backup.", "Set");
+                if (string.IsNullOrEmpty(password)) return;
+                await _apiClient.PostVoidAsync("/api/backup/setup", new { method = "password", password });
+            }
+            else
+            {
+                var key = GenerateBase10Key(64);
+                await Shell.Current.DisplayAlert("Your Backup Key", key,
+                    "I've saved this key safely");
+                await _apiClient.PostVoidAsync("/api/backup/setup", new { method = "key64", key });
+            }
+            E2eeBackupEnabled = true;
+        }
+
+        private static string GenerateBase10Key(int digits)
+        {
+            var bytes = new byte[digits];
+            RandomNumberGenerator.Fill(bytes);
+            return string.Concat(bytes.Select(b => (b % 10).ToString()));
         }
 
         private class BackupInitResponse { public string? BackupId { get; set; } }
