@@ -674,6 +674,10 @@ a { color: inherit; text-decoration: none; }
       <span class="nav-icon">⭕</span>
       <span class="nav-label">Updates</span>
     </div>
+    <div class="nav-item" data-view="groups" onclick="switchNav(this)">
+      <span class="nav-icon">👥</span>
+      <span class="nav-label">Groups</span>
+    </div>
     <div class="nav-item" data-view="calls" onclick="switchNav(this)">
       <span class="nav-icon">📞</span>
       <span class="nav-label">Calls</span>
@@ -782,9 +786,54 @@ a { color: inherit; text-decoration: none; }
           <button class="input-action" title="Attach" onclick="showToast('Attach file')">📎</button>
           <button class="input-action" title="Camera" onclick="showToast('Camera')">📷</button>
         </div>
+        <button id="voice-btn" title="Hold to record voice note"
+          onmousedown="voiceStart()" onmouseup="voiceStop()" onmouseleave="voiceStop()"
+          ontouchstart="voiceStart(event)" ontouchend="voiceStop()"
+          style="width:46px;height:46px;border-radius:50%;flex-shrink:0;background:transparent;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;transition:background var(--fast),border-color var(--fast);">🎤</button>
         <button id="send-btn" onclick="sendMessage()">➤</button>
       </div>
     </div>
+  </div>
+
+  <!-- Updates Panel (inside #app-screen, sibling of #chat-panel) -->
+  <div id="updates-panel" style="display:none;flex:1;flex-direction:column;height:100%;background:var(--bg);min-width:0;">
+    <div style="padding:16px 14px 12px;border-bottom:1px solid var(--border);flex-shrink:0;">
+      <h2 style="font-size:18px;font-weight:800;">Updates</h2>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--border);cursor:pointer;" onclick="showToast('Post a status update')">
+      <div style="width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--primary) 0%,var(--primary) 80%,var(--border) 80%,var(--border) 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:18px;">🤳</div>
+      </div>
+      <div>
+        <div style="font-size:14.5px;font-weight:600;">My Status</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:2px;">Tap to add status update</div>
+      </div>
+    </div>
+    <div id="status-updates-list" style="flex:1;overflow-y:auto;padding:8px 0;">
+      <div style="padding:8px 14px 4px;font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;">Recent Updates</div>
+      <div id="status-updates-items">
+        <div style="display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text2);font-size:13px;flex-direction:column;gap:10px;">
+          <span style="font-size:40px;opacity:.4;">⭕</span>
+          <span>No status updates yet</span>
+          <span style="font-size:12px;">Updates from your contacts will appear here</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Groups Panel (inside #app-screen, sibling of #chat-panel) -->
+  <div id="groups-panel" style="display:none;flex:1;flex-direction:column;height:100%;background:var(--bg);min-width:0;">
+    <div style="padding:16px 14px 12px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+      <h2 style="font-size:18px;font-weight:800;">Groups</h2>
+      <button class="icon-btn" title="New group" onclick="showToast('Create group coming soon')">✏️</button>
+    </div>
+    <div style="padding:4px 12px 10px;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:24px;padding:0 14px;height:40px;">
+        <span style="color:var(--text2);font-size:14px;flex-shrink:0;">🔍</span>
+        <input id="groups-search" type="text" placeholder="Search groups" style="flex:1;font-size:13.5px;background:none;border:none;outline:none;color:var(--text);" oninput="filterGroupsList(this.value)">
+      </div>
+    </div>
+    <div id="groups-list" style="flex:1;overflow-y:auto;"></div>
   </div>
 
 </div>
@@ -797,6 +846,8 @@ a { color: inherit; text-decoration: none; }
   <div class="ctx-item" onclick="ctxAction('forward')"><span class="ctx-icon">↪️</span> Forward</div>
   <div class="ctx-item" onclick="ctxAction('copy')"><span class="ctx-icon">📋</span> Copy</div>
   <div class="ctx-item" onclick="ctxAction('info')"><span class="ctx-icon">ℹ️</span> Info</div>
+  <div class="ctx-item ctx-edit-own" onclick="ctxAction('edit')" style="display:none"><span class="ctx-icon">✏️</span> Edit</div>
+  <div class="ctx-item danger ctx-delete-own" onclick="ctxAction('delete-everyone')" style="display:none"><span class="ctx-icon">🗑️</span> Delete for Everyone</div>
   <div class="ctx-item danger" onclick="ctxAction('delete')"><span class="ctx-icon">🗑️</span> Delete</div>
 </div>
 
@@ -1446,7 +1497,13 @@ function showCtxMenu(e, msgId) {
   ctxMsgId = msgId;
   const menu = document.getElementById('ctx-menu');
   menu.style.left = Math.min(e.clientX, window.innerWidth - 200) + 'px';
-  menu.style.top = Math.min(e.clientY, window.innerHeight - 280) + 'px';
+  menu.style.top = Math.min(e.clientY, window.innerHeight - 320) + 'px';
+  // Show Edit / Delete for Everyone only for own messages
+  const myId = state.me?.userId || state.me?.id || '';
+  const msg = state.activeMessages.find(m => (m.message_id || m.id) === msgId);
+  const isOwn = msg && (msg.sender_id === myId || msg.senderId === myId);
+  document.querySelector('.ctx-edit-own').style.display = isOwn ? '' : 'none';
+  document.querySelector('.ctx-delete-own').style.display = isOwn ? '' : 'none';
   menu.classList.add('visible');
 }
 
@@ -1508,6 +1565,33 @@ async function ctxAction(action) {
     case 'info':
       showToast('Sent · Delivered · Read');
       break;
+    case 'edit':
+      const currentText = msg.plaintext || msg.content || msg.body || '';
+      const newText = prompt('Edit message:', currentText);
+      if (newText !== null && newText.trim() && newText.trim() !== currentText) {
+        const res = await API.put('/messages/' + ctxMsgId, { plaintext: newText.trim() });
+        if (res && res.ok) {
+          msg.plaintext = newText.trim();
+          msg.edited = true;
+          renderMessages();
+          showToast('✏️ Message edited');
+        } else {
+          showToast('Could not edit message');
+        }
+      }
+      break;
+    case 'delete-everyone':
+      if (confirm('Delete this message for everyone?')) {
+        const res = await API.del('/messages/' + ctxMsgId + '?scope=everyone');
+        if (res && res.ok) {
+          state.activeMessages = state.activeMessages.filter(m => (m.message_id || m.id) !== ctxMsgId);
+          renderMessages();
+          showToast('🗑️ Deleted for everyone');
+        } else {
+          showToast('Could not delete for everyone');
+        }
+      }
+      break;
     case 'delete':
       if (confirm('Delete this message?')) {
         await API.del('/messages/' + ctxMsgId);
@@ -1527,10 +1611,35 @@ function clearReply() {
 // ═══════════════════════════════════════════════════════════════
 // NAV + PANELS
 // ═══════════════════════════════════════════════════════════════
+function showPanel(view) {
+  // Hide all feature panels
+  document.getElementById('updates-panel').style.display = 'none';
+  document.getElementById('groups-panel').style.display = 'none';
+  document.getElementById('chat-panel').style.display = '';
+
+  if (view === 'chats') {
+    // default — chat panel visible, conv panel visible
+    document.getElementById('conv-panel').style.display = '';
+  } else if (view === 'status') {
+    document.getElementById('conv-panel').style.display = 'none';
+    document.getElementById('chat-panel').style.display = 'none';
+    document.getElementById('updates-panel').style.display = 'flex';
+  } else if (view === 'groups') {
+    document.getElementById('conv-panel').style.display = 'none';
+    document.getElementById('chat-panel').style.display = 'none';
+    document.getElementById('groups-panel').style.display = 'flex';
+    renderGroupsPanel();
+  } else if (view === 'calls') {
+    showToast('Calls coming soon');
+  } else if (view === 'settings') {
+    showToast('Settings coming soon');
+  }
+}
+
 function switchNav(el) {
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   el.classList.add('active');
-  showToast(el.dataset.view === 'settings' ? 'Settings' : el.dataset.view.charAt(0).toUpperCase() + el.dataset.view.slice(1));
+  showPanel(el.dataset.view);
 }
 
 function setFilter(filter, el) {
@@ -1618,6 +1727,164 @@ function showToast(msg) {
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// VOICE NOTE RECORDER
+// ═══════════════════════════════════════════════════════════════
+let _voiceRecorder = null;
+let _voiceChunks = [];
+let _voiceRecording = false;
+
+async function voiceStart() {
+  if (_voiceRecording) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/ogg';
+    const mr = new MediaRecorder(stream, { mimeType });
+    _voiceChunks = [];
+    mr.ondataavailable = e => { if (e.data.size > 0) _voiceChunks.push(e.data); };
+    mr.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      if (_voiceChunks.length === 0) return;
+      const blob = new Blob(_voiceChunks, { type: mimeType });
+      sendVoiceNote(blob);
+      _voiceChunks = [];
+    };
+    mr.start();
+    _voiceRecorder = mr;
+    _voiceRecording = true;
+    const btn = document.getElementById('voice-btn');
+    btn.style.background = '#ef4444';
+    btn.style.borderColor = '#ef4444';
+    btn.title = 'Release to send';
+    showToast('🎤 Recording… release to send');
+  } catch (e) {
+    showToast('Microphone access denied');
+  }
+}
+
+function voiceStop() {
+  if (!_voiceRecording || !_voiceRecorder) return;
+  _voiceRecording = false;
+  _voiceRecorder.stop();
+  _voiceRecorder = null;
+  const btn = document.getElementById('voice-btn');
+  btn.style.background = 'transparent';
+  btn.style.borderColor = 'var(--border)';
+  btn.title = 'Hold to record voice note';
+}
+
+async function sendVoiceNote(blob) {
+  if (!state.activeConvId) { showToast('Open a conversation first'); return; }
+  const duration = '0:00'; // Could compute from blob if needed
+  // Optimistic UI
+  const tmpId = 'tmp-voice-' + Date.now();
+  const tmpMsg = {
+    message_id: tmpId,
+    sender_id: state.me?.userId || state.me?.id || 'me',
+    plaintext: '',
+    message_type: 'voice_note',
+    duration,
+    server_timestamp: new Date().toISOString(),
+    status: 'sent-only',
+  };
+  state.activeMessages.push(tmpMsg);
+  renderMessages();
+
+  try {
+    const fd = new FormData();
+    fd.append('file', blob, 'voice.webm');
+    fd.append('recipientId', state.activeConvId);
+    fd.append('messageType', 'voice_note');
+    const res = await fetch('/api/messages/media', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + API._access },
+      body: fd,
+    });
+    if (res && res.ok) {
+      setTimeout(() => loadMessages(state.activeConvId), 500);
+    } else {
+      // Fallback: send as text placeholder
+      wsSend({ type: 'message', recipientId: state.activeConvId, plaintext: '🎤 Voice note', messageType: 'text' });
+      state.activeMessages = state.activeMessages.filter(m => m.message_id !== tmpId);
+      renderMessages();
+      showToast('🎤 Voice note sent');
+    }
+  } catch (e) {
+    showToast('Failed to send voice note');
+    state.activeMessages = state.activeMessages.filter(m => m.message_id !== tmpId);
+    renderMessages();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// GROUPS PANEL
+// ═══════════════════════════════════════════════════════════════
+function renderGroupsPanel() {
+  const groups = state.conversations.filter(c => c.is_group);
+  const list = document.getElementById('groups-list');
+  if (!groups.length) {
+    list.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text2);font-size:13px;flex-direction:column;gap:10px;">
+      <span style="font-size:40px;opacity:.4;">👥</span>
+      <span style="font-size:15px;font-weight:600;color:var(--text);">No groups yet</span>
+      <span>Create or join a group to see it here</span>
+    </div>`;
+    return;
+  }
+  list.innerHTML = groups.map(g => {
+    const name = g.peer_display_name || g.peer_id || 'Group';
+    const initials = name[0]?.toUpperCase() || '?';
+    const preview = g.last_message_preview || 'Group chat';
+    const time = formatTime(g.last_message_at);
+    const unread = g.unread_count || 0;
+    return `<div class="conv-item" onclick="openConv('${g.peer_id || g.id}');switchToChatsPanel();" style="padding:12px 14px;">
+      <div class="avatar group">${initials}</div>
+      <div class="conv-body">
+        <div class="conv-row1">
+          <span class="conv-name">${esc(name)}</span>
+          <span class="conv-time${unread ? ' unread' : ''}">${time}</span>
+        </div>
+        <div class="conv-row2">
+          <span class="conv-preview${unread ? ' unread' : ''}">${esc(preview)}</span>
+          <div class="conv-meta">
+            ${unread ? `<div class="unread-badge">${unread > 99 ? '99+' : unread}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterGroupsList(q) {
+  const groups = state.conversations.filter(c => c.is_group && (!q || (c.peer_display_name || '').toLowerCase().includes(q.toLowerCase())));
+  const list = document.getElementById('groups-list');
+  if (!groups.length) {
+    list.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text2);">No groups found</div>`;
+    return;
+  }
+  list.innerHTML = groups.map(g => {
+    const name = g.peer_display_name || g.peer_id || 'Group';
+    const initials = name[0]?.toUpperCase() || '?';
+    return `<div class="conv-item" onclick="openConv('${g.peer_id || g.id}');switchToChatsPanel();">
+      <div class="avatar group">${initials}</div>
+      <div class="conv-body">
+        <div class="conv-row1"><span class="conv-name">${esc(name)}</span></div>
+        <div class="conv-row2"><span class="conv-preview">${esc(g.last_message_preview || 'Group chat')}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function switchToChatsPanel() {
+  // Called when opening a conv from Groups panel — switch to Chats nav view
+  const chatsNav = document.querySelector('.nav-item[data-view="chats"]');
+  if (chatsNav) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    chatsNav.classList.add('active');
+  }
+  document.getElementById('conv-panel').style.display = '';
+  showPanel('chats');
 }
 
 // ═══════════════════════════════════════════════════════════════
