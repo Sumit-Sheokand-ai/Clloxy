@@ -54,6 +54,22 @@ namespace Clloxy.ViewModels.Chat
         }
 
         [RelayCommand]
+        private async Task ReactAsync(ChannelPost post)
+        {
+            if (string.IsNullOrEmpty(ChannelId) || string.IsNullOrEmpty(post.Id)) return;
+            try
+            {
+                await _apiClient.PostVoidAsync(
+                    $"/api/channels/{ChannelId}/posts/{post.Id}/reactions",
+                    new { emoji = "👍" });
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"[Channel] React error: {ex.Message}");
+            }
+        }
+
+        [RelayCommand]
         private async Task SendPostAsync()
         {
             if (string.IsNullOrWhiteSpace(DraftText)) return;
