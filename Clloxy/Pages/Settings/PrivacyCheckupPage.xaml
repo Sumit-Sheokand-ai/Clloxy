@@ -7,7 +7,8 @@
              Title="Privacy Checkup"
              BackgroundColor="{StaticResource Background}">
   <CarouselView ItemsSource="{Binding Steps}"
-                CurrentItem="{Binding CurrentStep}">
+                CurrentItem="{Binding CurrentStep}"
+                IsSwipeEnabled="False">
     <CarouselView.ItemTemplate>
       <DataTemplate x:DataType="vm:PrivacyStep">
         <StackLayout Padding="24" Spacing="16">

@@ -63,6 +63,8 @@ namespace Clloxy.ViewModels.Chat
                     _allConversations = response.Conversations;
                     ApplyFilter();
                 }
+                var lockedIds = await _chatLockService.GetLockedChatIdsAsync();
+                HasLockedChats = lockedIds.Count > 0;
             }
             catch (Exception ex)
             {

@@ -217,9 +217,15 @@ namespace Clloxy.ViewModels.Settings
 
         private static string GenerateBase10Key(int digits)
         {
-            var bytes = new byte[digits];
-            RandomNumberGenerator.Fill(bytes);
-            return string.Concat(bytes.Select(b => (b % 10).ToString()));
+            var sb = new System.Text.StringBuilder(digits);
+            var buf = new byte[1];
+            while (sb.Length < digits)
+            {
+                System.Security.Cryptography.RandomNumberGenerator.Fill(buf);
+                if (buf[0] < 250) // reject bytes 250-255 to avoid modulo bias
+                    sb.Append(buf[0] % 10);
+            }
+            return sb.ToString();
         }
 
         private class BackupInitResponse { public string? BackupId { get; set; } }
