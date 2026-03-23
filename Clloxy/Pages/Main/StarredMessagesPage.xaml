@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    xmlns:models="clr-namespace:Clloxy.Models"
+    x:Class="Clloxy.Pages.Main.StarredMessagesPage"
+    x:DataType="vm:StarredMessagesViewModel"
+    Title="Starred Messages"
+    BackgroundColor="{StaticResource Background}">
+
+    <CollectionView ItemsSource="{Binding StarredMessages}" SelectionMode="None">
+        <CollectionView.EmptyView>
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+                <Label Text="No starred messages" FontSize="17" FontFamily="OpenSansSemibold"
+                       TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
+                <Label Text="Long-press any message and tap Star to save it here."
+                       FontSize="13" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </CollectionView.EmptyView>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="models:ChatMessage">
+                <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource GlassBorder}"
+                        BackgroundColor="{StaticResource Surface}" Margin="14,6" Padding="14,10">
+                    <VerticalStackLayout Spacing="6">
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{Binding SenderName}" FontFamily="OpenSansSemibold"
+                                   FontSize="13" TextColor="{StaticResource Primary}" />
+                            <Label Text="{Binding Timestamp, StringFormat='{0:MMM d, HH:mm}'}"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <Label Text="{Binding DecryptedText}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

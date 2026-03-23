@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Settings"
+    x:Class="Clloxy.Pages.Settings.ChangePhonePage"
+    x:DataType="vm:ChangePhoneViewModel"
+    Title="Change Number"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="24,20">
+
+            <Label Text="🔄" FontSize="48" HorizontalOptions="Center" />
+
+            <Label Text="Change Your Number"
+                   FontFamily="OpenSansSemibold" FontSize="22"
+                   TextColor="{StaticResource TextPrimary}"
+                   HorizontalTextAlignment="Center" />
+
+            <Label Text="Your chats, groups and settings will be moved to your new number."
+                   FontSize="14" TextColor="{StaticResource TextSecondary}"
+                   HorizontalTextAlignment="Center" LineBreakMode="WordWrap" />
+
+            <!-- Step indicator -->
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                <Border StrokeShape="Ellipse" StrokeThickness="0"
+                        WidthRequest="32" HeightRequest="32"
+                        BackgroundColor="{StaticResource Primary}">
+                    <Label Text="1" TextColor="White" FontFamily="OpenSansSemibold"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <BoxView WidthRequest="40" HeightRequest="2" BackgroundColor="{StaticResource GlassBorder}"
+                         VerticalOptions="Center" />
+                <Border StrokeShape="Ellipse" StrokeThickness="0" WidthRequest="32" HeightRequest="32"
+                        BackgroundColor="{StaticResource Surface}">
+                    <Label Text="2" TextColor="{StaticResource TextSecondary}" FontFamily="OpenSansSemibold"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </HorizontalStackLayout>
+
+            <!-- Step 1: New number -->
+            <VerticalStackLayout IsVisible="{Binding IsStep1}" Spacing="12">
+                <Label Text="Enter your new phone number:"
+                       FontSize="14" TextColor="{StaticResource TextSecondary}" />
+                <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource InputBorder}"
+                        BackgroundColor="{StaticResource Surface}" Padding="16,0">
+                    <Entry
+                        Text="{Binding NewPhone}"
+                        Placeholder="+1 234 567 8900"
+                        Keyboard="Telephone"
+                        HeightRequest="48"
+                        PlaceholderColor="{StaticResource TextSecondary}" />
+                </Border>
+                <Button
+                    Text="Send Verification Code"
+                    Command="{Binding SendOtpCommand}"
+                    IsEnabled="{Binding IsNotLoading}"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="White"
+                    CornerRadius="24"
+                    HeightRequest="52"
+                    FontFamily="OpenSansSemibold" />
+            </VerticalStackLayout>
+
+            <!-- Step 2: OTP -->
+            <VerticalStackLayout IsVisible="{Binding IsStep2}" Spacing="12">
+                <Label Text="{Binding NewPhone, StringFormat='Enter the code sent to {0}:'}"
+                       FontSize="14" TextColor="{StaticResource TextSecondary}" />
+                <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource InputBorder}"
+                        BackgroundColor="{StaticResource Surface}" Padding="16,0">
+                    <Entry
+                        Text="{Binding OtpCode}"
+                        Placeholder="000000"
+                        Keyboard="Numeric"
+                        MaxLength="6"
+                        HeightRequest="48"
+                        HorizontalTextAlignment="Center"
+                        FontSize="22" FontFamily="OpenSansSemibold"
+                        PlaceholderColor="{StaticResource TextSecondary}" />
+                </Border>
+                <Button
+                    Text="Confirm Change"
+                    Command="{Binding ConfirmChangeCommand}"
+                    IsEnabled="{Binding IsNotLoading}"
+                    BackgroundColor="{StaticResource Primary}"
+                    TextColor="White"
+                    CornerRadius="24"
+                    HeightRequest="52"
+                    FontFamily="OpenSansSemibold" />
+            </VerticalStackLayout>
+
+            <ActivityIndicator
+                IsRunning="{Binding IsLoading}"
+                IsVisible="{Binding IsLoading}"
+                HorizontalOptions="Center" />
+
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="{StaticResource Error}"
+                   FontSize="13"
+                   HorizontalTextAlignment="Center"
+                   IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToBoolConverter}}" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Group"
+    xmlns:models="clr-namespace:Clloxy.Models"
+    xmlns:controls="clr-namespace:Clloxy.Controls"
+    x:Class="Clloxy.Pages.Group.GroupChatPage"
+    x:DataType="vm:GroupChatViewModel"
+    BackgroundColor="{StaticResource ChatBackground}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Info" Command="{Binding GroupInfoCommand}" IconImageSource="info.png" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto">
+
+        <!-- Encryption badge strip -->
+        <Border
+            Grid.Row="0"
+            BackgroundColor="{StaticResource Surface}"
+            StrokeThickness="0"
+            Padding="8,5">
+            <Label
+                Text="🔒  End-to-end encrypted"
+                TextColor="{StaticResource TextSecondary}"
+                FontSize="11"
+                HorizontalOptions="Center" />
+        </Border>
+
+        <!-- Connection status banner (Phase W) -->
+        <Border
+            Grid.Row="1"
+            BackgroundColor="#CC1A1A35"
+            StrokeThickness="0"
+            Padding="8,4"
+            IsVisible="{Binding IsConnected, Converter={StaticResource InvertedBoolConverter}}">
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                <ActivityIndicator IsRunning="True" Color="{StaticResource Primary}"
+                    WidthRequest="12" HeightRequest="12" VerticalOptions="Center" />
+                <Label Text="Connecting…" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- Pinned message banner (Phase G2) -->
+        <Border
+            Grid.Row="2"
+            IsVisible="{Binding PinnedMessage, Converter={StaticResource NullToBoolConverter}}"
+            BackgroundColor="{StaticResource SurfaceDark}"
+            StrokeThickness="0"
+            Padding="12,6">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label
+                    Grid.Column="0"
+                    Text="{Binding PinnedMessage.DecryptedText}"
+                    TextColor="{StaticResource TextSecondary}"
+                    FontSize="12"
+                    LineBreakMode="TailTruncation" />
+                <Button
+                    Grid.Column="1"
+                    Text="✕"
+                    BackgroundColor="Transparent"
+                    TextColor="{StaticResource TextSecondary}"
+                    FontSize="14"
+                    WidthRequest="32" HeightRequest="32"
+                    Command="{Binding DismissPinnedCommand}" />
+            </Grid>
+        </Border>
+
+        <!-- Messages -->
+        <CollectionView
+            Grid.Row="3"
+            x:Name="MessageList"
+            ItemsSource="{Binding Messages}"
+            ItemsUpdatingScrollMode="KeepLastItemInView"
+            Margin="8,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <Grid>
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer NumberOfTapsRequired="2"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupChatViewModel}}, Path=ShowContextMenuCommand}"
+                                CommandParameter="{Binding .}" />
+                            <SwipeGestureRecognizer Direction="Right"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupChatViewModel}}, Path=SetReplyCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <controls:MessageBubble />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Typing indicator -->
+        <Label
+            Grid.Row="4"
+            Text="{Binding TypingUsersText}"
+            IsVisible="{Binding IsPeerTyping}"
+            TextColor="{StaticResource TextSecondary}"
+            FontSize="12"
+            FontAttributes="Italic"
+            Margin="16,2,16,0" />
+
+        <!-- Input bar -->
+        <Grid
+            Grid.Row="5"
+            ColumnDefinitions="Auto,*,Auto"
+            Padding="8"
+            ColumnSpacing="8"
+            BackgroundColor="{StaticResource Surface}">
+            <Grid.Shadow>
+                <Shadow Brush="{StaticResource SurfaceDark}" Offset="0,-1" Opacity="1" Radius="0" />
+            </Grid.Shadow>
+
+            <!-- Voice note -->
+            <Button
+                Grid.Column="0"
+                Text="🎤"
+                FontSize="20"
+                BackgroundColor="Transparent"
+                Command="{Binding RecordVoiceCommand}"
+                WidthRequest="44" HeightRequest="44" />
+
+            <!-- Text input -->
+            <Border Grid.Column="1" StrokeShape="RoundRectangle 22" Stroke="{StaticResource SurfaceDark}" BackgroundColor="{StaticResource Surface}" Padding="0">
+                <Editor
+                    Text="{Binding DraftText}"
+                    Placeholder="Message"
+                    AutoSize="TextChanges"
+                    MaximumHeightRequest="120"
+                    Margin="14,8" />
+            </Border>
+
+            <!-- Send button -->
+            <Button
+                Grid.Column="2"
+                Text="➤"
+                FontSize="18"
+                Command="{Binding SendMessageCommand}"
+                WidthRequest="44" HeightRequest="44"
+                CornerRadius="22" />
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    x:Class="Clloxy.Pages.Main.CreateChannelPage"
+    x:DataType="vm:CreateChannelViewModel"
+    Title="Create Channel"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="16" Padding="16,24">
+
+            <Border StrokeShape="RoundRectangle 14" Stroke="{StaticResource InputBorder}"
+                    BackgroundColor="{StaticResource Surface}" Padding="16,12">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Channel name" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Entry Text="{Binding Name}" Placeholder="Enter channel name" MaxLength="100" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border StrokeShape="RoundRectangle 14" Stroke="{StaticResource InputBorder}"
+                    BackgroundColor="{StaticResource Surface}" Padding="16,12">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Description (optional)" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                    <Editor Text="{Binding Description}" Placeholder="What is this channel about?" MaxLength="500"
+                            AutoSize="TextChanges" MinimumHeightRequest="80" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Create Channel"
+                    Command="{Binding CreateCommand}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                    CornerRadius="12" FontFamily="OpenSansSemibold">
+                <Button.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Button.Background>
+            </Button>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
