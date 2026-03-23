@@ -80,4 +80,30 @@ public class SenderKeyTests
         Assert.Throws<CryptographicException>(() =>
             SenderKeyHelper.DecryptGroupMessage(wrongKey, payload));
     }
+
+    [Fact]
+    public void GroupMessage_TamperedIV_ThrowsCryptographicException()
+    {
+        var senderKey = Clloxy.Services.CryptoHelpers.GenerateAes256Key();
+        var plaintext = System.Text.Encoding.UTF8.GetBytes("iv tamper test");
+
+        var (payload, _) = SenderKeyHelper.EncryptGroupMessage(senderKey, plaintext);
+        payload[5] ^= 0xFF; // tamper IV region (bytes 0-15)
+
+        Assert.Throws<CryptographicException>(() =>
+            SenderKeyHelper.DecryptGroupMessage(senderKey, payload));
+    }
+
+    [Fact]
+    public void GroupMessage_TamperedMAC_ThrowsCryptographicException()
+    {
+        var senderKey = Clloxy.Services.CryptoHelpers.GenerateAes256Key();
+        var plaintext = System.Text.Encoding.UTF8.GetBytes("mac tamper test");
+
+        var (payload, _) = SenderKeyHelper.EncryptGroupMessage(senderKey, plaintext);
+        payload[^1] ^= 0xFF; // tamper last byte (MAC region)
+
+        Assert.Throws<CryptographicException>(() =>
+            SenderKeyHelper.DecryptGroupMessage(senderKey, payload));
+    }
 }

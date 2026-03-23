@@ -36,7 +36,8 @@ namespace Clloxy.Core
             aes.Padding = PaddingMode.PKCS7;
             aes.Key = cipherKey;
             aes.IV = iv;
-            var ciphertext = aes.CreateEncryptor().TransformFinalBlock(plaintext, 0, plaintext.Length);
+            using var encryptor = aes.CreateEncryptor();
+            var ciphertext = encryptor.TransformFinalBlock(plaintext, 0, plaintext.Length);
 
             // HMAC-SHA256 MAC over IV || ciphertext
             var mac = CryptoHelpers.HmacSha256(macKey, Concat(iv, ciphertext));
@@ -52,7 +53,7 @@ namespace Clloxy.Core
         public static (byte[] Plaintext, byte[] NextChainKey) DecryptGroupMessage(
             byte[] chainKey, byte[] payload)
         {
-            if (payload.Length < 16 + 32)
+            if (payload.Length < 16 + 16 + 32) // IV(16) + min AES block(16) + MAC(32)
                 throw new ArgumentException("Payload too short", nameof(payload));
 
             var iv = payload[..16];
@@ -76,7 +77,8 @@ namespace Clloxy.Core
             aes.Padding = PaddingMode.PKCS7;
             aes.Key = cipherKey;
             aes.IV = iv;
-            var plaintext = aes.CreateDecryptor().TransformFinalBlock(ciphertext, 0, ciphertext.Length);
+            using var decryptor = aes.CreateDecryptor();
+            var plaintext = decryptor.TransformFinalBlock(ciphertext, 0, ciphertext.Length);
 
             return (plaintext, nextCk);
         }
