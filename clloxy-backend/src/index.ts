@@ -37,6 +37,7 @@ import awayMessageRoutes from './routes/awaymessage.routes';
 import chatFolderRoutes from './routes/chatfolder.routes';
 import statusAudienceRoutes from './routes/statusaudience.routes';
 import { startScheduler, stopScheduler } from './services/scheduler.service';
+import catalogRouter from './routes/catalog.routes';
 
 // Initialize error tracking early so it catches startup errors
 initSentry();
@@ -158,6 +159,7 @@ app.use('/api/quick-replies', quickReplyRoutes);
 app.use('/api/away-message', awayMessageRoutes);
 app.use('/api/chat-folders', chatFolderRoutes);
 app.use('/api/status-audience', statusAudienceRoutes);
+app.use('/api/catalog', catalogRouter);
 
 // Enhanced health check — verifies DB and Redis connectivity
 app.get('/health', async (_req, res) => {

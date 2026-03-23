@@ -1,14 +1,40 @@
+using Clloxy.Services.Abstractions;
+
 namespace Clloxy.Pages.Main
 {
     public partial class MediaViewerPage : ContentPage
     {
         private double _currentScale = 1;
         private double _startScale = 1;
+        private readonly IApiClient _apiClient;
 
-        public MediaViewerPage(ViewModels.Chat.MediaViewerViewModel vm)
+        public ViewModels.Chat.MediaViewerViewModel? ViewModel =>
+            BindingContext as ViewModels.Chat.MediaViewerViewModel;
+
+        public MediaViewerPage(ViewModels.Chat.MediaViewerViewModel vm, IApiClient apiClient)
         {
             InitializeComponent();
             BindingContext = vm;
+            _apiClient = apiClient;
+        }
+
+        protected override async void OnAppearing()
+        {
+            base.OnAppearing();
+            if (ViewModel?.IsViewOnce == true && !ViewModel.AlreadyViewed)
+            {
+                ViewModel.AlreadyViewed = true;
+                try
+                {
+                    await _apiClient.PostVoidAsync($"/api/messages/{ViewModel.MessageId}/view-once-viewed");
+                }
+                catch { /* best-effort server notification */ }
+                finally
+                {
+                    if (!string.IsNullOrEmpty(ViewModel.LocalMediaPath) && File.Exists(ViewModel.LocalMediaPath))
+                        File.Delete(ViewModel.LocalMediaPath);
+                }
+            }
         }
 
         private void OnPinchUpdated(object? sender, PinchGestureUpdatedEventArgs e)

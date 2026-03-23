@@ -803,4 +803,36 @@ router.delete('/scheduled/:id', async (req, res) => {
   }
 });
 
+// ============================================================
+// View-once enforcement
+// ============================================================
+
+// POST /api/messages/:id/view-once-viewed
+// Called by recipient when they open a view-once media message.
+// Soft-deletes the message server-side so ciphertext is wiped.
+router.post('/:id/view-once-viewed', async (req, res) => {
+  try {
+    const userId = req.user!.sub;
+    const rows = await query<{ view_once: boolean; recipient_id: string }>(
+      `SELECT view_once, recipient_id FROM messages WHERE id = $1`,
+      [req.params.id],
+    );
+    if (!rows.length || !rows[0].view_once) {
+      res.status(400).json({ error: 'Not a view-once message' });
+      return;
+    }
+    if (rows[0].recipient_id !== userId) {
+      res.status(403).json({ error: 'Forbidden' });
+      return;
+    }
+    await execute(
+      `UPDATE messages SET deleted_at = NOW(), deleted_by = $1 WHERE id = $2`,
+      [userId, req.params.id],
+    );
+    res.json({ ok: true });
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 export default router;

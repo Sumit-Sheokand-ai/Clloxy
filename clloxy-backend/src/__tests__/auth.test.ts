@@ -31,7 +31,7 @@ import { query, execute } from '../db/connection';
 const mockQuery  = vi.mocked(query);
 const mockExecute = vi.mocked(execute);
 
-describe('POST /api/auth/register', () => {
+describe('POST /api/auth/otp/request', () => {
   let app: ReturnType<typeof buildApp>;
 
   beforeEach(() => {
@@ -40,23 +40,22 @@ describe('POST /api/auth/register', () => {
   });
 
   it('returns 400 when phone is missing', async () => {
-    const res = await request(app).post('/api/auth/register').send({});
+    const res = await request(app).post('/api/auth/otp/request').send({ purpose: 'REGISTER' });
     expect(res.status).toBe(400);
   });
 
   it('returns 400 when phone format is invalid', async () => {
-    const res = await request(app).post('/api/auth/register').send({ phone: 'not-a-phone' });
+    const res = await request(app).post('/api/auth/otp/request').send({ phone: 'not-a-phone', purpose: 'REGISTER' });
     expect(res.status).toBe(400);
   });
 
-  it('returns 409 when user already exists', async () => {
-    mockQuery.mockResolvedValueOnce([{ id: 'existing-user-id' }] as never);
-    const res = await request(app).post('/api/auth/register').send({ phone: '+11234567890' });
-    expect([409, 400, 200]).toContain(res.status);
+  it('returns 400 when purpose is missing', async () => {
+    const res = await request(app).post('/api/auth/otp/request').send({ phone: '+11234567890' });
+    expect(res.status).toBe(400);
   });
 });
 
-describe('POST /api/auth/login', () => {
+describe('POST /api/auth/otp/verify', () => {
   let app: ReturnType<typeof buildApp>;
 
   beforeEach(() => {
@@ -65,15 +64,20 @@ describe('POST /api/auth/login', () => {
   });
 
   it('returns 400 when phone is missing', async () => {
-    const res = await request(app).post('/api/auth/login').send({});
+    const res = await request(app).post('/api/auth/otp/verify').send({
+      code: '123456',
+      purpose: 'LOGIN',
+    });
     expect(res.status).toBe(400);
   });
 
-  it('returns 404 when user does not exist', async () => {
-    mockQuery.mockResolvedValueOnce([] as never);
-    const res = await request(app).post('/api/auth/login').send({ phone: '+19999999999' });
-    // Depending on implementation, may be 404 or trigger OTP flow
-    expect(res.status).toBeGreaterThanOrEqual(400);
+  it('returns 400 when purpose is invalid', async () => {
+    const res = await request(app).post('/api/auth/otp/verify').send({
+      phone: '+19999999999',
+      code: '123456',
+      purpose: 'INVALID',
+    });
+    expect(res.status).toBe(400);
   });
 });
 
@@ -106,8 +110,8 @@ describe('POST /api/auth/logout', () => {
     vi.clearAllMocks();
   });
 
-  it('returns 401 without Authorization header', async () => {
+  it('returns 400 without refreshToken body', async () => {
     const res = await request(app).post('/api/auth/logout');
-    expect(res.status).toBe(401);
+    expect(res.status).toBe(400);
   });
 });

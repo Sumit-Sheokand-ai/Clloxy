@@ -11,6 +11,23 @@
     <ScrollView>
         <VerticalStackLayout Spacing="24" Padding="16,24">
 
+            <!-- Voice Transcripts toggle -->
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Padding="16">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Voice Transcripts" FontSize="17" FontFamily="OpenSansSemibold"
+                               TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding VoiceTranscriptsEnabled}"
+                                OnColor="{StaticResource Primary}"
+                                VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="Transcripts are generated on-device. Clloxy cannot read your voice messages."
+                           FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </VerticalStackLayout>
+            </Border>
+
             <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
                     BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Padding="16">
                 <VerticalStackLayout Spacing="8">

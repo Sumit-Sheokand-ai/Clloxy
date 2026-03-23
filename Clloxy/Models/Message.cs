@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace Clloxy.Models
 {
     public enum MessageType
@@ -24,7 +26,7 @@ namespace Clloxy.Models
         Failed
     }
 
-    public class ChatMessage
+    public class ChatMessage : ObservableObject
     {
         public string Id { get; set; } = string.Empty;
         public string ConversationId { get; set; } = string.Empty;
@@ -87,6 +89,26 @@ namespace Clloxy.Models
 
         // Sticker
         public string? StickerUrl { get; set; }
+
+        // Delete for everyone
+        public bool IsDeletedForEveryone { get; set; }
+
+        // On-device translation result
+        private string? _translatedText;
+        public string? TranslatedText
+        {
+            get => _translatedText;
+            set => SetProperty(ref _translatedText, value);
+        }
+
+        // Transcription (voice note on-device STT)
+        private string? _transcript;
+        public string? Transcript
+        {
+            get => _transcript;
+            set => SetProperty(ref _transcript, value);
+        }
+        public string? LocalMediaPath { get; set; }
     }
 
     public class PollOption
@@ -161,6 +183,7 @@ namespace Clloxy.Models
         public string? AvatarUrl { get; set; }
         public string Role { get; set; } = "MEMBER";
         public bool IsAdmin => Role == "ADMIN";
+        public string? Tag { get; set; }
     }
 
     public class StickerPack

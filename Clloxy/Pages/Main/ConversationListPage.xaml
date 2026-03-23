@@ -98,6 +98,19 @@
                 ItemsSource="{Binding Conversations}"
                 SelectionMode="None">
 
+                <!-- Locked Chats banner — placed as header so it scrolls with the list -->
+                <CollectionView.Header>
+                    <Frame
+                        Margin="14,8,14,4"
+                        CornerRadius="12"
+                        IsVisible="{Binding HasLockedChats}">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="🔒 Locked Chats" FontAttributes="Bold" VerticalOptions="Center" />
+                            <Button Grid.Column="1" Text="View" Command="{Binding UnlockChatsCommand}" />
+                        </Grid>
+                    </Frame>
+                </CollectionView.Header>
+
                 <CollectionView.EmptyView>
                     <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="16" Padding="48,0">
                         <Label Text="💬" FontSize="56" HorizontalOptions="Center" Opacity="0.25" />
