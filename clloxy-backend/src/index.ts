@@ -1,5 +1,6 @@
 import express from 'express';
 import { createServer } from 'http';
+import path from 'path';
 import helmet from 'helmet';
 import cors from 'cors';
 import pinoHttp from 'pino-http';
@@ -99,64 +100,13 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use(globalRateLimiter);
 
-// Root — API status dashboard (dev preview)
-app.get('/', (_req, res) => {
-  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'");
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.send(`<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clloxy API</title>
-<style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#0a0a0a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
-  .card{background:#111;border:1px solid #1e1e1e;border-radius:16px;padding:40px;max-width:520px;width:100%}
-  .logo{font-size:28px;font-weight:800;background:linear-gradient(135deg,#1a73e8,#42a5f5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
-  .sub{color:#555;font-size:13px;margin-bottom:32px}
-  .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,200,150,0.1);border:1px solid rgba(0,200,150,0.25);color:#00c896;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;margin-bottom:28px}
-  .dot{width:7px;height:7px;border-radius:50%;background:#00c896;animation:pulse 2s infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-  .section-title{color:#444;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px}
-  .routes{list-style:none;display:flex;flex-direction:column;gap:6px;margin-bottom:28px}
-  .routes li{display:flex;align-items:center;gap:8px}
-  .method{font-size:11px;font-weight:700;color:#1a73e8;background:rgba(26,115,232,0.12);padding:2px 7px;border-radius:4px;min-width:40px;text-align:center}
-  .path{color:#aaa;font-size:13px;font-family:'SF Mono',Consolas,monospace}
-  .divider{border:none;border-top:1px solid #1e1e1e;margin:24px 0}
-  .info{display:flex;justify-content:space-between;align-items:center}
-  .info span{color:#555;font-size:12px}
-  .health-link{color:#1a73e8;font-size:12px;text-decoration:none;padding:5px 12px;border:1px solid rgba(26,115,232,0.3);border-radius:6px}
-  .health-link:hover{background:rgba(26,115,232,0.08)}
-</style>
-</head>
-<body>
-<div class="card">
-  <div class="logo">Clloxy</div>
-  <div class="sub">Secure Messaging Backend</div>
-  <div class="badge"><span class="dot"></span> Server Running</div>
-  <div class="section-title">API Routes</div>
-  <ul class="routes">
-    <li><span class="method">POST</span><span class="path">/api/auth/*</span></li>
-    <li><span class="method">ANY</span><span class="path">/api/messages/*</span></li>
-    <li><span class="method">ANY</span><span class="path">/api/groups/*</span></li>
-    <li><span class="method">ANY</span><span class="path">/api/users/*</span></li>
-    <li><span class="method">ANY</span><span class="path">/api/media/*</span></li>
-    <li><span class="method">ANY</span><span class="path">/api/calls/*</span></li>
-    <li><span class="method">ANY</span><span class="path">/api/status/*</span></li>
-    <li><span class="method">ANY</span><span class="path">/api/channels/*</span></li>
-    <li><span class="method">ANY</span><span class="path">/api/communities/*</span></li>
-    <li><span class="method">WS</span><span class="path">/api/ws/ticket → WebSocket</span></li>
-  </ul>
-  <hr class="divider">
-  <div class="info">
-    <span>PORT ${env.PORT} &nbsp;·&nbsp; ${env.NODE_ENV}</span>
-    <a class="health-link" href="/health">Health check →</a>
-  </div>
-</div>
-</body>
-</html>`);
-});
+// Serve the Clloxy web app UI — relaxed CSP for the SPA only
+app.use(express.static(path.join(__dirname, '..', 'public'), {
+  setHeaders(res) {
+    res.setHeader('Content-Security-Policy',
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'");
+  }
+}));
 
 // Routes
 app.use('/api/auth', authRoutes);
