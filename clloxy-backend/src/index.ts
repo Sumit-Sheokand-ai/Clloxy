@@ -1,6 +1,7 @@
 import express from 'express';
 import { createServer } from 'http';
 import path from 'path';
+import fs from 'fs';
 import helmet from 'helmet';
 import cors from 'cors';
 import pinoHttp from 'pino-http';
@@ -104,13 +105,35 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use(globalRateLimiter);
 
-// Serve the Clloxy web app UI — relaxed CSP for the SPA only
-app.use(express.static(path.join(__dirname, '..', 'public'), {
+// Serve the Clloxy web app UI — probe multiple paths to handle monorepo layouts
+const publicDirCandidates = [
+  path.join(__dirname, '..', 'public'),                          // dist/../public  (standard)
+  path.join(__dirname, '..', '..', 'public'),                    // dist/../../public
+  path.join(process.cwd(), 'public'),                            // cwd/public
+  path.join(process.cwd(), 'clloxy-backend', 'public'),         // monorepo root
+];
+const publicDir = publicDirCandidates.find(p => fs.existsSync(path.join(p, 'index.html')))
+  ?? path.join(__dirname, '..', 'public');
+logger.info({ publicDir }, 'Serving static files from');
+
+app.use(express.static(publicDir, {
   setHeaders(res) {
     res.setHeader('Content-Security-Policy',
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'");
-  }
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' wss:");
+  },
 }));
+
+// SPA fallback — serve index.html for any non-API, non-asset GET
+app.get('/', (_req, res) => {
+  const indexPath = path.join(publicDir, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    res.setHeader('Content-Security-Policy',
+      "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' wss:");
+    res.sendFile(indexPath);
+  } else {
+    res.status(503).json({ error: 'Web UI not available', publicDir });
+  }
+});
 
 // Routes
 app.use('/api/auth', authRoutes);

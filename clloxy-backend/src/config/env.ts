@@ -48,6 +48,9 @@ const envSchema = z.object({
   LOG_LEVEL: z.string().default('info'),
   // DB SSL
   DB_SSL_CA: z.string().optional(), // Supabase root CA PEM
+  // LiveKit (group calls)
+  LIVEKIT_API_KEY: z.string().optional(),
+  LIVEKIT_API_SECRET: z.string().optional(),
   // Sentry
   SENTRY_DSN: z.string().optional(),
 });
