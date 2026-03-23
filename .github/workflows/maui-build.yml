@@ -41,27 +41,6 @@ jobs:
             /p:AndroidSigningKeyAlias="" \
             /p:AndroidSigningKeyPass=""
 
-  build-ios:
-    name: Build iOS (Release, no IPA)
-    runs-on: macos-latest
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Install MAUI workloads
-        run: dotnet workload install maui
-
-      - name: Build iOS (Release, no IPA)
-        working-directory: Clloxy
-        run: |
-          dotnet build Clloxy.csproj \
-            -f net10.0-ios \
-            -c Release \
-            /p:BuildIpa=false \
-            /p:_RequireCodeSigning=false
+  # iOS build disabled: .NET 10 iOS SDK (26.2) requires Xcode 26.2 which is not
+  # yet available on GitHub Actions runners (current: Xcode 16.x). Re-enable
+  # once macos-latest includes Xcode 26.
