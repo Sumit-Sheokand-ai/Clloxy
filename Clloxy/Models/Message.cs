@@ -1,3 +1,5 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
 namespace Clloxy.Models
 {
     public enum MessageType
@@ -24,7 +26,7 @@ namespace Clloxy.Models
         Failed
     }
 
-    public class ChatMessage
+    public class ChatMessage : ObservableObject
     {
         public string Id { get; set; } = string.Empty;
         public string ConversationId { get; set; } = string.Empty;
@@ -92,10 +94,20 @@ namespace Clloxy.Models
         public bool IsDeletedForEveryone { get; set; }
 
         // On-device translation result
-        public string? TranslatedText { get; set; }
+        private string? _translatedText;
+        public string? TranslatedText
+        {
+            get => _translatedText;
+            set => SetProperty(ref _translatedText, value);
+        }
 
         // Transcription (voice note on-device STT)
-        public string? Transcript { get; set; }
+        private string? _transcript;
+        public string? Transcript
+        {
+            get => _transcript;
+            set => SetProperty(ref _transcript, value);
+        }
         public string? LocalMediaPath { get; set; }
     }
 

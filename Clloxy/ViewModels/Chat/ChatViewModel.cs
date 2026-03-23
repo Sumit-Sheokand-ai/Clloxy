@@ -22,6 +22,7 @@ namespace Clloxy.ViewModels.Chat
         private readonly IApiClient _apiClient;
         private readonly MediaEncryptionService _mediaEncryption;
         private readonly ITranscriptionService _transcriptionService;
+        private readonly ITranslationService _translationService;
 
         [ObservableProperty]
         public partial string PeerId { get; set; }
@@ -74,7 +75,8 @@ namespace Clloxy.ViewModels.Chat
             DeviceRegistrationService deviceRegService,
             IApiClient apiClient,
             MediaEncryptionService mediaEncryption,
-            ITranscriptionService transcriptionService)
+            ITranscriptionService transcriptionService,
+            ITranslationService translationService)
         {
             _messagingService = messagingService;
             _messageRepo = messageRepo;
@@ -84,6 +86,7 @@ namespace Clloxy.ViewModels.Chat
             _apiClient = apiClient;
             _mediaEncryption = mediaEncryption;
             _transcriptionService = transcriptionService;
+            _translationService = translationService;
 
             PeerId = string.Empty;
             PeerName = string.Empty;
@@ -623,8 +626,8 @@ namespace Clloxy.ViewModels.Chat
 
         public async Task TranslateMessageAsync(ChatMessage message)
         {
-            // Stub — on-device translation to be implemented in a future task
-            await Task.CompletedTask;
+            var translated = await _translationService.TranslateAsync(message.DecryptedText ?? string.Empty, "en");
+            message.TranslatedText = translated ?? "Translation unavailable";
         }
 
         public async Task TranscribeMessageAsync(ChatMessage message)
