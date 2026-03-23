@@ -1,6 +1,7 @@
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using Plugin.Fingerprint;
+using Clloxy.Services;
 using LinkUp.Services;
 using LinkUp.Services.Abstractions;
 using LinkUp.Database;
@@ -58,6 +59,8 @@ namespace LinkUp
             builder.Services.AddSingleton<ContactSyncService>();
             builder.Services.AddSingleton<AudioPlayerService>(); // needs MediaEncryptionService (auto-resolved)
             builder.Services.AddSingleton<InAppNotificationService>();
+            builder.Services.AddSingleton<ITranslationService, TranslationService>();
+            builder.Services.AddSingleton<Clloxy.Services.ITranscriptionService, Clloxy.Services.TranscriptionService>();
 
             // ViewModels (transient — each page gets a fresh instance)
             builder.Services.AddTransient<PhoneEntryViewModel>();

@@ -244,4 +244,13 @@ namespace Clloxy.Converters
         public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
             => throw new NotImplementedException();
     }
+
+    /// <summary>Returns true if value is a non-empty string or a non-null object (for transcript label visibility).</summary>
+    public class IsNotNullConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is string s ? s.Length > 0 : value is not null;
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
 }

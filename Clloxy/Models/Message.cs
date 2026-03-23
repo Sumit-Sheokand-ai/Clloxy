@@ -90,6 +90,13 @@ namespace Clloxy.Models
 
         // Delete for everyone
         public bool IsDeletedForEveryone { get; set; }
+
+        // On-device translation result
+        public string? TranslatedText { get; set; }
+
+        // Transcription (voice note on-device STT)
+        public string? Transcript { get; set; }
+        public string? LocalMediaPath { get; set; }
     }
 
     public class PollOption

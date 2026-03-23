@@ -73,6 +73,12 @@
                         FontSize="15"
                         IsVisible="{Binding Type, Converter={StaticResource MessageTypeToTextVisibleConverter}}" />
 
+                    <!-- Translated text (shown when translation is available) -->
+                    <Label Text="{Binding TranslatedText}"
+                           IsVisible="{Binding TranslatedText, Converter={StaticResource IsNotNullConverter}}"
+                           FontSize="13" FontAttributes="Italic"
+                           TextColor="{AppThemeBinding Light=#555, Dark=#AAA}"/>
+
                     <!-- Image content -->
                     <Image
                         Source="{Binding MediaUrl}"
@@ -253,6 +259,12 @@
                         TextColor="White"
                         FontSize="15"
                         IsVisible="{Binding Type, Converter={StaticResource MessageTypeToTextVisibleConverter}}" />
+
+                    <!-- Translated text (shown when translation is available) -->
+                    <Label Text="{Binding TranslatedText}"
+                           IsVisible="{Binding TranslatedText, Converter={StaticResource IsNotNullConverter}}"
+                           FontSize="13" FontAttributes="Italic"
+                           TextColor="{AppThemeBinding Light=#555, Dark=#AAA}"/>
 
                     <!-- Image -->
                     <Image
