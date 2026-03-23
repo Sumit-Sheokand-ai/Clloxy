@@ -201,6 +201,10 @@ namespace LinkUp
             // Sprint Z — Onboarding
             builder.Services.AddTransient<Pages.Auth.OnboardingPage>();
 
+            // Updates tab (Status + Channels combined)
+            builder.Services.AddTransient<Clloxy.ViewModels.Chat.UpdatesViewModel>();
+            builder.Services.AddTransient<Clloxy.Pages.Main.UpdatesPage>();
+
             // Phase 11 — WhatsApp feature parity (ViewModels)
             builder.Services.AddTransient<ViewModels.Chat.KeptMessagesViewModel>();
             builder.Services.AddTransient<ViewModels.Channel.StarredChannelUpdatesViewModel>();

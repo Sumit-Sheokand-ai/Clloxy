@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    xmlns:models="clr-namespace:Clloxy.Models"
+    x:Class="Clloxy.Pages.Main.UpdatesPage"
+    x:DataType="vm:UpdatesViewModel"
+    Title="Updates"
+    BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Tab selector: Status / Channels -->
+        <HorizontalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="0" Margin="0,8">
+            <Border StrokeShape="RoundRectangle 10 0 0 10" Padding="24,8"
+                    BackgroundColor="{Binding IsStatusTabVisible, Converter={StaticResource BoolToSurface2Converter}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectTabCommand}" CommandParameter="0" />
+                </Border.GestureRecognizers>
+                <Label Text="Status" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+            </Border>
+            <Border StrokeShape="RoundRectangle 0 10 10 0" Padding="24,8"
+                    BackgroundColor="{Binding IsChannelsTabVisible, Converter={StaticResource BoolToSurface2Converter}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding SelectTabCommand}" CommandParameter="1" />
+                </Border.GestureRecognizers>
+                <Label Text="Channels" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+            </Border>
+        </HorizontalStackLayout>
+
+        <!-- Status tab -->
+        <Grid Grid.Row="1" IsVisible="{Binding IsStatusTabVisible}">
+            <Grid RowDefinitions="Auto,*">
+                <!-- My Status button -->
+                <Button Grid.Row="0"
+                        Text="+ My Status"
+                        HorizontalOptions="Start"
+                        Margin="12,8"
+                        BackgroundColor="{StaticResource Surface2}"
+                        TextColor="{StaticResource Primary}"
+                        CornerRadius="20"
+                        Padding="16,8"
+                        Command="{Binding ComposeStatusCommand}" />
+
+                <CollectionView Grid.Row="1" ItemsSource="{Binding StatusUpdates}" SelectionMode="None">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+                            <Label Text="No recent status updates" FontSize="15"
+                                   TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="models:UserStatus">
+                            <Grid ColumnDefinitions="68,*" Padding="12,10">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:UpdatesViewModel}}, Path=ViewStatusCommand}"
+                                        CommandParameter="{Binding UserId}" />
+                                </Grid.GestureRecognizers>
+                                <!-- Avatar with unseen ring -->
+                                <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="2"
+                                        Stroke="{Binding IsViewedByMe, Converter={StaticResource BoolToColorConverter}}"
+                                        WidthRequest="52" HeightRequest="52">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#3A3480" Offset="0.0" />
+                                            <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Label Text="{Binding UserName, Converter={StaticResource InitialsConverter}}"
+                                           TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="10,0" Spacing="3">
+                                    <Label Text="{Binding UserName}" FontSize="15" FontFamily="OpenSansSemibold"
+                                           TextColor="{StaticResource TextPrimary}" />
+                                    <Label Text="{Binding Caption}" TextColor="{StaticResource TextSecondary}"
+                                           FontSize="12" MaxLines="1" LineBreakMode="TailTruncation" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Grid>
+        </Grid>
+
+        <!-- Channels tab -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding FollowedChannels}"
+                        IsVisible="{Binding IsChannelsTabVisible}"
+                        SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+                    <Label Text="No channels followed yet" FontSize="15"
+                           TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChannelSummaryDto">
+                    <Grid ColumnDefinitions="60,*,Auto" Padding="16,10">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:UpdatesViewModel}}, Path=OpenChannelCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
+                                WidthRequest="46" HeightRequest="46">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#3A3480" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="{Binding Name, Converter={StaticResource InitialsConverter}}"
+                                   TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="3">
+                            <Label Text="{Binding Name}" FontSize="15" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding LatestPostPreview}" FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}"
+                                   MaxLines="1" LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <!-- Unread badge -->
+                        <Border Grid.Column="2" StrokeShape="RoundRectangle 10"
+                                BackgroundColor="{StaticResource Primary}"
+                                Padding="6,2" VerticalOptions="Center"
+                                IsVisible="{Binding UnreadCount, Converter={StaticResource GreaterThanZeroConverter}}">
+                            <Label Text="{Binding UnreadCount}" FontSize="11"
+                                   TextColor="White" FontFamily="OpenSansSemibold" />
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Loading overlay -->
+        <ActivityIndicator Grid.Row="1" IsRunning="{Binding IsLoading}" IsVisible="{Binding IsLoading}"
+                           Color="{StaticResource Primary}" HorizontalOptions="Center" VerticalOptions="Center" />
+    </Grid>
+</ContentPage>

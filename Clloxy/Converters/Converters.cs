@@ -209,6 +209,15 @@ namespace Clloxy.Converters
             => throw new NotImplementedException();
     }
 
+    /// <summary>Returns Surface2 color when true, Surface color when false (for active tab backgrounds).</summary>
+    public class BoolToSurface2Converter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is true ? Color.FromArgb("#16162A") : Color.FromArgb("#0F0F17");
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
     /// <summary>MessageStatus → tick color: Read = Primary teal, others = TextSecondary grey.</summary>
     public class MessageStatusToColorConverter : IValueConverter
     {
