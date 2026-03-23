@@ -8,10 +8,20 @@ namespace Clloxy.Core
     /// Extracted from SignalProtocolService for unit testability.
     /// No I/O, no storage — all state is passed as parameters.
     /// </summary>
+    /// <remarks>
+    /// Only the symmetric KDF chain (inner ratchet) is implemented here for unit testability.
+    /// The DH ratchet (outer ratchet providing break-in recovery) is implemented in
+    /// <see cref="Clloxy.Services.SignalProtocolService"/> which has session state and storage.
+    /// </remarks>
     public static class X3DHHelper
     {
         private static readonly byte[] InfoX3DH = Encoding.UTF8.GetBytes("LinkUp X3DH v1");
         private static readonly byte[] InfoRatchet = Encoding.UTF8.GetBytes("LinkUp Ratchet");
+
+        /// <summary>
+        /// HKDF salt per Signal X3DH spec section 2.2: 32 bytes of 0xFF for X25519.
+        /// </summary>
+        private static readonly byte[] X3DHSalt = Enumerable.Repeat((byte)0xFF, 32).ToArray();
 
         /// <summary>
         /// Alice (sender) side of X3DH. Returns (masterSecret[0..31], ephemeralPublicKey).
@@ -41,7 +51,7 @@ namespace Clloxy.Core
                 concat = Concat(dh1, dh2, dh3);
             }
 
-            var masterSecret = SignalCrypto.HkdfSha256(concat, new byte[32], InfoX3DH, 32);
+            var masterSecret = SignalCrypto.HkdfSha256(concat, X3DHSalt, InfoX3DH, 32);
             return (masterSecret, ek.PublicKey);
         }
 
@@ -71,7 +81,7 @@ namespace Clloxy.Core
                 concat = Concat(dh1, dh2, dh3);
             }
 
-            return SignalCrypto.HkdfSha256(concat, new byte[32], InfoX3DH, 32);
+            return SignalCrypto.HkdfSha256(concat, X3DHSalt, InfoX3DH, 32);
         }
 
         /// <summary>

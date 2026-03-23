@@ -98,4 +98,23 @@ public class X3DHTests
         Assert.Equal(msg2, pt2);
         Assert.Equal(ck2, rck2); // receiver and sender end on same chain key
     }
+
+    [Fact]
+    public void X3DH_WithOPK_ProducesDifferentSecretThanWithoutOPK()
+    {
+        var aliceId = Clloxy.Core.SignalCrypto.GenerateX25519KeyPair();
+        var bobId = Clloxy.Core.SignalCrypto.GenerateX25519KeyPair();
+        var bobSpk = Clloxy.Core.SignalCrypto.GenerateX25519KeyPair();
+        var bobOpk = Clloxy.Core.SignalCrypto.GenerateX25519KeyPair();
+
+        // Without OPK (alice uses a fresh ephemeral each time — need separate calls)
+        var (masterNoOpk, _) = X3DHHelper.X3DHInitiate(
+            aliceId.PrivateKey, bobId.PublicKey, bobSpk.PublicKey);
+
+        // With OPK (same identity keys, adds OPK into the key material)
+        var (masterWithOpk, __) = X3DHHelper.X3DHInitiate(
+            aliceId.PrivateKey, bobId.PublicKey, bobSpk.PublicKey, bobOpk.PublicKey);
+
+        Assert.NotEqual(masterNoOpk, masterWithOpk);
+    }
 }
