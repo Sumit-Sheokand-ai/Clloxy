@@ -286,4 +286,41 @@ router.delete('/:id', async (req, res) => {
   }
 });
 
+// POST /api/devices/:deviceId/history-bundle
+router.post('/:deviceId/history-bundle', async (req, res) => {
+  const schema = z.object({
+    encryptedBundleKey: z.string().min(1),
+    bundleUrl: z.string().url(),
+  });
+
+  const parsed = schema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid body', details: parsed.error.format() });
+    return;
+  }
+
+  try {
+    const { execute } = await import('../db/connection');
+    await execute(
+      `INSERT INTO device_history_bundles (device_id, encrypted_key, bundle_url, expires_at)
+       VALUES ($1, $2, $3, $4)`,
+      [
+        req.params['deviceId'],
+        Buffer.from(parsed.data.encryptedBundleKey, 'base64'),
+        parsed.data.bundleUrl,
+        new Date(Date.now() + 24 * 60 * 60 * 1000),
+      ],
+    );
+    res.json({ ok: true });
+  } catch (err: any) {
+    // Table doesn't exist yet (relation not found)
+    if (err?.code === '42P01') {
+      res.status(501).json({ error: 'History bundle storage not yet configured' });
+      return;
+    }
+    logger.error({ err }, 'history-bundle error');
+    res.status(500).json({ error: 'Internal error' });
+  }
+});
+
 export default router;
