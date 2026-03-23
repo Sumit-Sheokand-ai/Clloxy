@@ -54,8 +54,8 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Install MAUI workload (iOS)
-        run: dotnet workload install maui-ios
+      - name: Install MAUI workloads (iOS + Android)
+        run: dotnet workload install maui-ios maui-android
 
       - name: Build iOS (Release, no IPA)
         working-directory: Clloxy
