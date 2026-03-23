@@ -25,6 +25,8 @@ namespace Clloxy.Services
         /// <summary>Decrypts AES-256-GCM output produced by AesGcmEncrypt.</summary>
         public static byte[] AesGcmDecrypt(byte[] combined, byte[] key)
         {
+            if (combined.Length < 28)
+                throw new ArgumentException("Combined buffer too short (min 28 bytes: 12 nonce + 0 ciphertext + 16 tag)", nameof(combined));
             using var aes = new AesGcm(key, tagSizeInBytes: 16);
             var nonce = combined[..12];
             var tag = combined[^16..];
@@ -37,9 +39,9 @@ namespace Clloxy.Services
         /// <summary>HKDF-SHA256: extract (zero-salt) then expand. Returns 32 bytes.</summary>
         public static byte[] HkdfSha256(byte[] ikm, string info)
         {
-            var prk = HMACSHA256.HashData(new byte[32], ikm); // extract step
+            var prk = HMACSHA256.HashData(new byte[32], ikm); // extract with zero-salt (RFC 5869)
             var infoBytes = Encoding.UTF8.GetBytes(info + '\x01'); // T(1)
-            return HMACSHA256.HashData(prk, infoBytes)[..32];
+            return HMACSHA256.HashData(prk, infoBytes); // always 32 bytes
         }
 
         public static byte[] HmacSha256(byte[] key, byte[] data) =>

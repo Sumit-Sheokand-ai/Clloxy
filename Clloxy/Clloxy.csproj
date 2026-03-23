@@ -84,4 +84,8 @@
         <PackageReference Include="BouncyCastle.Cryptography" Version="2.4.0" />
     </ItemGroup>
 
+    <ItemGroup>
+        <ProjectReference Include="..\Clloxy.Core\Clloxy.Core.csproj" />
+    </ItemGroup>
+
 </Project>

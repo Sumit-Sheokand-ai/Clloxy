@@ -20,4 +20,8 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Clloxy.Core\Clloxy.Core.csproj" />
+  </ItemGroup>
+
 </Project>
