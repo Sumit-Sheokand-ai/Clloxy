@@ -938,6 +938,46 @@ router.delete('/:id/message-queue/:queueId', async (req, res) => {
   }
 });
 
+// POST /api/groups/:id/members/:userId/history-bundle
+// Admin sends recent encrypted messages to a newly joined member
+router.post('/:id/members/:userId/history-bundle', authenticate, async (req, res) => {
+  try {
+    const { id: groupId, userId: newMemberId } = req.params;
+    const count = Math.min(parseInt(req.query.count as string) || 25, 100);
+
+    // Admin/moderator check
+    const membership = await query<{ role: string }>(
+      `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [groupId, req.user!.sub],
+    );
+    if (!membership.length || !['ADMIN', 'MODERATOR'].includes(membership[0].role)) {
+      res.status(403).json({ error: 'Not an admin' }); return;
+    }
+
+    // Fetch last N messages (still encrypted — sender re-encrypts for new member)
+    const messages = await query<{
+      id: string; ciphertext: Buffer; sender_id: string; created_at: Date;
+    }>(
+      `SELECT id, ciphertext, sender_id, created_at FROM messages
+       WHERE group_id = $1 AND deleted_at IS NULL
+       ORDER BY created_at DESC LIMIT $2`,
+      [groupId, count],
+    );
+
+    res.json({
+      messages: messages.reverse().map((m) => ({
+        id: m.id,
+        ciphertext: m.ciphertext.toString('base64'),
+        senderId: m.sender_id,
+        createdAt: m.created_at,
+      })),
+    });
+  } catch (err) {
+    console.error('history-bundle error:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // ============================================================
 // Group Voice Chat (drop-in)
 // ============================================================
@@ -1005,6 +1045,44 @@ router.post('/:id/voice-chat/end', async (req, res) => {
     }
     res.status(204).send();
   } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// PATCH /api/groups/:id/members/:userId/tag
+router.patch('/:id/members/:userId/tag', async (req, res) => {
+  try {
+    const { tag } = req.body;
+    if (!tag || typeof tag !== 'string' || tag.length > 50)
+      return res.status(400).json({ error: 'Invalid tag' });
+
+    // Check if requester is admin or moderator
+    const callerRole = await query<{ role: string }>(
+      `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.user!.sub],
+    );
+    if (!callerRole.length || !['ADMIN', 'MODERATOR'].includes(callerRole[0].role)) {
+      res.status(403).json({ error: 'Not an admin' }); return;
+    }
+
+    // Ensure target is a member
+    const membership = await query<{ user_id: string }>(
+      `SELECT user_id FROM group_members WHERE group_id = $1 AND user_id = $2 AND removed_at IS NULL`,
+      [req.params.id, req.params.userId],
+    );
+    if (!membership.length) { res.status(404).json({ error: 'Member not found' }); return; }
+
+    // Upsert into group_member_tags (GroupMemberTag model: groupId + memberId + ownerId = PK)
+    await execute(
+      `INSERT INTO group_member_tags (group_id, member_id, owner_id, tag)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (group_id, member_id, owner_id) DO UPDATE SET tag = EXCLUDED.tag`,
+      [req.params.id, req.params.userId, req.user!.sub, tag],
+    );
+
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('member tag error:', err);
     res.status(500).json({ error: 'Internal server error' });
   }
 });
