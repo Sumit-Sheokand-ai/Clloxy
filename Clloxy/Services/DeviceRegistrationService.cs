@@ -104,7 +104,7 @@ namespace Clloxy.Services
 
             using var http = new System.Net.Http.HttpClient();
             var uploadResponse = await http.PutAsync(
-                uploadUrl.Url,
+                uploadUrl.UploadUrl,
                 new System.Net.Http.ByteArrayContent(encryptedBundle));
             uploadResponse.EnsureSuccessStatusCode();
 
@@ -114,11 +114,11 @@ namespace Clloxy.Services
                 new
                 {
                     encryptedBundleKey = Convert.ToBase64String(bundleKey),
-                    bundleUrl = uploadUrl.Key,
+                    bundleUrl = uploadUrl.MediaId,
                 });
         }
 
-        private record PresignedUrlDto(string Url, string Key);
+        private record PresignedUrlDto(string UploadUrl, string MediaId);
 
         private class PreKeyCountResponse
         {

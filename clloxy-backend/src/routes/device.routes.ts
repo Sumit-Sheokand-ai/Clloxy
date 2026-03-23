@@ -290,7 +290,7 @@ router.delete('/:id', async (req, res) => {
 router.post('/:deviceId/history-bundle', async (req, res) => {
   const schema = z.object({
     encryptedBundleKey: z.string().min(1),
-    bundleUrl: z.string().url(),
+    bundleUrl: z.string().min(1),
   });
 
   const parsed = schema.safeParse(req.body);
