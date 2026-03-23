@@ -1,4 +1,4 @@
-using Clloxy.Services;
+using Clloxy.Core;
 using System.Text;
 using Xunit;
 
@@ -20,7 +20,7 @@ public class SignalCryptoTests
         var kp = SignalCrypto.GenerateEd25519KeyPair();
         Assert.Equal(32, kp.PublicKey.Length);
         // Ed25519 private key in BouncyCastle is 32-byte seed (not expanded)
-        Assert.True(kp.PrivateKey.Length == 32 || kp.PrivateKey.Length == 64);
+        Assert.Equal(32, kp.PrivateKey.Length);
     }
 
     [Fact]

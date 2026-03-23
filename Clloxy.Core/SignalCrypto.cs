@@ -6,7 +6,7 @@ using Org.BouncyCastle.Crypto.Signers;
 using Org.BouncyCastle.Crypto.Digests;
 using Org.BouncyCastle.Security;
 
-namespace Clloxy.Services
+namespace Clloxy.Core
 {
     /// <summary>Holds an asymmetric key pair as raw byte arrays.</summary>
     public class KeyPairBytes
@@ -84,7 +84,10 @@ namespace Clloxy.Services
                 verifier.BlockUpdate(data, 0, data.Length);
                 return verifier.VerifySignature(signature);
             }
-            catch { return false; }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.IO.IOException)
+            {
+                return false;
+            }
         }
 
         /// <summary>HKDF-SHA256 key derivation (full RFC 5869 implementation with configurable output length).</summary>
