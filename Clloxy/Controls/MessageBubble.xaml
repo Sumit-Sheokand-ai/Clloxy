@@ -322,6 +322,19 @@
                                FontSize="12" TextColor="{StaticResource TextSecondary}" />
                     </HorizontalStackLayout>
 
+                    <!-- View once (unopened) -->
+                    <Border
+                        IsVisible="{Binding IsViewOnce}"
+                        BackgroundColor="#22FFFFFF"
+                        StrokeShape="RoundRectangle 8"
+                        StrokeThickness="0"
+                        Padding="10,8">
+                        <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                            <Label Text="&#x1F441;" FontSize="18" VerticalOptions="Center" />
+                            <Label Text="View once" TextColor="White" FontSize="14" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+
                     <!-- Link preview -->
                     <Border
                         IsVisible="{Binding LinkPreview, Converter={StaticResource NullToBoolConverter}}"

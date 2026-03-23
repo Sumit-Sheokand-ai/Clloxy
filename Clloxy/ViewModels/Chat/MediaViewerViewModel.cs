@@ -5,6 +5,9 @@ namespace Clloxy.ViewModels.Chat
 {
     [QueryProperty(nameof(MediaUrl), "mediaUrl")]
     [QueryProperty(nameof(MediaType), "mediaType")]
+    [QueryProperty(nameof(MessageId), "messageId")]
+    [QueryProperty(nameof(IsViewOnce), "isViewOnce")]
+    [QueryProperty(nameof(LocalMediaPath), "localMediaPath")]
     public partial class MediaViewerViewModel : ObservableObject
     {
         [ObservableProperty]
@@ -20,6 +23,19 @@ namespace Clloxy.ViewModels.Chat
 
         [ObservableProperty]
         public partial bool HasNext { get; set; }
+
+        // View-once support
+        [ObservableProperty]
+        public partial string? MessageId { get; set; }
+
+        [ObservableProperty]
+        public partial bool IsViewOnce { get; set; }
+
+        [ObservableProperty]
+        public partial bool AlreadyViewed { get; set; }
+
+        [ObservableProperty]
+        public partial string? LocalMediaPath { get; set; }
 
         public bool IsImage => MediaType == "image";
         public bool IsVideo => MediaType == "video";
