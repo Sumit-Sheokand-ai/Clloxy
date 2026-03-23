@@ -1,0 +1,36 @@
+<!--
+  Android Binding project for libsignal.
+  This wraps the official libsignal AAR (built from https://github.com/signalapp/libsignal).
+
+  BUILD STEPS (do once, requires Rust + Android NDK):
+    1. git clone https://github.com/signalapp/libsignal
+    2. cd libsignal
+    3. cargo build --target aarch64-linux-android --release (+ armv7, x86_64)
+    4. cd java && ./gradlew :client:assembleRelease
+    5. Copy build/outputs/aar/libsignal-android-release.aar to this project's Jars/ folder
+
+  THEN: dotnet build this project to generate the C# bindings.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <RootNamespace>Clloxy.Signal.Android</RootNamespace>
+    <AssemblyName>Clloxy.Android.Signal</AssemblyName>
+  </PropertyGroup>
+
+  <!-- The AAR built from libsignal Java module -->
+  <ItemGroup>
+    <AndroidLibrary Include="Jars\libsignal-android-release.aar">
+      <Bind>true</Bind>
+    </AndroidLibrary>
+  </ItemGroup>
+
+  <!-- Exclude generated binding for packages we don't need -->
+  <ItemGroup>
+    <TransformFile Include="Transforms\Metadata.xml" />
+    <TransformFile Include="Transforms\EnumFields.xml" />
+    <TransformFile Include="Transforms\EnumMethods.xml" />
+  </ItemGroup>
+
+</Project>

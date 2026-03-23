@@ -11,12 +11,12 @@
 
 # Secrets — NEVER commit these
 clloxy-firebase-adminsdk-*.json
-linkup-backend/.env
-linkup-backend/.env.*
+clloxy-backend/.env
+clloxy-backend/.env.*
 
 # Node
-linkup-backend/node_modules/
-linkup-backend/dist/
+clloxy-backend/node_modules/
+clloxy-backend/dist/
 mcp-servers/oracle-mcp/node_modules/
 mcp-servers/oracle-mcp/dist/
 mcp-servers/twilio-mcp/node_modules/
@@ -27,5 +27,5 @@ mcp-servers/resend-mcp/dist/
 # .NET / MAUI build artifacts
 **/bin/
 **/obj/
-LinkUp.Android.Signal/bin/
-LinkUp.Android.Signal/obj/
+Clloxy.Android.Signal/bin/
+Clloxy.Android.Signal/obj/

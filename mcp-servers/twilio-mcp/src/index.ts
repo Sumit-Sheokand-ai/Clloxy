@@ -7,12 +7,12 @@ import {
 import twilio from 'twilio';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: '../../linkup-backend/.env' });
+dotenv.config({ path: '../../clloxy-backend/.env' });
 
 const client = twilio(process.env.TWILIO_ACCOUNT_SID!, process.env.TWILIO_AUTH_TOKEN!);
 
 const server = new Server(
-  { name: 'linkup-twilio-mcp', version: '1.0.0' },
+  { name: 'clloxy-twilio-mcp', version: '1.0.0' },
   { capabilities: { tools: {} } },
 );
 
@@ -20,7 +20,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
       name: 'send_sms',
-      description: 'Send an SMS via Twilio. Uses "LinkUp" as sender where supported, falls back to phone number.',
+      description: 'Send an SMS via Twilio. Uses "Clloxy" as sender where supported, falls back to phone number.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -47,7 +47,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'check_alpha_sender',
-      description: 'Check if alphanumeric sender ID "LinkUp" is registered and active',
+      description: 'Check if alphanumeric sender ID "Clloxy" is registered and active',
       inputSchema: { type: 'object', properties: {} },
     },
   ],

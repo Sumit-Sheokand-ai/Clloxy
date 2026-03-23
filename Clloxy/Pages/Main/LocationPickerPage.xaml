@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    xmlns:maps="clr-namespace:Microsoft.Maui.Controls.Maps;assembly=Microsoft.Maui.Controls.Maps"
+    x:Class="Clloxy.Pages.Main.LocationPickerPage"
+    x:DataType="vm:LocationPickerViewModel"
+    Title="Share Location"
+    Shell.NavBarHasShadow="False">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- Map fills the page -->
+        <maps:Map
+            x:Name="LocationMap"
+            Grid.Row="0"
+            IsShowingUser="True"
+            MapType="Street"
+            IsScrollEnabled="True"
+            IsZoomEnabled="True" />
+
+        <!-- Current location crosshair -->
+        <Label
+            Grid.Row="0"
+            Text="+"
+            FontSize="32"
+            FontAttributes="Bold"
+            TextColor="{StaticResource Primary}"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            InputTransparent="True" />
+
+        <!-- Bottom panel -->
+        <VerticalStackLayout Grid.Row="1" BackgroundColor="{StaticResource Surface}" Padding="16,12" Spacing="12">
+
+            <!-- Selected location label -->
+            <Label
+                Text="{Binding LocationLabel}"
+                FontSize="15"
+                TextColor="{StaticResource TextPrimary}"
+                HorizontalOptions="Center" />
+
+            <!-- Coordinates -->
+            <Label
+                Text="{Binding CoordinatesText}"
+                FontSize="12"
+                TextColor="{StaticResource TextSecondary}"
+                HorizontalOptions="Center" />
+
+            <!-- Live Location toggle -->
+            <HorizontalStackLayout Spacing="12">
+                <Switch IsToggled="{Binding IsLiveLocation}" OnColor="{StaticResource Primary}" />
+                <Label Text="Live Location" FontSize="14" TextColor="{StaticResource TextPrimary}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <!-- Duration picker (visible when live location enabled) -->
+            <VerticalStackLayout Spacing="4" IsVisible="{Binding IsLiveLocation}">
+                <Label Text="Share for" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                <Picker ItemsSource="{Binding DurationOptions}"
+                        SelectedItem="{Binding LiveDurationMinutes}"
+                        TextColor="{StaticResource TextPrimary}"
+                        BackgroundColor="Transparent" />
+            </VerticalStackLayout>
+
+            <!-- Current Location button -->
+            <Button
+                Text="Use My Current Location"
+                Command="{Binding UseCurrentLocationCommand}"
+                Style="{StaticResource SecondaryButton}"
+                HeightRequest="44" />
+
+            <!-- Send Location button -->
+            <Button
+                Text="{Binding SendButtonText}"
+                Command="{Binding SendLocationCommand}"
+                Style="{StaticResource PrimaryButton}"
+                IsEnabled="{Binding HasLocation}"
+                HeightRequest="48" />
+
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

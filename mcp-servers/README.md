@@ -1,6 +1,6 @@
-# LinkUp MCP Servers
+# Clloxy MCP Servers
 
-Custom Model Context Protocol (MCP) servers that extend Claude Code with direct access to the LinkUp infrastructure — Oracle Database and Twilio SMS.
+Custom Model Context Protocol (MCP) servers that extend Claude Code with direct access to the Clloxy infrastructure — Oracle Database and Twilio SMS.
 
 ---
 
@@ -24,7 +24,7 @@ mcp-servers/
 
 ## 1. Oracle DB MCP Server (`oracle-mcp/`)
 
-Gives Claude Code read/write access to the LinkUp Oracle database. Useful for:
+Gives Claude Code read/write access to the Clloxy Oracle database. Useful for:
 - Inspecting live data during development and debugging
 - Running ad-hoc queries without opening a separate SQL client
 - Checking row counts and schema structure instantly
@@ -37,24 +37,24 @@ Gives Claude Code read/write access to the LinkUp Oracle database. Useful for:
 | `execute` | Run INSERT / UPDATE / DELETE (DROP and TRUNCATE are blocked) |
 | `describe_table` | Show all columns, types, and nullability for a table |
 | `list_tables` | List every table in the schema with approximate row counts |
-| `get_stats` | Row counts for all core LinkUp tables in one call |
+| `get_stats` | Row counts for all core Clloxy tables in one call |
 
 ### Environment variables required
 
 | Variable | Example | Notes |
 |----------|---------|-------|
-| `ORACLE_USER` | `LINKUP_USER` | DB username |
+| `ORACLE_USER` | `CLLOXY_USER` | DB username |
 | `ORACLE_PASSWORD` | `secret` | DB password |
 | `ORACLE_CONNECTION_STRING` | `(DESCRIPTION=...)` or Easy Connect string | From Oracle Cloud wallet / tnsnames.ora |
 | `ORACLE_WALLET_DIR` | `/path/to/wallet` | Optional — only needed for mTLS / Autonomous DB wallets |
 
-The server loads `.env` from `../../linkup-backend/.env` relative to the build output. You can override any variable in `claude-mcp-config.json` under the `env` key (values there take precedence).
+The server loads `.env` from `../../clloxy-backend/.env` relative to the build output. You can override any variable in `claude-mcp-config.json` under the `env` key (values there take precedence).
 
 ---
 
 ## 2. Twilio MCP Server (`twilio-mcp/`)
 
-Gives Claude Code the ability to inspect and send SMS through the LinkUp Twilio account. Useful for:
+Gives Claude Code the ability to inspect and send SMS through the Clloxy Twilio account. Useful for:
 - Sending a test OTP to verify the flow end-to-end
 - Auditing recent outbound messages
 - Checking account balance before a demo
@@ -66,7 +66,7 @@ Gives Claude Code the ability to inspect and send SMS through the LinkUp Twilio 
 | `send_sms` | Send an SMS to a number. Tries alphanumeric sender first, falls back to E.164 phone number |
 | `list_messages` | List the N most recent messages sent from the account |
 | `get_account_info` | Fetch account name, status, and current balance |
-| `check_alpha_sender` | List Twilio Messaging Services to verify the "LinkUp" alpha sender is registered |
+| `check_alpha_sender` | List Twilio Messaging Services to verify the "Clloxy" alpha sender is registered |
 
 ### Environment variables required
 
@@ -75,11 +75,11 @@ Gives Claude Code the ability to inspect and send SMS through the LinkUp Twilio 
 | `TWILIO_ACCOUNT_SID` | `ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx` | From Twilio console |
 | `TWILIO_AUTH_TOKEN` | `...` | From Twilio console |
 | `TWILIO_PHONE_NUMBER` | `+12025551234` | Purchased Twilio number — fallback sender |
-| `TWILIO_ALPHA_SENDER` | `LinkUp` | Alphanumeric sender ID — see limitations below |
+| `TWILIO_ALPHA_SENDER` | `Clloxy` | Alphanumeric sender ID — see limitations below |
 
 ### Alphanumeric sender ID limitations by country
 
-Alphanumeric sender IDs (like "LinkUp") are **not supported in all countries**. The `send_sms` tool automatically falls back to the phone number when Twilio returns error code 21212 or 21601.
+Alphanumeric sender IDs (like "Clloxy") are **not supported in all countries**. The `send_sms` tool automatically falls back to the phone number when Twilio returns error code 21212 or 21601.
 
 Key limitations:
 
@@ -125,36 +125,36 @@ After building, `dist/index.js` is the entry point that Claude Code will invoke.
 
 ### Option A — Project-level config (recommended)
 
-Create or edit `.claude/settings.json` at the root of the LinkUp project (`D:/sumit14/sem_4/my_apps/LinkUp/.claude/settings.json`) and merge in the `mcpServers` block from `claude-mcp-config.json`:
+Create or edit `.claude/settings.json` at the root of the Clloxy project (`D:/sumit14/sem_4/my_apps/Clloxy/.claude/settings.json`) and merge in the `mcpServers` block from `claude-mcp-config.json`:
 
 ```jsonc
 {
   "mcpServers": {
-    "linkup-oracle": {
+    "clloxy-oracle": {
       "command": "node",
       "args": ["D:/sumit14/sem_4/my_apps/mcp-servers/oracle-mcp/dist/index.js"],
       "env": {
-        "ORACLE_USER": "LINKUP_USER",
+        "ORACLE_USER": "CLLOXY_USER",
         "ORACLE_PASSWORD": "<real password>",
         "ORACLE_CONNECTION_STRING": "<real connection string>",
         "ORACLE_WALLET_DIR": ""
       }
     },
-    "linkup-twilio": {
+    "clloxy-twilio": {
       "command": "node",
       "args": ["D:/sumit14/sem_4/my_apps/mcp-servers/twilio-mcp/dist/index.js"],
       "env": {
         "TWILIO_ACCOUNT_SID": "<real SID>",
         "TWILIO_AUTH_TOKEN": "<real token>",
         "TWILIO_PHONE_NUMBER": "+1234567890",
-        "TWILIO_ALPHA_SENDER": "LinkUp"
+        "TWILIO_ALPHA_SENDER": "Clloxy"
       }
     }
   }
 }
 ```
 
-Fill in the real values. The `env` block overrides whatever is in `linkup-backend/.env` for these MCP processes.
+Fill in the real values. The `env` block overrides whatever is in `clloxy-backend/.env` for these MCP processes.
 
 ### Option B — Global config
 
@@ -166,7 +166,7 @@ After restarting Claude Code, open a conversation and ask:
 
 > "List your available MCP tools"
 
-You should see `linkup-oracle` and `linkup-twilio` tools listed.
+You should see `clloxy-oracle` and `clloxy-twilio` tools listed.
 
 ---
 
@@ -174,11 +174,11 @@ You should see `linkup-oracle` and `linkup-twilio` tools listed.
 
 Once the server is running in Claude Code, ask:
 
-> "Use the linkup-oracle MCP to list all tables in the schema"
+> "Use the clloxy-oracle MCP to list all tables in the schema"
 
 Expected: a JSON array of table names. Then try:
 
-> "Get stats for all LinkUp tables"
+> "Get stats for all Clloxy tables"
 
 Expected: a JSON object with row counts for `USERS`, `MESSAGES`, `OTP_CODES`, etc.
 
@@ -198,4 +198,4 @@ npm install -g wrangler
 wrangler login
 ```
 
-Then add the `cloudflare` entry from `claude-mcp-config.json` to your Claude Code settings. This gives Claude Code access to Cloudflare Workers, KV, R2, and DNS management for the LinkUp deployment.
+Then add the `cloudflare` entry from `claude-mcp-config.json` to your Claude Code settings. This gives Claude Code access to Cloudflare Workers, KV, R2, and DNS management for the Clloxy deployment.

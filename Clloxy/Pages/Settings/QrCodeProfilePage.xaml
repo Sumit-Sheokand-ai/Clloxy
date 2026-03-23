@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Settings"
+    x:Class="Clloxy.Pages.Settings.QrCodeProfilePage"
+    x:DataType="vm:QrCodeProfileViewModel"
+    Title="QR Code"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="24" Padding="16,32">
+
+            <!-- Own QR Code -->
+            <Border StrokeShape="RoundRectangle 20" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" Padding="24">
+                <VerticalStackLayout Spacing="16">
+                    <Label Text="My QR Code" FontSize="17" FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
+
+                    <Image Source="{Binding QrCodeImageSource}"
+                           WidthRequest="200" HeightRequest="200"
+                           HorizontalOptions="Center"
+                           IsVisible="{Binding HasQrCode}" />
+
+                    <ActivityIndicator IsRunning="{Binding IsGenerating}" IsVisible="{Binding IsGenerating}"
+                                       Color="{StaticResource Primary}" HorizontalOptions="Center" />
+
+                    <Label Text="{Binding PhoneNumber}" FontSize="13"
+                           TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+
+                    <Button Text="Share QR Code"
+                            Command="{Binding ShareQrCommand}"
+                            IsEnabled="{Binding HasQrCode}"
+                            BackgroundColor="Transparent"
+                            TextColor="{StaticResource Primary}"
+                            BorderColor="{StaticResource Primary}"
+                            BorderWidth="1"
+                            CornerRadius="10" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Scan QR -->
+            <Button Text="Scan QR Code"
+                    Command="{Binding ScanQrCommand}"
+                    CornerRadius="12"
+                    FontFamily="OpenSansSemibold">
+                <Button.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                    </LinearGradientBrush>
+                </Button.Background>
+            </Button>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

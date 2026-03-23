@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    x:Class="Clloxy.Pages.Main.ChannelPage"
+    x:DataType="vm:ChannelViewModel"
+    Title="{Binding ChannelName}"
+    BackgroundColor="{StaticResource Background}">
+
+    <Grid RowDefinitions="*,Auto">
+
+        <CollectionView Grid.Row="0" ItemsSource="{Binding Posts}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+                    <Label Text="No posts yet" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChannelPost">
+                    <Border StrokeShape="RoundRectangle 12" Stroke="{StaticResource GlassBorder}"
+                            BackgroundColor="{StaticResource Surface}" Margin="14,6" Padding="14,12">
+                        <VerticalStackLayout Spacing="8">
+                            <Label Text="{Binding DecryptedText}" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding ServerTimestamp, StringFormat='{0:MMM d, HH:mm}'}"
+                                   FontSize="11" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Owner send bar -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto"
+              IsVisible="{Binding IsOwner}"
+              BackgroundColor="{StaticResource Surface}" Padding="12,8">
+            <Entry Grid.Column="0" Text="{Binding DraftText}"
+                   Placeholder="Write a post..." ReturnCommand="{Binding SendPostCommand}" />
+            <Button Grid.Column="1" Text="Send" Command="{Binding SendPostCommand}"
+                    CornerRadius="8" Padding="14,0" />
+        </Grid>
+
+    </Grid>
+</ContentPage>

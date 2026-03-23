@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Call"
+    x:Class="Clloxy.Pages.Call.GroupCallPage"
+    x:DataType="vm:GroupCallViewModel"
+    Title="{Binding GroupName}"
+    BackgroundColor="{StaticResource Background}"
+    Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,*,Auto" Padding="0">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="4" Padding="16,48,16,16" HorizontalOptions="Center">
+            <Label Text="{Binding GroupName}" FontSize="20" FontFamily="OpenSansSemibold"
+                   TextColor="White" HorizontalOptions="Center" />
+            <Label Text="{Binding CallDuration}" FontSize="14" TextColor="{StaticResource TextSecondary}"
+                   HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <!-- Participant grid -->
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Participants}" Margin="8,0">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="2" HorizontalItemSpacing="8" VerticalItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:CallParticipant">
+                    <Border StrokeShape="RoundRectangle 16" BackgroundColor="{StaticResource Surface}" Padding="0">
+                        <Grid RowDefinitions="*,Auto" HeightRequest="140">
+                            <!-- Avatar -->
+                            <Border Grid.Row="0" StrokeShape="RoundRectangle 12" BackgroundColor="{StaticResource Primary}"
+                                    WidthRequest="64" HeightRequest="64"
+                                    HorizontalOptions="Center" VerticalOptions="Center" Margin="0,16,0,0">
+                                <Label Text="{Binding Initials}" TextColor="White" FontFamily="OpenSansSemibold"
+                                       FontSize="22" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                            <!-- Name + mute indicator -->
+                            <HorizontalStackLayout Grid.Row="1" Spacing="6" Padding="8,8"
+                                                   HorizontalOptions="Center">
+                                <Label Text="{Binding DisplayName}" FontSize="13" TextColor="White"
+                                       LineBreakMode="TailTruncation" MaximumWidthRequest="90" />
+                                <Label Text="🔇" FontSize="12" IsVisible="{Binding IsMuted}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Controls -->
+        <HorizontalStackLayout Grid.Row="2" Spacing="24" Padding="24,24" HorizontalOptions="Center">
+
+            <!-- Mute toggle -->
+            <Border StrokeShape="RoundRectangle 36" WidthRequest="72" HeightRequest="72"
+                    BackgroundColor="{StaticResource Surface}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleMuteCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="{Binding MuteIcon}" FontSize="24"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+
+            <!-- End call -->
+            <Border StrokeShape="RoundRectangle 36" WidthRequest="72" HeightRequest="72"
+                    BackgroundColor="#E53935">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding EndCallCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="📵" FontSize="28" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+
+            <!-- Camera toggle (video calls only) -->
+            <Border StrokeShape="RoundRectangle 36" WidthRequest="72" HeightRequest="72"
+                    BackgroundColor="{StaticResource Surface}" IsVisible="{Binding IsVideo}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ToggleCameraCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="{Binding CameraIcon}" FontSize="24"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+
+        </HorizontalStackLayout>
+
+    </Grid>
+</ContentPage>

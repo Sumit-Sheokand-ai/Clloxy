@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Group"
+    xmlns:models="clr-namespace:Clloxy.Models"
+    x:Class="Clloxy.Pages.Group.GroupInfoPage"
+    x:DataType="vm:GroupInfoViewModel"
+    Title="Group Info"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+
+            <!-- Group hero -->
+            <Grid Padding="24,32,24,24" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#200E42" Offset="0" />
+                        <GradientStop Color="#111028" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+
+                <!-- Group avatar -->
+                <Border Grid.Row="0" StrokeShape="Ellipse" Stroke="{StaticResource Primary}"
+                        StrokeThickness="2" WidthRequest="90" HeightRequest="90"
+                        HorizontalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                            <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Label Text="{Binding GroupInitials}" TextColor="White" FontSize="32"
+                           FontFamily="OpenSansSemibold" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+                <Label Grid.Row="1" Text="{Binding GroupName}"
+                       FontSize="22" FontFamily="OpenSansSemibold"
+                       TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
+
+                <Label Grid.Row="2" Text="{Binding MemberCountText}"
+                       FontSize="13" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" />
+            </Grid>
+
+            <BoxView HeightRequest="10" BackgroundColor="{StaticResource Background}" />
+
+            <!-- Description -->
+            <Label Text="DESCRIPTION" Style="{StaticResource SectionHeaderStyle}" Margin="20,14,16,8" />
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0" Padding="16,12">
+                <Label Text="{Binding Description}" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+            </Border>
+
+            <BoxView HeightRequest="10" BackgroundColor="{StaticResource Background}" />
+
+            <!-- Invite link (admin only) -->
+            <Label Text="INVITE LINK" Style="{StaticResource SectionHeaderStyle}"
+                   IsVisible="{Binding IsAdmin}" Margin="20,14,16,8" />
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0"
+                    IsVisible="{Binding IsAdmin}">
+                <VerticalStackLayout Spacing="0">
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ShareInviteCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0" Text="Share Invite Link" FontSize="15"
+                               TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="›" FontSize="22"
+                               TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" Margin="0,0,4,0" />
+                    </Grid>
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+                    <Grid ColumnDefinitions="*" Style="{StaticResource SettingsRowStyle}">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding RevokeInviteCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0" Text="Revoke Invite Link" FontSize="15"
+                               TextColor="{StaticResource Error}" VerticalOptions="Center" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <BoxView HeightRequest="10" BackgroundColor="{StaticResource Background}" />
+
+            <!-- Members -->
+            <Label Text="MEMBERS" Style="{StaticResource SectionHeaderStyle}" Margin="20,14,16,8" />
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Members}" Spacing="0">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:GroupMember">
+                            <Grid ColumnDefinitions="50,*,Auto" Padding="12,10">
+                                <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
+                                        WidthRequest="40" HeightRequest="40">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#3A3480" Offset="0.0" />
+                                            <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Label Text="{Binding DisplayName, Converter={StaticResource InitialsConverter}}"
+                                           TextColor="White" FontSize="13" FontFamily="OpenSansSemibold"
+                                           HorizontalOptions="Center" VerticalOptions="Center" />
+                                </Border>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="10,0" Spacing="2">
+                                    <Label Text="{Binding DisplayName}" FontSize="14"
+                                           TextColor="{StaticResource TextPrimary}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Text="Admin"
+                                       FontSize="11" TextColor="{StaticResource Primary}"
+                                       IsVisible="{Binding IsAdmin}" VerticalOptions="Center"
+                                       FontFamily="OpenSansSemibold" Margin="0,0,4,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </Border>
+
+            <BoxView HeightRequest="10" BackgroundColor="{StaticResource Background}" />
+
+            <!-- Group Permissions (admin only) -->
+            <Label Text="GROUP PERMISSIONS" Style="{StaticResource SectionHeaderStyle}"
+                   IsVisible="{Binding IsAdmin}" Margin="20,14,16,8" />
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0"
+                    IsVisible="{Binding IsAdmin}">
+                <VerticalStackLayout Spacing="0" Padding="16,12">
+                    <VerticalStackLayout Spacing="4" Margin="0,0,0,12">
+                        <Label Text="Who can send messages" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                        <Picker ItemsSource="{Binding PermissionOptions}"
+                                SelectedItem="{Binding SendPermission}"
+                                TextColor="{StaticResource TextPrimary}"
+                                BackgroundColor="Transparent" />
+                    </VerticalStackLayout>
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="0,0,0,12" />
+                    <VerticalStackLayout Spacing="4" Margin="0,0,0,12">
+                        <Label Text="Who can edit group info" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                        <Picker ItemsSource="{Binding PermissionOptions}"
+                                SelectedItem="{Binding EditInfoPermission}"
+                                TextColor="{StaticResource TextPrimary}"
+                                BackgroundColor="Transparent" />
+                    </VerticalStackLayout>
+                    <Button Text="Save Permissions" Command="{Binding UpdatePermissionsCommand}"
+                            CornerRadius="10" FontFamily="OpenSansSemibold">
+                        <Button.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Button.Background>
+                    </Button>
+                </VerticalStackLayout>
+            </Border>
+
+            <BoxView HeightRequest="10" BackgroundColor="{StaticResource Background}" />
+
+            <!-- Leave group -->
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14,0,14,32">
+                <Grid ColumnDefinitions="*" Style="{StaticResource SettingsRowStyle}">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding LeaveGroupCommand}" />
+                    </Grid.GestureRecognizers>
+                    <Label Grid.Column="0" Text="Leave Group" FontSize="15"
+                           TextColor="{StaticResource Error}" VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
