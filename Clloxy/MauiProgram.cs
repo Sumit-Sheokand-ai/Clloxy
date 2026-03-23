@@ -61,7 +61,7 @@ namespace LinkUp
             builder.Services.AddSingleton<AudioPlayerService>(); // needs MediaEncryptionService (auto-resolved)
             builder.Services.AddSingleton<InAppNotificationService>();
             builder.Services.AddSingleton<ITranslationService, TranslationService>();
-            builder.Services.AddSingleton<Clloxy.Services.ITranscriptionService, Clloxy.Services.TranscriptionService>();
+            builder.Services.AddSingleton<ITranscriptionService, TranscriptionService>();
 
             // ViewModels (transient — each page gets a fresh instance)
             builder.Services.AddTransient<PhoneEntryViewModel>();

@@ -626,14 +626,35 @@ namespace Clloxy.ViewModels.Chat
 
         public async Task TranslateMessageAsync(ChatMessage message)
         {
-            var translated = await _translationService.TranslateAsync(message.DecryptedText ?? string.Empty, "en");
-            message.TranslatedText = translated ?? "Translation unavailable";
+            try
+            {
+                var translated = await _translationService.TranslateAsync(message.DecryptedText ?? string.Empty, "en");
+                message.TranslatedText = translated ?? "Translation unavailable";
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+                System.Diagnostics.Debug.WriteLine($"TranslateMessageAsync: {ex}");
+            }
         }
 
         public async Task TranscribeMessageAsync(ChatMessage message)
         {
-            var transcript = await _transcriptionService.TranscribeAudioAsync(message.LocalMediaPath ?? string.Empty);
-            message.Transcript = transcript ?? "Transcript unavailable";
+            if (string.IsNullOrEmpty(message.LocalMediaPath))
+            {
+                message.Transcript = "No audio file available";
+                return;
+            }
+            try
+            {
+                var transcript = await _transcriptionService.TranscribeAudioAsync(message.LocalMediaPath);
+                message.Transcript = transcript ?? "Transcript unavailable";
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+                System.Diagnostics.Debug.WriteLine($"TranscribeMessageAsync: {ex}");
+            }
         }
 
         public async Task DeleteForEveryoneAsync(ChatMessage message)
