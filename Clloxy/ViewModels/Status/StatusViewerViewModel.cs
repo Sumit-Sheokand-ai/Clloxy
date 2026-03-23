@@ -17,7 +17,7 @@ namespace Clloxy.ViewModels.Status
         [ObservableProperty] public partial double Progress { get; set; }
         [ObservableProperty] public partial bool IsLoading { get; set; }
 
-        public UserStatus? CurrentStory => Stories.Count > 0 && CurrentIndex < Stories.Count
+        public UserStatus? CurrentStatus => Stories.Count > 0 && CurrentIndex < Stories.Count
             ? Stories[CurrentIndex] : null;
 
         public StatusViewerViewModel(IApiClient apiClient)
@@ -25,9 +25,15 @@ namespace Clloxy.ViewModels.Status
             _apiClient = apiClient;
         }
 
+        partial void OnUserIdChanged(string? value)
+        {
+            if (!string.IsNullOrEmpty(value))
+                _ = LoadStoriesAsync(value);
+        }
+
         partial void OnCurrentIndexChanged(int value)
         {
-            OnPropertyChanged(nameof(CurrentStory));
+            OnPropertyChanged(nameof(CurrentStatus));
             Progress = 0;
             _ = MarkViewedAsync();
         }
@@ -69,5 +75,8 @@ namespace Clloxy.ViewModels.Status
         {
             if (CurrentIndex > 0) CurrentIndex--;
         }
+
+        [RelayCommand]
+        private async Task Close() => await Shell.Current.GoToAsync("..");
     }
 }

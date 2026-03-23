@@ -19,6 +19,7 @@ namespace Clloxy.ViewModels.Status
         [ObservableProperty]
         public partial bool HasMedia { get; set; }
 
+        [NotifyPropertyChangedFor(nameof(CanPost))]
         [ObservableProperty]
         public partial bool IsPosting { get; set; }
 
@@ -30,6 +31,7 @@ namespace Clloxy.ViewModels.Status
 
         public bool CanPost => !IsPosting && (HasMedia || !string.IsNullOrWhiteSpace(Caption));
 
+        private static readonly HttpClient _uploadHttpClient = new();
         private string? _mediaFilePath;
 
         public StatusComposeViewModel(IApiClient apiClient)
@@ -62,7 +64,7 @@ namespace Clloxy.ViewModels.Status
         {
             try
             {
-                IsBusy = true;
+                IsPosting = true;
                 string? remoteMediaUrl = null;
                 if (_mediaFilePath != null && File.Exists(_mediaFilePath))
                 {
@@ -70,9 +72,8 @@ namespace Clloxy.ViewModels.Status
                     if (presigned?.Url != null)
                     {
                         var bytes = await File.ReadAllBytesAsync(_mediaFilePath);
-                        using var http = new HttpClient();
                         using var content = new ByteArrayContent(bytes);
-                        await http.PutAsync(presigned.Url, content);
+                        await _uploadHttpClient.PutAsync(presigned.Url, content);
                         remoteMediaUrl = presigned.PublicUrl ?? presigned.Url;
                     }
                 }
@@ -91,7 +92,7 @@ namespace Clloxy.ViewModels.Status
             }
             finally
             {
-                IsBusy = false;
+                IsPosting = false;
             }
         }
     }
