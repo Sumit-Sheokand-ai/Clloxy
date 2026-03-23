@@ -225,45 +225,50 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
 // Init Firebase Admin SDK (non-blocking — disabled if creds missing)
 getFirebaseApp();
 
-// Init DB pool then start server
-initPool().then(() => {
-  const wss = initWebSocketServer(httpServer);
-  const port = parseInt(env.PORT);
+// Start HTTP server immediately so the preview/health pages are always reachable,
+// then connect to DB + WebSocket in the background.
+const port = parseInt(env.PORT);
+const wss = initWebSocketServer(httpServer);
 
-  httpServer.listen(port, () => {
-    logger.info({ port, env: env.NODE_ENV }, 'Clloxy backend started');
-    logger.info('WebSocket endpoint: use POST /api/ws/ticket then connect with Sec-WebSocket-Protocol header');
-    startScheduler();
-  });
-
-  // Graceful shutdown — Railway sends SIGTERM on deploy/scale
-  function shutdown(signal: string) {
-    logger.info({ signal }, 'Shutdown signal received');
-    const forceExit = setTimeout(() => {
-      logger.error('Forced exit after 10s timeout');
-      process.exit(1);
-    }, 10_000);
-    forceExit.unref();
-
-    stopScheduler();
-    wss.close(() => {
-      closePool()
-        .then(() => {
-          logger.info('Shutdown complete');
-          process.exit(0);
-        })
-        .catch((err) => {
-          logger.error({ err }, 'Error during shutdown');
-          process.exit(1);
-        });
-    });
-  }
-
-  process.on('SIGTERM', () => shutdown('SIGTERM'));
-  process.on('SIGINT', () => shutdown('SIGINT'));
-}).catch((err) => {
-  logger.error({ err }, 'Failed to initialize DB');
-  process.exit(1);
+httpServer.listen(port, () => {
+  logger.info({ port, env: env.NODE_ENV }, 'Clloxy backend started');
+  logger.info('WebSocket endpoint: use POST /api/ws/ticket then connect with Sec-WebSocket-Protocol header');
 });
+
+// Graceful shutdown — Railway sends SIGTERM on deploy/scale
+function shutdown(signal: string) {
+  logger.info({ signal }, 'Shutdown signal received');
+  const forceExit = setTimeout(() => {
+    logger.error('Forced exit after 10s timeout');
+    process.exit(1);
+  }, 10_000);
+  forceExit.unref();
+
+  stopScheduler();
+  wss.close(() => {
+    closePool()
+      .then(() => {
+        logger.info('Shutdown complete');
+        process.exit(0);
+      })
+      .catch((err) => {
+        logger.error({ err }, 'Error during shutdown');
+        process.exit(1);
+      });
+  });
+}
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
+
+// Connect DB + start scheduler after server is already up
+initPool()
+  .then(() => {
+    logger.info('DB pool ready');
+    startScheduler();
+  })
+  .catch((err) => {
+    logger.error({ err }, 'DB init failed — API routes requiring DB will return 500 until reconnected');
+  });
 
 export { app };
