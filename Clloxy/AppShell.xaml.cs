@@ -96,6 +96,9 @@ namespace Clloxy
             // Sprint Z — Onboarding
             Routing.RegisterRoute("Onboarding", typeof(Pages.Auth.OnboardingPage));
 
+            // Task 10.1 — Business Catalog
+            Routing.RegisterRoute("BusinessCatalog", typeof(Pages.Business.BusinessCatalogPage));
+
             // Phase 11 — WhatsApp feature parity
             Routing.RegisterRoute("KeptMessages", typeof(Pages.Main.KeptMessagesPage));
             Routing.RegisterRoute("StarredChannelUpdates", typeof(Pages.Main.StarredChannelUpdatesPage));

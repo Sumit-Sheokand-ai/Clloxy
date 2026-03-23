@@ -209,6 +209,10 @@ namespace LinkUp
             builder.Services.AddTransient<Clloxy.ViewModels.Chat.UpdatesViewModel>();
             builder.Services.AddTransient<Clloxy.Pages.Main.UpdatesPage>();
 
+            // Task 10.1 — Business Catalog
+            builder.Services.AddTransient<ViewModels.Business.BusinessCatalogViewModel>();
+            builder.Services.AddTransient<Pages.Business.BusinessCatalogPage>();
+
             // Phase 11 — WhatsApp feature parity (ViewModels)
             builder.Services.AddTransient<ViewModels.Chat.KeptMessagesViewModel>();
             builder.Services.AddTransient<ViewModels.Channel.StarredChannelUpdatesViewModel>();

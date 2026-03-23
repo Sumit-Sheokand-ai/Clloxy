@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Clloxy.ViewModels.Business"
+             x:DataType="vm:BusinessCatalogViewModel"
+             Title="My Catalog">
+  <StackLayout>
+    <Button Text="+ Add Product" Command="{Binding AddProductCommand}" Margin="8"/>
+    <CollectionView ItemsSource="{Binding Products}">
+      <CollectionView.ItemTemplate>
+        <DataTemplate x:DataType="x:Object">
+          <Grid ColumnDefinitions="80,*,Auto" Padding="8">
+            <Image Source="{Binding ImageUrl}" WidthRequest="72" HeightRequest="72"
+                   Aspect="AspectFill"/>
+            <StackLayout Grid.Column="1" Margin="8,0">
+              <Label Text="{Binding Name}" FontAttributes="Bold"/>
+              <Label Text="{Binding Description}" TextColor="#80808080" MaxLines="2"/>
+              <Label Text="{Binding Price, StringFormat='${0:F2}'}" TextColor="#00A36C"/>
+            </StackLayout>
+            <Button Grid.Column="2" Text="…"
+                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:BusinessCatalogViewModel}}, Path=ProductOptionsCommand}"
+                    CommandParameter="{Binding .}"/>
+          </Grid>
+        </DataTemplate>
+      </CollectionView.ItemTemplate>
+    </CollectionView>
+  </StackLayout>
+</ContentPage>
