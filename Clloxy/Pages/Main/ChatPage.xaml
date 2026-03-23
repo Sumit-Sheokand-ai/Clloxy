@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    xmlns:models="clr-namespace:Clloxy.Models"
+    xmlns:controls="clr-namespace:Clloxy.Controls"
+    x:Class="Clloxy.Pages.Main.ChatPage"
+    x:DataType="vm:ChatViewModel"
+    Title="{Binding PeerName}"
+    BackgroundColor="{StaticResource ChatBackground}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem IconImageSource="phone_icon.png"
+                     Command="{Binding StartCallCommand}"
+                     CommandParameter="False" />
+        <ToolbarItem IconImageSource="video_icon.png"
+                     Command="{Binding StartCallCommand}"
+                     CommandParameter="True" />
+        <ToolbarItem Text="🔍"
+                     Command="{Binding OpenInChatSearchCommand}" />
+        <ToolbarItem Text="🔐"
+                     Command="{Binding OpenSafetyNumberCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
+
+        <!-- Encryption indicator -->
+        <Border
+            Grid.Row="0"
+            BackgroundColor="{StaticResource Surface}"
+            StrokeThickness="0"
+            Padding="12,6">
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                <BoxView WidthRequest="4" HeightRequest="4" CornerRadius="2"
+                         BackgroundColor="{StaticResource Primary}" VerticalOptions="Center" />
+                <Label Text="End-to-end encrypted"
+                       TextColor="{StaticResource TextSecondary}" FontSize="11"
+                       FontFamily="OpenSansSemibold" CharacterSpacing="0.4"
+                       VerticalOptions="Center" Opacity="0.8" />
+                <BoxView WidthRequest="4" HeightRequest="4" CornerRadius="2"
+                         BackgroundColor="{StaticResource Primary}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- Message list -->
+        <CollectionView
+            x:Name="MessageList"
+            Grid.Row="1"
+            ItemsSource="{Binding Messages}"
+            SelectionMode="None"
+            Margin="8,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ChatMessage">
+                    <Grid>
+                        <Grid.GestureRecognizers>
+                            <!-- Tap for context menu -->
+                            <TapGestureRecognizer
+                                NumberOfTapsRequired="2"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChatViewModel}}, Path=ShowContextMenuCommand}"
+                                CommandParameter="{Binding .}" />
+                            <!-- Swipe right to reply -->
+                            <SwipeGestureRecognizer
+                                Direction="Right"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChatViewModel}}, Path=SetReplyCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <controls:MessageBubble />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Error banner -->
+        <Label
+            Grid.Row="1"
+            Text="{Binding ErrorMessage}"
+            BackgroundColor="{StaticResource Error}"
+            TextColor="White"
+            Padding="12,8"
+            IsVisible="{Binding ErrorMessage, Converter={StaticResource NullToBoolConverter}}"
+            VerticalOptions="End" />
+
+        <!-- Typing indicator -->
+        <controls:TypingIndicator
+            Grid.Row="2"
+            Margin="12,4"
+            IsVisible="{Binding IsPeerTyping}" />
+
+        <!-- Reply bar (shown when replying) -->
+        <Border
+            Grid.Row="3"
+            BackgroundColor="{StaticResource Surface}"
+            StrokeThickness="0"
+            Padding="12,8"
+            IsVisible="{Binding ReplyToMessage, Converter={StaticResource NullToBoolConverter}}">
+            <Grid ColumnDefinitions="4,*,Auto" ColumnSpacing="10">
+                <BoxView Grid.Column="0" BackgroundColor="{StaticResource Primary}"
+                         WidthRequest="3" CornerRadius="2" VerticalOptions="Fill" />
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="{Binding ReplyToMessage.SenderName}"
+                           TextColor="{StaticResource Primary}" FontSize="12" FontFamily="OpenSansSemibold" />
+                    <Label Text="{Binding ReplyToMessage.DecryptedText}"
+                           TextColor="{StaticResource TextSecondary}" FontSize="12"
+                           MaxLines="1" LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+                <Label Grid.Column="2" Text="&#x2715;" FontSize="18"
+                       TextColor="{StaticResource TextSecondary}" VerticalOptions="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CancelReplyCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </Grid>
+        </Border>
+
+        <!-- Input bar -->
+        <Border
+            Grid.Row="4"
+            BackgroundColor="{StaticResource Surface}"
+            Padding="10,8"
+            StrokeThickness="1"
+            Stroke="{StaticResource GlassBorder}">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+
+                <!-- Attach button -->
+                <Border
+                    Grid.Column="0"
+                    StrokeShape="Ellipse"
+                    StrokeThickness="1"
+                    Stroke="{StaticResource InputBorder}"
+                    BackgroundColor="{StaticResource Surface2}"
+                    WidthRequest="44" HeightRequest="44">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding AttachCommand}" />
+                    </Border.GestureRecognizers>
+                    <Label Text="+" FontSize="22" FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource TextSecondary}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+                <!-- Mic button (only when no text) -->
+                <Border
+                    Grid.Column="1"
+                    StrokeShape="Ellipse"
+                    StrokeThickness="1"
+                    Stroke="{StaticResource InputBorder}"
+                    BackgroundColor="{StaticResource Surface2}"
+                    WidthRequest="44" HeightRequest="44"
+                    IsVisible="{Binding MessageText, Converter={StaticResource EmptyToBoolConverter}}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding StartVoiceRecordingCommand}" />
+                    </Border.GestureRecognizers>
+                    <Image Source="mic_icon.png" WidthRequest="20" HeightRequest="20"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+                <!-- Text input pill -->
+                <Border
+                    Grid.Column="2"
+                    StrokeShape="RoundRectangle 24"
+                    Stroke="{StaticResource InputBorder}"
+                    BackgroundColor="{StaticResource Surface2}"
+                    Padding="16,0">
+                    <Entry
+                        Text="{Binding MessageText}"
+                        Placeholder="{Binding InputPlaceholder}"
+                        ReturnType="Send"
+                        ReturnCommand="{Binding SendTextCommand}"
+                        MaxLength="4096"
+                        MinimumHeightRequest="44"
+                        VerticalOptions="Center" />
+                </Border>
+
+                <!-- Send button -->
+                <ImageButton
+                    Grid.Column="3"
+                    Source="send_icon.png"
+                    WidthRequest="44" HeightRequest="44"
+                    CornerRadius="22"
+                    Command="{Binding SendTextCommand}"
+                    IsVisible="{Binding MessageText, Converter={StaticResource NotEmptyToBoolConverter}}">
+                    <ImageButton.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                            <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </ImageButton.Background>
+                </ImageButton>
+
+            </Grid>
+        </Border>
+
+    </Grid>
+</ContentPage>

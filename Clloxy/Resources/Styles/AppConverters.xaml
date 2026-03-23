@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:conv="clr-namespace:Clloxy.Converters">
+
+    <conv:BoolToStringConverter x:Key="BoolToStringConverter" />
+    <conv:NullToBoolConverter x:Key="NullToBoolConverter" />
+    <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
+    <conv:GreaterThanZeroConverter x:Key="GreaterThanZeroConverter" />
+    <conv:InitialsConverter x:Key="InitialsConverter" />
+    <conv:EmptyToBoolConverter x:Key="EmptyToBoolConverter" />
+    <conv:NotEmptyToBoolConverter x:Key="NotEmptyToBoolConverter" />
+    <conv:MessageTypeToTextVisibleConverter x:Key="MessageTypeToTextVisibleConverter" />
+    <conv:MessageTypeToVoiceVisibleConverter x:Key="MessageTypeToVoiceVisibleConverter" />
+    <conv:MessageStatusToIconConverter x:Key="MessageStatusToIconConverter" />
+    <conv:BoolToMicIconConverter x:Key="BoolToMicIconConverter" />
+    <conv:MessageTypeToImageVisibleConverter x:Key="MessageTypeToImageVisibleConverter" />
+    <conv:MessageTypeToVideoVisibleConverter x:Key="MessageTypeToVideoVisibleConverter" />
+    <conv:MessageTypeToDocumentVisibleConverter x:Key="MessageTypeToDocumentVisibleConverter" />
+    <conv:MessageTypeToStickerVisibleConverter x:Key="MessageTypeToStickerVisibleConverter" />
+    <conv:MessageTypeToContactVisibleConverter x:Key="MessageTypeToContactVisibleConverter" />
+    <conv:BoolToCallIconConverter x:Key="BoolToCallIconConverter" />
+    <conv:BoolToMissedColorConverter x:Key="BoolToMissedColorConverter" />
+    <conv:BoolToStatusRingColorConverter x:Key="BoolToColorConverter" />
+    <conv:MessageStatusToColorConverter x:Key="MessageStatusToColorConverter" />
+    <conv:MessageTypeDateSeparatorVisibleConverter x:Key="MessageTypeDateSeparatorVisibleConverter" />
+    <conv:MessageTypeIsNotDateSeparatorConverter x:Key="MessageTypeIsNotDateSeparatorConverter" />
+
+</ResourceDictionary>

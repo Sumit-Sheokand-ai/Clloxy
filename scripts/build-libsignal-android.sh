@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Build libsignal AAR for the LinkUp Android binding project.
+# Build libsignal AAR for the Clloxy Android binding project.
 #
 # Prerequisites:
 #   - Rust toolchain: https://rustup.rs/
@@ -15,7 +15,7 @@
 set -euo pipefail
 
 LIBSIGNAL_DIR="$(pwd)/libsignal"
-OUTPUT_DIR="$(pwd)/LinkUp.Android.Signal/Jars"
+OUTPUT_DIR="$(pwd)/Clloxy.Android.Signal/Jars"
 
 echo "=== Cloning libsignal (if needed) ==="
 if [ ! -d "$LIBSIGNAL_DIR" ]; then
@@ -52,9 +52,9 @@ if [ -f "$AAR_PATH" ]; then
   echo "✅ AAR copied to: $OUTPUT_DIR/libsignal-android-release.aar"
   echo ""
   echo "Next steps:"
-  echo "  1. cd LinkUp.Android.Signal"
+  echo "  1. cd Clloxy.Android.Signal"
   echo "  2. dotnet build"
-  echo "  3. Add <ProjectReference> to LinkUp.csproj for Android target"
+  echo "  3. Add <ProjectReference> to Clloxy.csproj for Android target"
 else
   echo "❌ AAR not found at expected path: $AAR_PATH"
   echo "Check the Gradle build output for errors."

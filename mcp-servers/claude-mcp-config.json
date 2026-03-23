@@ -1,24 +1,24 @@
 {
   "_comment": "Add this to your Claude Code settings (~/.claude/settings.json) under the 'mcpServers' key",
   "mcpServers": {
-    "linkup-oracle": {
+    "clloxy-oracle": {
       "command": "node",
       "args": ["D:/sumit14/sem_4/my_apps/mcp-servers/oracle-mcp/dist/index.js"],
       "env": {
-        "ORACLE_USER": "LINKUP_USER",
+        "ORACLE_USER": "CLLOXY_USER",
         "ORACLE_PASSWORD": "your_password",
         "ORACLE_CONNECTION_STRING": "your_connection_string",
         "ORACLE_WALLET_DIR": ""
       }
     },
-    "linkup-twilio": {
+    "clloxy-twilio": {
       "command": "node",
       "args": ["D:/sumit14/sem_4/my_apps/mcp-servers/twilio-mcp/dist/index.js"],
       "env": {
         "TWILIO_ACCOUNT_SID": "ACxxxxxxxx",
         "TWILIO_AUTH_TOKEN": "your_token",
         "TWILIO_PHONE_NUMBER": "+1234567890",
-        "TWILIO_ALPHA_SENDER": "LinkUp"
+        "TWILIO_ALPHA_SENDER": "Clloxy"
       }
     },
     "cloudflare": {

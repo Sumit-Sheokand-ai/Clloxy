@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    x:Class="Clloxy.Pages.Main.ChannelListPage"
+    x:DataType="vm:ChannelListViewModel"
+    Title="Channels"
+    BackgroundColor="{StaticResource Background}">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Create" Command="{Binding CreateChannelCommand}" IconImageSource="add_icon.png" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Tab: Following / Discover -->
+        <HorizontalStackLayout Grid.Row="0" HorizontalOptions="Center" Spacing="0" Margin="0,8">
+            <Border StrokeShape="RoundRectangle 10 0 0 10" Padding="20,8"
+                    BackgroundColor="{Binding IsFollowingTab, Converter={StaticResource BoolToSurfaceConverter}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShowFollowingCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="Following" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+            </Border>
+            <Border StrokeShape="RoundRectangle 0 10 10 0" Padding="20,8"
+                    BackgroundColor="{Binding IsDiscoverTab, Converter={StaticResource BoolToSurfaceConverter}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ShowDiscoverCommand}" />
+                </Border.GestureRecognizers>
+                <Label Text="Discover" FontSize="14" TextColor="{StaticResource TextPrimary}" />
+            </Border>
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Channels}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+                    <Label Text="{Binding EmptyMessage}" FontSize="15" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:ChannelItem">
+                    <Grid ColumnDefinitions="60,*,Auto" Padding="16,10">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChannelListViewModel}}, Path=OpenChannelCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
+                                WidthRequest="46" HeightRequest="46">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#3A3480" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="{Binding Name, Converter={StaticResource InitialsConverter}}"
+                                   TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="3">
+                            <Label Text="{Binding Name}" FontSize="15" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding FollowerCountText}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="2" Text="{Binding FollowButtonText}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChannelListViewModel}}, Path=ToggleFollowCommand}"
+                                CommandParameter="{Binding .}"
+                                FontSize="12" CornerRadius="8"
+                                BackgroundColor="{Binding IsFollowing, Converter={StaticResource BoolToSurfaceConverter}}"
+                                TextColor="{StaticResource Primary}"
+                                Padding="12,6" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

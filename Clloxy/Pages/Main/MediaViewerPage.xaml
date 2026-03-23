@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    x:Class="Clloxy.Pages.Main.MediaViewerPage"
+    x:DataType="vm:MediaViewerViewModel"
+    Title=""
+    BackgroundColor="Black"
+    Shell.NavBarIsVisible="True">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="⬇" Command="{Binding SaveToGalleryCommand}" />
+        <ToolbarItem Text="↗" Command="{Binding ShareCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <!-- Image viewer with pinch-to-zoom -->
+        <ScrollView Grid.Row="0"
+                    IsVisible="{Binding IsImage}">
+            <Image
+                Source="{Binding MediaUrl}"
+                Aspect="AspectFit"
+                VerticalOptions="Center"
+                HorizontalOptions="Center">
+                <Image.GestureRecognizers>
+                    <PinchGestureRecognizer PinchUpdated="OnPinchUpdated" />
+                    <TapGestureRecognizer NumberOfTapsRequired="2" Tapped="OnDoubleTap" />
+                </Image.GestureRecognizers>
+            </Image>
+        </ScrollView>
+
+        <!-- Video player placeholder (MediaElement if CommunityToolkit.Maui.MediaElement available) -->
+        <Grid Grid.Row="0"
+              IsVisible="{Binding IsVideo}"
+              BackgroundColor="Black">
+            <Label Text="▶ Video" FontSize="24" TextColor="White"
+                   HorizontalOptions="Center" VerticalOptions="Center" Opacity="0.5" />
+            <!-- TODO: Replace with MediaElement when CommunityToolkit.Maui.MediaElement is configured -->
+        </Grid>
+
+        <!-- Controls overlay -->
+        <Grid Grid.Row="1" Padding="20,12" BackgroundColor="#CC000000">
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="16">
+                <Button Text="← Prev" Command="{Binding PreviousCommand}"
+                        BackgroundColor="Transparent" TextColor="{StaticResource TextSecondary}"
+                        IsVisible="{Binding HasPrevious}" />
+                <Button Text="Next →" Command="{Binding NextCommand}"
+                        BackgroundColor="Transparent" TextColor="{StaticResource TextSecondary}"
+                        IsVisible="{Binding HasNext}" />
+            </HorizontalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>
