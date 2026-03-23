@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="Clloxy.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:Clloxy.Pages"
+    xmlns:auth="clr-namespace:Clloxy.Pages.Auth"
+    xmlns:main="clr-namespace:Clloxy.Pages.Main"
+    xmlns:call="clr-namespace:Clloxy.Pages.Call"
+    xmlns:settings="clr-namespace:Clloxy.Pages.Settings"
+    xmlns:group="clr-namespace:Clloxy.Pages.Group"
+    xmlns:status="clr-namespace:Clloxy.Pages.Status"
+    xmlns:channel="clr-namespace:Clloxy.Pages.Main"
+    Shell.FlyoutBehavior="Disabled"
+    Shell.BackgroundColor="#0E0C1E"
+    Shell.TitleColor="White">
+
+    <!-- Auth flow -->
+    <ShellContent
+        x:Name="PhoneEntryShell"
+        ContentTemplate="{DataTemplate auth:PhoneEntryPage}"
+        Route="PhoneEntry" />
+
+    <!-- Main tab bar (shown after login) -->
+    <TabBar x:Name="MainTabBar" IsVisible="False">
+        <Tab Title="Chats" Icon="chat_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate main:ConversationListPage}"
+                Route="ConversationList" />
+        </Tab>
+        <Tab Title="Status" Icon="status_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate status:StatusFeedPage}"
+                Route="StatusFeed" />
+        </Tab>
+        <Tab Title="Groups" Icon="group_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate group:GroupListPage}"
+                Route="Groups" />
+        </Tab>
+        <Tab Title="Calls" Icon="calls_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate call:CallsPage}"
+                Route="Calls" />
+        </Tab>
+        <Tab Title="Channels" Icon="channel_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate main:ChannelListPage}"
+                Route="ChannelList" />
+        </Tab>
+        <Tab Title="You" Icon="settings_icon.png">
+            <ShellContent
+                ContentTemplate="{DataTemplate settings:YouPage}"
+                Route="You" />
+        </Tab>
+    </TabBar>
+
+</Shell>

@@ -7,7 +7,7 @@ import {
 import oracledb from 'oracledb';
 import dotenv from 'dotenv';
 
-dotenv.config({ path: '../../linkup-backend/.env' });
+dotenv.config({ path: '../../clloxy-backend/.env' });
 
 oracledb.outFormat = oracledb.OUT_FORMAT_OBJECT;
 
@@ -43,7 +43,7 @@ async function runQuery(sql: string, binds: unknown[] = []): Promise<unknown> {
 }
 
 const server = new Server(
-  { name: 'linkup-oracle-mcp', version: '1.0.0' },
+  { name: 'clloxy-oracle-mcp', version: '1.0.0' },
   { capabilities: { tools: {} } },
 );
 
@@ -51,7 +51,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
   tools: [
     {
       name: 'query',
-      description: 'Run a SELECT SQL query against the LinkUp Oracle database',
+      description: 'Run a SELECT SQL query against the Clloxy Oracle database',
       inputSchema: {
         type: 'object',
         properties: {
@@ -86,12 +86,12 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     },
     {
       name: 'list_tables',
-      description: 'List all tables in the LinkUp schema',
+      description: 'List all tables in the Clloxy schema',
       inputSchema: { type: 'object', properties: {} },
     },
     {
       name: 'get_stats',
-      description: 'Get row counts and basic stats for all LinkUp tables',
+      description: 'Get row counts and basic stats for all Clloxy tables',
       inputSchema: { type: 'object', properties: {} },
     },
   ],

@@ -1,14 +1,14 @@
-# LinkUp — Secure Messaging App
+# Clloxy — Secure Messaging App
 
 ## About
 
-**LinkUp** is a privacy-first, Signal-class end-to-end encrypted (E2EE) messaging app for Android and iOS. It is built as a semester project to demonstrate how modern secure communication protocols can be implemented from the ground up in a real mobile application.
+**Clloxy** is a privacy-first, Signal-class end-to-end encrypted (E2EE) messaging app for Android and iOS. It is built as a semester project to demonstrate how modern secure communication protocols can be implemented from the ground up in a real mobile application.
 
 The app is modeled after Signal's security architecture — every message, voice note, and call is encrypted on-device before it ever reaches the server. The server acts purely as a relay: it stores and forwards opaque ciphertexts, never plaintext. Even if the backend database were fully compromised, no message content, media, or private keys would be exposed.
 
 ### What Makes It Different
 
-| Property | LinkUp |
+| Property | Clloxy |
 |---|---|
 | Message encryption | Signal Protocol (X3DH key agreement + Double Ratchet) |
 | Server-side plaintext | None — `Message.ciphertext` is raw bytes, no text column |
@@ -54,8 +54,8 @@ The app is modeled after Signal's security architecture — every message, voice
 
 ```
 my_apps/
-├── LinkUp/                  # .NET MAUI client (Android + iOS)
-└── linkup-backend/          # Node.js + TypeScript backend
+├── Clloxy/                  # .NET MAUI client (Android + iOS)
+└── clloxy-backend/          # Node.js + TypeScript backend
 ```
 
 ---
@@ -86,7 +86,7 @@ my_apps/
 The original MAUI Blazor Hybrid template has been fully migrated to pure MAUI XAML.
 
 **Changes made:**
-- `LinkUp.csproj` — SDK changed from `Microsoft.NET.Sdk.Razor` to `Microsoft.NET.Sdk`. Blazor package removed. All new NuGet packages added. Old `Components/` and `MainPage.xaml` excluded from build via `<ItemGroup><Compile Remove="...">`.
+- `Clloxy.csproj` — SDK changed from `Microsoft.NET.Sdk.Razor` to `Microsoft.NET.Sdk`. Blazor package removed. All new NuGet packages added. Old `Components/` and `MainPage.xaml` excluded from build via `<ItemGroup><Compile Remove="...">`.
 - `AppShell.xaml` / `AppShell.xaml.cs` — Shell-based navigation created. Two states: auth flow (phone entry) and main tab bar (Chats + Settings). Routes registered for Chat, VoiceCall, VideoCall, LinkedDevices, LinkDevice.
 - `MauiProgram.cs` — Full DI container setup: all services, ViewModels, and pages registered. CommunityToolkit.Maui initialized.
 - `App.xaml` / `App.xaml.cs` — App lock on `OnSleep`/`OnResume` (30-second grace timer). Security overlay to prevent app-switcher screenshots. Navigation based on auth state on startup.
@@ -309,16 +309,16 @@ private static string SimulateSignalDecrypt(byte[] ciphertext) =>
 The MAUI client uses **SignalR** (`Microsoft.AspNetCore.SignalR.Client`) but the backend uses raw **Socket.io**. These are incompatible protocols. Fix by choosing one:
 
 **Option A — Switch MAUI to Socket.io client (recommended, keeps Node.js backend):**
-1. Remove `Microsoft.AspNetCore.SignalR.Client` from `LinkUp.csproj`
+1. Remove `Microsoft.AspNetCore.SignalR.Client` from `Clloxy.csproj`
 2. Add `SocketIOClient` NuGet package
 3. Rewrite `WebSocketService.cs` to use `SocketIO` client with `.On("message:deliver", ...)` handlers
 
 **Option B — Switch backend to ASP.NET Core SignalR:**
-1. Rewrite `linkup-backend` in ASP.NET Core (or add a .NET SignalR hub alongside the Node.js server)
+1. Rewrite `clloxy-backend` in ASP.NET Core (or add a .NET SignalR hub alongside the Node.js server)
 2. MAUI client code stays as-is
 
 #### 3. libsignal NuGet Package Name
-**File:** `LinkUp.csproj` (line is commented out)
+**File:** `Clloxy.csproj` (line is commented out)
 
 ```xml
 <!-- <PackageReference Include="libsignal-protocol-dotnet" Version="2.*" /> -->
@@ -472,7 +472,7 @@ Similar flow to voice notes but not yet wired into `ChatPage`. Media types `Imag
 ### Backend Setup
 
 ```bash
-cd linkup-backend
+cd clloxy-backend
 
 # Install dependencies
 npm install
@@ -492,7 +492,7 @@ npm run dev
 
 ### MAUI Client Setup
 
-1. Open `LinkUp.slnx` in Visual Studio 2022 (v17.8+) or Rider
+1. Open `Clloxy.slnx` in Visual Studio 2022 (v17.8+) or Rider
 2. Edit `Constants.cs` — set `ApiBaseUrl` to your backend URL:
    ```csharp
    public const string ApiBaseUrl = "http://10.0.2.2:3000"; // Android emulator → localhost
@@ -502,19 +502,19 @@ npm run dev
 4. Select target (Android emulator or iOS simulator)
 5. Run
 
-> **Note:** Some NuGet packages may not yet be available with the exact versions specified. Check NuGet.org if a package restore fails and adjust the version constraint in `LinkUp.csproj`.
+> **Note:** Some NuGet packages may not yet be available with the exact versions specified. Check NuGet.org if a package restore fails and adjust the version constraint in `Clloxy.csproj`.
 
 ---
 
 ## File Tree
 
 ```
-LinkUp/
+Clloxy/
 ├── App.xaml / App.xaml.cs              # App lifecycle + app lock
 ├── AppShell.xaml / .cs                 # Shell navigation
 ├── Constants.cs                        # All app-wide constants
 ├── MauiProgram.cs                      # DI container + MAUI bootstrap
-├── LinkUp.csproj                       # NuGet packages + build config
+├── Clloxy.csproj                       # NuGet packages + build config
 │
 ├── Models/
 │   ├── ApiResponse.cs
@@ -596,7 +596,7 @@ LinkUp/
         ├── AppDelegate.cs              # APNs + screenshot detection
         └── Info.plist                  # Usage descriptions + background modes
 
-linkup-backend/
+clloxy-backend/
 ├── package.json
 ├── tsconfig.json
 ├── .env.example

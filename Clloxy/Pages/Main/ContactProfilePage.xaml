@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    x:Class="Clloxy.Pages.Main.ContactProfilePage"
+    x:DataType="vm:ContactProfileViewModel"
+    BackgroundColor="{StaticResource Background}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0">
+
+            <!-- Profile hero -->
+            <Grid Padding="0,40,0,24" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#200E42" Offset="0" />
+                        <GradientStop Color="#111028" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+
+                <!-- Avatar -->
+                <Border Grid.Row="0" StrokeShape="Ellipse" Stroke="{StaticResource Primary}"
+                        StrokeThickness="2" WidthRequest="90" HeightRequest="90"
+                        HorizontalOptions="Center">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
+                            <GradientStop Color="{StaticResource PrimaryLight}" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Label Text="{Binding Initials}" TextColor="White" FontSize="32"
+                           FontFamily="OpenSansSemibold" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+                <Label Grid.Row="1" Text="{Binding DisplayName}"
+                       FontSize="22" FontFamily="OpenSansSemibold"
+                       TextColor="{StaticResource TextPrimary}"
+                       HorizontalOptions="Center" />
+
+                <Label Grid.Row="2" Text="{Binding PhoneNumber}"
+                       FontSize="14" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" />
+
+                <Label Grid.Row="3" Text="{Binding About}"
+                       FontSize="13" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" HorizontalTextAlignment="Center"
+                       Margin="24,0" />
+
+                <Label Grid.Row="4"
+                       Text="{Binding LastSeenText}"
+                       FontSize="12" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" Opacity="0.7" />
+            </Grid>
+
+            <!-- Quick actions -->
+            <Grid ColumnDefinitions="*,*,*" Padding="24,20" ColumnSpacing="12">
+                <Border Grid.Column="0" BackgroundColor="{StaticResource Surface}"
+                        StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="12,14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding MessageCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="&#x1F4AC;" FontSize="24" HorizontalOptions="Center" />
+                        <Label Text="Message" FontSize="11" TextColor="{StaticResource TextSecondary}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1" BackgroundColor="{StaticResource Surface}"
+                        StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="12,14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CallCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="&#x1F4DE;" FontSize="24" HorizontalOptions="Center" />
+                        <Label Text="Call" FontSize="11" TextColor="{StaticResource TextSecondary}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="2" BackgroundColor="{StaticResource Surface}"
+                        StrokeShape="RoundRectangle 12" StrokeThickness="0" Padding="12,14">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding VideoCallCommand}" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="&#x1F4F9;" FontSize="24" HorizontalOptions="Center" />
+                        <Label Text="Video" FontSize="11" TextColor="{StaticResource TextSecondary}"
+                               HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- Actions -->
+            <Border StrokeShape="RoundRectangle 16" Stroke="{StaticResource GlassBorder}"
+                    BackgroundColor="{StaticResource Surface}" StrokeThickness="1" Margin="14">
+                <VerticalStackLayout Spacing="0">
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding BlockCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0" Text="{Binding BlockLabel}" FontSize="15"
+                               TextColor="{StaticResource Error}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="›" FontSize="22"
+                               TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" Margin="0,0,4,0" />
+                    </Grid>
+
+                    <BoxView Style="{StaticResource DividerStyle}" Margin="16,0,0,0" />
+
+                    <Grid ColumnDefinitions="*,Auto" Style="{StaticResource SettingsRowStyle}">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ReportCommand}" />
+                        </Grid.GestureRecognizers>
+                        <Label Grid.Column="0" Text="Report" FontSize="15"
+                               TextColor="{StaticResource Error}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="›" FontSize="22"
+                               TextColor="{StaticResource TextSecondary}" VerticalOptions="Center" Margin="0,0,4,0" />
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

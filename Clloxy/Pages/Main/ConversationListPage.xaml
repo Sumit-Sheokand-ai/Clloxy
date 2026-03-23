@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    xmlns:models="clr-namespace:Clloxy.Models"
+    xmlns:controls="clr-namespace:Clloxy.Controls"
+    x:Class="Clloxy.Pages.Main.ConversationListPage"
+    x:DataType="vm:ConversationListViewModel"
+    BackgroundColor="{StaticResource Background}">
+
+    <!-- Custom title -->
+    <Shell.TitleView>
+        <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+            <Image Source="clloxy_logo.png" WidthRequest="26" HeightRequest="26" Aspect="AspectFit" />
+            <Label Text="Clloxy" FontFamily="OpenSansSemibold" FontSize="19"
+                   TextColor="{StaticResource TextPrimary}" VerticalOptions="Center"
+                   CharacterSpacing="0.3" />
+        </HorizontalStackLayout>
+    </Shell.TitleView>
+
+    <Grid RowDefinitions="Auto,Auto,*">
+
+        <!-- Connection status banner (Phase W) -->
+        <Border
+            Grid.Row="0"
+            BackgroundColor="#CC1A1A35"
+            StrokeThickness="0"
+            Padding="8,4"
+            IsVisible="{Binding IsConnected, Converter={StaticResource InvertedBoolConverter}}">
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="8">
+                <ActivityIndicator IsRunning="True" Color="{StaticResource Primary}"
+                    WidthRequest="12" HeightRequest="12" VerticalOptions="Center" />
+                <Label Text="Connecting…" TextColor="{StaticResource TextSecondary}" FontSize="12" />
+            </HorizontalStackLayout>
+        </Border>
+
+        <!-- Search bar — refined pill; tap navigates to GlobalSearchPage -->
+        <Grid Grid.Row="1" Margin="14,10,14,4">
+            <Border
+                StrokeShape="RoundRectangle 16"
+                Stroke="{StaticResource InputBorder}"
+                BackgroundColor="{StaticResource Surface}"
+                Padding="14,0">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Label
+                        Grid.Column="0"
+                        Text="&#x25CC;"
+                        FontSize="14"
+                        TextColor="{StaticResource TextSecondary}"
+                        VerticalOptions="Center"
+                        Opacity="0.6" />
+                    <Entry
+                        Grid.Column="1"
+                        Text="{Binding SearchQuery}"
+                        Placeholder="Search"
+                        HeightRequest="46" />
+                </Grid>
+            </Border>
+            <!-- Transparent overlay: tap opens global search -->
+            <Border StrokeShape="RoundRectangle 16" BackgroundColor="Transparent">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding OpenGlobalSearchCommand}" />
+                </Border.GestureRecognizers>
+            </Border>
+        </Grid>
+
+        <!-- Conversation list with pull-to-refresh -->
+        <RefreshView
+            Grid.Row="2"
+            Command="{Binding RefreshCommand}"
+            IsRefreshing="{Binding IsLoading}"
+            RefreshColor="{StaticResource Primary}">
+            <CollectionView
+                ItemsSource="{Binding Conversations}"
+                SelectionMode="None">
+
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="16" Padding="48,0">
+                        <Label Text="💬" FontSize="56" HorizontalOptions="Center" Opacity="0.25" />
+                        <Label Text="No conversations yet"
+                               FontFamily="OpenSansSemibold" FontSize="17"
+                               TextColor="{StaticResource TextPrimary}"
+                               HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                        <Label Text="Tap + to start a new secure conversation"
+                               Style="{StaticResource SubtitleLabel}"
+                               FontSize="13"
+                               HorizontalOptions="Center" HorizontalTextAlignment="Center"
+                               Opacity="0.7" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:Conversation">
+                        <SwipeView>
+
+                            <!-- Left swipe: Pin + Mute -->
+                            <SwipeView.LeftItems>
+                                <SwipeItems Mode="Reveal">
+                                    <SwipeItem
+                                        Text="{Binding IsPinned, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Unpin|Pin'}"
+                                        BackgroundColor="#4A90E2"
+                                        IconImageSource="pin_icon.png"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ConversationListViewModel}}, Path=PinConversationCommand}"
+                                        CommandParameter="{Binding .}" />
+                                    <SwipeItem
+                                        Text="{Binding IsMuted, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Unmute|Mute'}"
+                                        BackgroundColor="#8B8FA8"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ConversationListViewModel}}, Path=MuteConversationCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.LeftItems>
+
+                            <!-- Right swipe: Archive -->
+                            <SwipeView.RightItems>
+                                <SwipeItems Mode="Reveal">
+                                    <SwipeItem
+                                        Text="{Binding IsArchived, Converter={StaticResource BoolToStringConverter}, ConverterParameter='Unarchive|Archive'}"
+                                        BackgroundColor="#FF9800"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ConversationListViewModel}}, Path=ArchiveConversationCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Grid>
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ConversationListViewModel}}, Path=OpenChatCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+
+                                <VerticalStackLayout Spacing="0">
+                                    <Grid ColumnDefinitions="3,68,*,Auto" Padding="0,11,16,11" ColumnSpacing="0">
+
+                                        <!-- Unread accent strip (left edge) -->
+                                        <BoxView
+                                            Grid.Column="0"
+                                            BackgroundColor="{StaticResource Primary}"
+                                            VerticalOptions="Fill"
+                                            IsVisible="{Binding UnreadCount, Converter={StaticResource GreaterThanZeroConverter}}" />
+
+                                        <!-- Avatar -->
+                                        <Grid Grid.Column="1"
+                                              WidthRequest="52" HeightRequest="52"
+                                              HorizontalOptions="Center" VerticalOptions="Center">
+                                            <Border StrokeShape="Ellipse" StrokeThickness="0"
+                                                    WidthRequest="52" HeightRequest="52"
+                                                    HorizontalOptions="Center" VerticalOptions="Center">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                        <GradientStop Color="#3A3480" Offset="0.0" />
+                                                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <Label Text="{Binding PeerDisplayName, Converter={StaticResource InitialsConverter}}"
+                                                       TextColor="White" FontFamily="OpenSansSemibold" FontSize="17"
+                                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <!-- Pin badge -->
+                                            <Border IsVisible="{Binding IsPinned}"
+                                                    BackgroundColor="{StaticResource Primary}"
+                                                    StrokeShape="Ellipse" StrokeThickness="0"
+                                                    WidthRequest="18" HeightRequest="18"
+                                                    HorizontalOptions="End" VerticalOptions="Start">
+                                                <Label Text="📌" FontSize="9" HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                            <Ellipse Fill="{StaticResource Background}"
+                                                     WidthRequest="15" HeightRequest="15"
+                                                     HorizontalOptions="End" VerticalOptions="End"
+                                                     IsVisible="{Binding IsOnline}" />
+                                            <Ellipse Fill="{StaticResource OnlineDot}"
+                                                     WidthRequest="11" HeightRequest="11"
+                                                     HorizontalOptions="End" VerticalOptions="End"
+                                                     Margin="0,0,2,2"
+                                                     IsVisible="{Binding IsOnline}" />
+                                        </Grid>
+
+                                        <!-- Name + preview -->
+                                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center"
+                                                             Spacing="4" Margin="12,0,8,0">
+                                            <HorizontalStackLayout Spacing="6">
+                                                <Label Text="{Binding PeerDisplayName}"
+                                                       FontFamily="OpenSansSemibold" FontSize="15"
+                                                       TextColor="{StaticResource TextPrimary}"
+                                                       LineBreakMode="TailTruncation" />
+                                                <Label Text="🔇" FontSize="11" IsVisible="{Binding IsMuted}"
+                                                       VerticalOptions="Center" Opacity="0.6" />
+                                            </HorizontalStackLayout>
+                                            <Label Text="{Binding LastMessagePreview}"
+                                                   Style="{StaticResource SubtitleLabel}"
+                                                   FontSize="13" LineBreakMode="TailTruncation" MaxLines="1" />
+                                        </VerticalStackLayout>
+
+                                        <!-- Time + unread badge -->
+                                        <VerticalStackLayout Grid.Column="3" VerticalOptions="Center"
+                                                             Spacing="7" HorizontalOptions="End">
+                                            <Label Text="{Binding LastMessageAt, StringFormat='{0:HH:mm}'}"
+                                                   Style="{StaticResource SubtitleLabel}"
+                                                   FontSize="11" HorizontalOptions="End" />
+                                            <Border StrokeShape="RoundRectangle 12" StrokeThickness="0"
+                                                    Padding="6,2" MinimumWidthRequest="22" HeightRequest="20"
+                                                    IsVisible="{Binding UnreadCount, Converter={StaticResource GreaterThanZeroConverter}}"
+                                                    HorizontalOptions="End">
+                                                <Border.Background>
+                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                                        <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                                                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                                    </LinearGradientBrush>
+                                                </Border.Background>
+                                                <Label Text="{Binding UnreadCount}" TextColor="White"
+                                                       FontSize="11" FontFamily="OpenSansSemibold"
+                                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Border>
+                                        </VerticalStackLayout>
+
+                                    </Grid>
+                                    <BoxView Style="{StaticResource DividerStyle}" Margin="82,0,0,0" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- Loading overlay -->
+        <ActivityIndicator
+            Grid.Row="2"
+            IsRunning="{Binding IsLoading}"
+            IsVisible="{Binding IsLoading}"
+            VerticalOptions="Center"
+            HorizontalOptions="Center" />
+
+        <!-- In-app notification banner (Phase H1) -->
+        <controls:InAppNotificationBanner
+            x:Name="NotificationBanner"
+            Grid.Row="2"
+            IsVisible="False"
+            VerticalOptions="Start"
+            Margin="0,8,0,0"
+            ZIndex="10" />
+
+        <!-- FAB: New Chat -->
+        <Border
+            Grid.Row="2"
+            StrokeShape="Ellipse"
+            StrokeThickness="0"
+            WidthRequest="58" HeightRequest="58"
+            HorizontalOptions="End" VerticalOptions="End"
+            Margin="0,0,20,20">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+                    <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding GoToNewChatAsync2Command}" />
+            </Border.GestureRecognizers>
+            <Label Text="✏" FontSize="24" TextColor="White"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+
+    </Grid>
+</ContentPage>

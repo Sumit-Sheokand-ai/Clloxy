@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Settings"
+    x:Class="Clloxy.Pages.Settings.WallpaperPickerPage"
+    x:DataType="vm:WallpaperPickerViewModel"
+    Title="Chat Wallpaper">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="0" Padding="16">
+
+            <Label
+                Text="Choose a preset or a custom image for your chat background."
+                TextColor="{StaticResource TextSecondary}"
+                FontSize="14"
+                Margin="0,12,0,16" />
+
+            <!-- Preset grid -->
+            <CollectionView
+                ItemsSource="{x:Static vm:WallpaperPickerViewModel.Presets}"
+                SelectionMode="None">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="3" HorizontalItemSpacing="8" VerticalItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WallpaperOption">
+                        <Border
+                            StrokeShape="RoundRectangle 12"
+                            HeightRequest="90"
+                            BackgroundColor="{Binding Color}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:WallpaperPickerViewModel}}, Path=SelectPresetCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Label
+                                Text="{Binding Name}"
+                                TextColor="White"
+                                FontSize="12"
+                                HorizontalOptions="Center"
+                                VerticalOptions="End"
+                                Margin="4" />
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <BoxView HeightRequest="16" Color="Transparent" />
+
+            <!-- Custom image picker -->
+            <Button
+                Text="Choose Custom Image"
+                Command="{Binding PickCustomImageCommand}"
+                BackgroundColor="{StaticResource Surface}"
+                TextColor="{StaticResource Primary}"
+                BorderColor="{StaticResource Primary}"
+                BorderWidth="1"
+                CornerRadius="10"
+                HeightRequest="48" />
+
+            <Label
+                Text="{Binding SelectedPreset, StringFormat='Current: {0}'}"
+                TextColor="{StaticResource TextSecondary}"
+                FontSize="13"
+                HorizontalOptions="Center"
+                Margin="0,12,0,0" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
