@@ -416,7 +416,7 @@ namespace Clloxy.ViewModels.Chat
         };
 
         [RelayCommand]
-        private async Task StarMessageAsync(ChatMessage message)
+        public async Task StarMessageAsync(ChatMessage message)
         {
             try
             {
@@ -597,7 +597,7 @@ namespace Clloxy.ViewModels.Chat
         }
 
         [RelayCommand]
-        private async Task ForwardMessageAsync(ChatMessage message)
+        public async Task ForwardMessageAsync(ChatMessage message)
         {
             await Shell.Current.GoToAsync("ForwardPicker");
         }
