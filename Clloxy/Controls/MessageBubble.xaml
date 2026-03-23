@@ -147,6 +147,12 @@
                                FontSize="12" TextColor="{StaticResource TextSecondary}" />
                     </HorizontalStackLayout>
 
+                    <!-- Voice note transcript (sent) -->
+                    <Label Text="{Binding Transcript}"
+                           IsVisible="{Binding Transcript, Converter={StaticResource IsNotNullConverter}}"
+                           FontSize="13" Margin="0,4,0,0"
+                           BackgroundColor="#10000000" Padding="6"/>
+
                     <!-- View once (unopened) -->
                     <Border
                         IsVisible="{Binding IsViewOnce}"
@@ -333,6 +339,12 @@
                         <Label Text="{Binding VoiceNoteDurationSeconds, StringFormat='{0}s'}"
                                FontSize="12" TextColor="{StaticResource TextSecondary}" />
                     </HorizontalStackLayout>
+
+                    <!-- Voice note transcript (received) -->
+                    <Label Text="{Binding Transcript}"
+                           IsVisible="{Binding Transcript, Converter={StaticResource IsNotNullConverter}}"
+                           FontSize="13" Margin="0,4,0,0"
+                           BackgroundColor="#10000000" Padding="6"/>
 
                     <!-- View once (unopened) -->
                     <Border

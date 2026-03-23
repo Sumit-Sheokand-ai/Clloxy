@@ -171,6 +171,7 @@ namespace Clloxy.Models
         public string? AvatarUrl { get; set; }
         public string Role { get; set; } = "MEMBER";
         public bool IsAdmin => Role == "ADMIN";
+        public string? Tag { get; set; }
     }
 
     public class StickerPack
