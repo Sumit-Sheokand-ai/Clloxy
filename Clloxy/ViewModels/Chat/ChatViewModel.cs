@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Clloxy.Database.Models;
 using Clloxy.Database.Repositories;
 using Clloxy.Models;
+using Clloxy.Pages.Main;
 using Clloxy.Services;
 using Clloxy.Services.Abstractions;
 
@@ -553,38 +554,9 @@ namespace Clloxy.ViewModels.Chat
         {
             if (message.Type == MessageType.DateSeparator) return;
 
-            var options = new List<string> { "Reply", "Copy", message.IsStarred ? "Unstar" : "Star", "Forward", "Info" };
-            if (message.IsSentByMe) options.Add("Edit");
-            options.Add("Delete");
-
-            var action = await Shell.Current.CurrentPage.DisplayActionSheet(
-                null, "Cancel", null, options.ToArray());
-
-            switch (action)
-            {
-                case "Reply":
-                    ReplyToMessage = message;
-                    break;
-                case "Copy":
-                    await CopyMessageAsync(message);
-                    break;
-                case "Star":
-                case "Unstar":
-                    await StarMessageAsync(message);
-                    break;
-                case "Forward":
-                    await ForwardMessageAsync(message);
-                    break;
-                case "Info":
-                    await ShowMessageInfoAsync(message);
-                    break;
-                case "Edit":
-                    StartEdit(message);
-                    break;
-                case "Delete":
-                    await DeleteMessageAsync(message);
-                    break;
-            }
+            var vm = new ContextMenuViewModel(message, this);
+            var sheet = new ContextMenuSheet(vm);
+            await Shell.Current.Navigation.PushModalAsync(sheet, animated: true);
         }
 
         [RelayCommand]
@@ -628,6 +600,33 @@ namespace Clloxy.ViewModels.Chat
         private async Task ForwardMessageAsync(ChatMessage message)
         {
             await Shell.Current.GoToAsync("ForwardPicker");
+        }
+
+        public async Task TranslateMessageAsync(ChatMessage message)
+        {
+            // Stub — on-device translation to be implemented in a future task
+            await Task.CompletedTask;
+        }
+
+        public async Task TranscribeMessageAsync(ChatMessage message)
+        {
+            // Stub — on-device voice transcription to be implemented in a future task
+            await Task.CompletedTask;
+        }
+
+        public async Task DeleteForEveryoneAsync(ChatMessage message)
+        {
+            try
+            {
+                await _apiClient.DeleteVoidAsync($"/api/messages/{message.Id}");
+                var idx = Messages.IndexOf(message);
+                if (idx >= 0)
+                    Messages.RemoveAt(idx);
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = $"Delete failed: {ex.Message}";
+            }
         }
 
         [RelayCommand]
