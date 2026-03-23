@@ -42,6 +42,7 @@ namespace LinkUp
 #endif
 
             // Core services
+            builder.Services.AddSingleton<ChatLockService>();
             builder.Services.AddSingleton<ISecureStorageService, SecureStorageService>();
             builder.Services.AddSingleton<IApiClient, ApiClient>();
             builder.Services.AddSingleton<IAuthService, AuthService>();
