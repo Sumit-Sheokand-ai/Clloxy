@@ -20,6 +20,21 @@ namespace Clloxy.ViewModels.Settings
         [ObservableProperty] public partial bool SilenceUnknownCallers { get; set; }
         [ObservableProperty] public partial string GroupsWhoCanAdd { get; set; } = "EVERYONE";
         [ObservableProperty] public partial bool IsBusy { get; set; }
+        [ObservableProperty] public partial bool IsLoading { get; set; }
+        [ObservableProperty] public partial string? ErrorMessage { get; set; }
+
+        // Boolean convenience aliases used by simple toggle UIs
+        public bool LastSeenVisible
+        {
+            get => LastSeenVisibility == "EVERYONE";
+            set => LastSeenVisibility = value ? "EVERYONE" : "CONTACTS";
+        }
+
+        public bool ProfilePhotoVisible
+        {
+            get => ProfilePhotoVisibility == "EVERYONE";
+            set => ProfilePhotoVisibility = value ? "EVERYONE" : "CONTACTS";
+        }
 
         public PrivacySettingsViewModel(IApiClient apiClient)
         {

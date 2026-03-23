@@ -9,11 +9,4 @@ public partial class PrivacyCheckupPage : ContentPage
         InitializeComponent();
         BindingContext = vm;
     }
-
-    protected override void OnAppearing()
-    {
-        base.OnAppearing();
-        if (BindingContext is PrivacyCheckupViewModel vm)
-            vm.LoadCommand.Execute(null);
-    }
 }

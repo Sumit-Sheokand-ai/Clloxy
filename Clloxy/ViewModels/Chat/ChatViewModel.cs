@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Clloxy.Database.Models;
 using Clloxy.Database.Repositories;
 using Clloxy.Models;
+using Clloxy.Pages.Main;
 using Clloxy.Services;
 using Clloxy.Services.Abstractions;
 
@@ -20,6 +21,8 @@ namespace Clloxy.ViewModels.Chat
         private readonly DeviceRegistrationService _deviceRegService;
         private readonly IApiClient _apiClient;
         private readonly MediaEncryptionService _mediaEncryption;
+        private readonly ITranscriptionService _transcriptionService;
+        private readonly ITranslationService _translationService;
 
         [ObservableProperty]
         public partial string PeerId { get; set; }
@@ -71,7 +74,9 @@ namespace Clloxy.ViewModels.Chat
             IAuthService authService,
             DeviceRegistrationService deviceRegService,
             IApiClient apiClient,
-            MediaEncryptionService mediaEncryption)
+            MediaEncryptionService mediaEncryption,
+            ITranscriptionService transcriptionService,
+            ITranslationService translationService)
         {
             _messagingService = messagingService;
             _messageRepo = messageRepo;
@@ -80,6 +85,8 @@ namespace Clloxy.ViewModels.Chat
             _deviceRegService = deviceRegService;
             _apiClient = apiClient;
             _mediaEncryption = mediaEncryption;
+            _transcriptionService = transcriptionService;
+            _translationService = translationService;
 
             PeerId = string.Empty;
             PeerName = string.Empty;
@@ -87,6 +94,7 @@ namespace Clloxy.ViewModels.Chat
             Messages = new ObservableCollection<ChatMessage>();
 
             _messagingService.MessageReceived += OnMessageReceived;
+            _messagingService.MessageDeletedForEveryone += OnMessageDeletedForEveryone;
         }
 
         [RelayCommand]
@@ -415,7 +423,7 @@ namespace Clloxy.ViewModels.Chat
         };
 
         [RelayCommand]
-        private async Task StarMessageAsync(ChatMessage message)
+        public async Task StarMessageAsync(ChatMessage message)
         {
             try
             {
@@ -514,6 +522,16 @@ namespace Clloxy.ViewModels.Chat
             MainThread.BeginInvokeOnMainThread(() => Messages.Add(message));
         }
 
+        private void OnMessageDeletedForEveryone(string messageId)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                var message = Messages.FirstOrDefault(m => m.Id == messageId);
+                if (message != null)
+                    message.IsDeletedForEveryone = true;
+            });
+        }
+
         // ── Date Separators ──────────────────────────────────────────────────
 
         private static IEnumerable<ChatMessage> InjectDateSeparators(IEnumerable<ChatMessage> messages)
@@ -553,38 +571,9 @@ namespace Clloxy.ViewModels.Chat
         {
             if (message.Type == MessageType.DateSeparator) return;
 
-            var options = new List<string> { "Reply", "Copy", message.IsStarred ? "Unstar" : "Star", "Forward", "Info" };
-            if (message.IsSentByMe) options.Add("Edit");
-            options.Add("Delete");
-
-            var action = await Shell.Current.CurrentPage.DisplayActionSheet(
-                null, "Cancel", null, options.ToArray());
-
-            switch (action)
-            {
-                case "Reply":
-                    ReplyToMessage = message;
-                    break;
-                case "Copy":
-                    await CopyMessageAsync(message);
-                    break;
-                case "Star":
-                case "Unstar":
-                    await StarMessageAsync(message);
-                    break;
-                case "Forward":
-                    await ForwardMessageAsync(message);
-                    break;
-                case "Info":
-                    await ShowMessageInfoAsync(message);
-                    break;
-                case "Edit":
-                    StartEdit(message);
-                    break;
-                case "Delete":
-                    await DeleteMessageAsync(message);
-                    break;
-            }
+            var vm = new ContextMenuViewModel(message, this);
+            var sheet = new ContextMenuSheet(vm);
+            await Shell.Current.Navigation.PushModalAsync(sheet, animated: true);
         }
 
         [RelayCommand]
@@ -612,11 +601,16 @@ namespace Clloxy.ViewModels.Chat
             try
             {
                 if (choice == "Delete for everyone")
-                    await _apiClient.DeleteVoidAsync($"/api/messages/{message.Id}");
-
-                var idx = Messages.IndexOf(message);
-                if (idx >= 0)
-                    Messages.RemoveAt(idx);
+                {
+                    await _apiClient.DeleteVoidAsync($"/api/messages/{message.Id}?scope=all");
+                    message.IsDeletedForEveryone = true;
+                }
+                else
+                {
+                    var idx = Messages.IndexOf(message);
+                    if (idx >= 0)
+                        Messages.RemoveAt(idx);
+                }
             }
             catch (Exception ex)
             {
@@ -625,9 +619,55 @@ namespace Clloxy.ViewModels.Chat
         }
 
         [RelayCommand]
-        private async Task ForwardMessageAsync(ChatMessage message)
+        public async Task ForwardMessageAsync(ChatMessage message)
         {
             await Shell.Current.GoToAsync("ForwardPicker");
+        }
+
+        public async Task TranslateMessageAsync(ChatMessage message)
+        {
+            try
+            {
+                var translated = await _translationService.TranslateAsync(message.DecryptedText ?? string.Empty, "en");
+                message.TranslatedText = translated ?? "Translation unavailable";
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+                System.Diagnostics.Debug.WriteLine($"TranslateMessageAsync: {ex}");
+            }
+        }
+
+        public async Task TranscribeMessageAsync(ChatMessage message)
+        {
+            if (string.IsNullOrEmpty(message.LocalMediaPath))
+            {
+                message.Transcript = "No audio file available";
+                return;
+            }
+            try
+            {
+                var transcript = await _transcriptionService.TranscribeAudioAsync(message.LocalMediaPath);
+                message.Transcript = transcript ?? "Transcript unavailable";
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+                System.Diagnostics.Debug.WriteLine($"TranscribeMessageAsync: {ex}");
+            }
+        }
+
+        public async Task DeleteForEveryoneAsync(ChatMessage message)
+        {
+            try
+            {
+                await _apiClient.DeleteVoidAsync($"/api/messages/{message.Id}?scope=all");
+                message.IsDeletedForEveryone = true;
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+            }
         }
 
         [RelayCommand]

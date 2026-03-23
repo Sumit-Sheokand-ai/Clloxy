@@ -52,6 +52,8 @@ namespace Clloxy
             Routing.RegisterRoute("CommunityList", typeof(Pages.Group.CommunityListPage));
             Routing.RegisterRoute("CommunityInfo", typeof(Pages.Group.CommunityInfoPage));
             Routing.RegisterRoute("CreateCommunity", typeof(Pages.Group.CreateCommunityPage));
+            Routing.RegisterRoute("GroupMessageHistory", typeof(Pages.Group.GroupMessageHistoryPage));
+            Routing.RegisterRoute("CommunityEvents", typeof(Pages.Community.CommunityEventsPage));
 
             // Phase 9 — Group calls
             Routing.RegisterRoute("GroupCall", typeof(Pages.Call.GroupCallPage));
@@ -93,6 +95,9 @@ namespace Clloxy
 
             // Sprint Z — Onboarding
             Routing.RegisterRoute("Onboarding", typeof(Pages.Auth.OnboardingPage));
+
+            // Task 10.1 — Business Catalog
+            Routing.RegisterRoute("BusinessCatalog", typeof(Pages.Business.BusinessCatalogPage));
 
             // Phase 11 — WhatsApp feature parity
             Routing.RegisterRoute("KeptMessages", typeof(Pages.Main.KeptMessagesPage));

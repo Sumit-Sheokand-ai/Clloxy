@@ -5,6 +5,7 @@
     xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
     xmlns:models="clr-namespace:Clloxy.Models"
     xmlns:controls="clr-namespace:Clloxy.Controls"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
     x:Class="Clloxy.Pages.Main.ChatPage"
     x:DataType="vm:ChatViewModel"
     Title="{Binding PeerName}"
@@ -53,12 +54,13 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:ChatMessage">
                     <Grid>
+                        <Grid.Behaviors>
+                            <toolkit:TouchBehavior
+                                LongPressCommand="{Binding Source={RelativeSource AncestorType={x:Type vm:ChatViewModel}}, Path=ShowContextMenuCommand}"
+                                LongPressCommandParameter="{Binding .}"
+                                LongPressDuration="400" />
+                        </Grid.Behaviors>
                         <Grid.GestureRecognizers>
-                            <!-- Tap for context menu -->
-                            <TapGestureRecognizer
-                                NumberOfTapsRequired="2"
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ChatViewModel}}, Path=ShowContextMenuCommand}"
-                                CommandParameter="{Binding .}" />
                             <!-- Swipe right to reply -->
                             <SwipeGestureRecognizer
                                 Direction="Right"

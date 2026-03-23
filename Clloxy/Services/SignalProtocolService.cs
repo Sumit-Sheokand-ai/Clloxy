@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Clloxy.Core;
 using Clloxy.Database;
 using Clloxy.Database.Models;
 using Clloxy.Services.Abstractions;
@@ -730,13 +731,6 @@ namespace Clloxy.Services
     // ============================================================
     // Supporting data types
     // ============================================================
-
-    public class KeyPairBytes
-    {
-        public byte[] PrivateKey { get; }
-        public byte[] PublicKey { get; }
-        public KeyPairBytes(byte[] priv, byte[] pub) { PrivateKey = priv; PublicKey = pub; }
-    }
 
     public class DoubleRatchetSession
     {

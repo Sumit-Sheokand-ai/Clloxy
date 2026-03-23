@@ -28,10 +28,10 @@
                 ContentTemplate="{DataTemplate main:ConversationListPage}"
                 Route="ConversationList" />
         </Tab>
-        <Tab Title="Status" Icon="status_icon.png">
+        <Tab Title="Updates" Icon="status_icon.png">
             <ShellContent
-                ContentTemplate="{DataTemplate status:StatusFeedPage}"
-                Route="StatusFeed" />
+                ContentTemplate="{DataTemplate main:UpdatesPage}"
+                Route="Updates" />
         </Tab>
         <Tab Title="Groups" Icon="group_icon.png">
             <ShellContent
@@ -42,11 +42,6 @@
             <ShellContent
                 ContentTemplate="{DataTemplate call:CallsPage}"
                 Route="Calls" />
-        </Tab>
-        <Tab Title="Channels" Icon="channel_icon.png">
-            <ShellContent
-                ContentTemplate="{DataTemplate main:ChannelListPage}"
-                Route="ChannelList" />
         </Tab>
         <Tab Title="You" Icon="settings_icon.png">
             <ShellContent

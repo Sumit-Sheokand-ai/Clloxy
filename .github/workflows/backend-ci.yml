@@ -54,6 +54,9 @@ jobs:
           DATABASE_URL: postgresql://postgres:testpassword@localhost:5432/clloxy_test
           JWT_SECRET: test-secret-at-least-32-characters-long
           JWT_REFRESH_SECRET: test-refresh-secret-at-least-32-chars
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID || 'ACtestsid' }}
+          TWILIO_AUTH_TOKEN: test-auth-token
+          TWILIO_PHONE_NUMBER: +10000000000
           PORT: '3000'
           NODE_ENV: test
 
@@ -64,6 +67,9 @@ jobs:
           DATABASE_URL: postgresql://postgres:testpassword@localhost:5432/clloxy_test
           JWT_SECRET: test-secret-at-least-32-characters-long
           JWT_REFRESH_SECRET: test-refresh-secret-at-least-32-chars
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID || 'ACtestsid' }}
+          TWILIO_AUTH_TOKEN: test-auth-token
+          TWILIO_PHONE_NUMBER: +10000000000
           PORT: '3000'
           NODE_ENV: test
           LIVEKIT_API_KEY: test-key

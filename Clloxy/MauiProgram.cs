@@ -41,6 +41,7 @@ namespace Clloxy
 #endif
 
             // Core services
+            builder.Services.AddSingleton<ChatLockService>();
             builder.Services.AddSingleton<ISecureStorageService, SecureStorageService>();
             builder.Services.AddSingleton<IApiClient, ApiClient>();
             builder.Services.AddSingleton<IAuthService, AuthService>();
@@ -58,6 +59,8 @@ namespace Clloxy
             builder.Services.AddSingleton<ContactSyncService>();
             builder.Services.AddSingleton<AudioPlayerService>(); // needs MediaEncryptionService (auto-resolved)
             builder.Services.AddSingleton<InAppNotificationService>();
+            builder.Services.AddSingleton<ITranslationService, TranslationService>();
+            builder.Services.AddSingleton<ITranscriptionService, TranscriptionService>();
 
             // ViewModels (transient — each page gets a fresh instance)
             builder.Services.AddTransient<PhoneEntryViewModel>();
@@ -201,6 +204,14 @@ namespace Clloxy
             // Sprint Z — Onboarding
             builder.Services.AddTransient<Pages.Auth.OnboardingPage>();
 
+            // Updates tab (Status + Channels combined)
+            builder.Services.AddTransient<Clloxy.ViewModels.Chat.UpdatesViewModel>();
+            builder.Services.AddTransient<Clloxy.Pages.Main.UpdatesPage>();
+
+            // Task 10.1 — Business Catalog
+            builder.Services.AddTransient<ViewModels.Business.BusinessCatalogViewModel>();
+            builder.Services.AddTransient<Pages.Business.BusinessCatalogPage>();
+
             // Phase 11 — WhatsApp feature parity (ViewModels)
             builder.Services.AddTransient<ViewModels.Chat.KeptMessagesViewModel>();
             builder.Services.AddTransient<ViewModels.Channel.StarredChannelUpdatesViewModel>();
@@ -212,6 +223,7 @@ namespace Clloxy
             builder.Services.AddTransient<ViewModels.Group.GroupEventsViewModel>();
             builder.Services.AddTransient<ViewModels.Group.CreateGroupEventViewModel>();
             builder.Services.AddTransient<ViewModels.Group.VoiceChatViewModel>();
+            builder.Services.AddTransient<ViewModels.Group.GroupMessageHistoryViewModel>();
 
             // Phase 11 — WhatsApp feature parity (Pages)
             builder.Services.AddTransient<Pages.Main.KeptMessagesPage>();
@@ -224,6 +236,8 @@ namespace Clloxy
             builder.Services.AddTransient<Pages.Group.GroupEventsPage>();
             builder.Services.AddTransient<Pages.Group.CreateGroupEventPage>();
             builder.Services.AddTransient<Pages.Group.VoiceChatPage>();
+            builder.Services.AddTransient<Pages.Group.GroupMessageHistoryPage>();
+            builder.Services.AddTransient<Pages.Community.CommunityEventsPage>();
 
             // HTTP client
             builder.Services.AddHttpClient("clloxy", client =>

@@ -95,6 +95,7 @@ model User {
   statusPollAnswers    StatusPollAnswer[]
   groupEventRsvps      GroupEventRsvp[]
   groupMessageQueue    GroupMessageQueue[]   @relation("MessageQueueSender")
+  catalog              BusinessCatalog?
 
   @@map("users")
 }
@@ -1023,4 +1024,35 @@ model StatusPollAnswer {
 
   @@unique([statusId, userId])
   @@map("status_poll_answers")
+}
+
+// ============================================================
+// Business Catalog (Task 10.1)
+// ============================================================
+
+model BusinessCatalog {
+  id          String    @id @default(uuid())
+  userId      String    @unique @map("user_id")
+  name        String
+  description String?
+  createdAt   DateTime  @default(now()) @map("created_at")
+  user        User      @relation(fields: [userId], references: [id])
+  products    Product[]
+
+  @@map("business_catalogs")
+}
+
+model Product {
+  id          String          @id @default(uuid())
+  catalogId   String          @map("catalog_id")
+  name        String
+  description String?
+  price       Decimal?
+  currency    String          @default("USD")
+  imageUrl    String?         @map("image_url")
+  productCode String?         @map("product_code")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  catalog     BusinessCatalog @relation(fields: [catalogId], references: [id])
+
+  @@map("products")
 }
