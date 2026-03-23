@@ -12,7 +12,7 @@
     xmlns:status="clr-namespace:Clloxy.Pages.Status"
     xmlns:channel="clr-namespace:Clloxy.Pages.Main"
     Shell.FlyoutBehavior="Disabled"
-    Shell.BackgroundColor="#0E0C1E"
+    Shell.BackgroundColor="#0B0B14"
     Shell.TitleColor="White">
 
     <!-- Auth flow -->

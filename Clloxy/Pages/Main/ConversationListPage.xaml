@@ -19,9 +19,9 @@
         </HorizontalStackLayout>
     </Shell.TitleView>
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
 
-        <!-- Connection status banner (Phase W) -->
+        <!-- Connection status banner -->
         <Border
             Grid.Row="0"
             BackgroundColor="#CC1A1A35"
@@ -65,9 +65,32 @@
             </Border>
         </Grid>
 
+        <!-- Folder chip filter strip -->
+        <ScrollView
+            Grid.Row="2"
+            Orientation="Horizontal"
+            HorizontalScrollBarVisibility="Never"
+            BackgroundColor="{StaticResource Background}">
+            <HorizontalStackLayout Spacing="8" Padding="14,8">
+                <Border Style="{StaticResource FolderChipActiveStyle}">
+                    <Label Text="All" FontSize="13" FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource Primary}" />
+                </Border>
+                <Border Style="{StaticResource FolderChipStyle}">
+                    <Label Text="Unread" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </Border>
+                <Border Style="{StaticResource FolderChipStyle}">
+                    <Label Text="Groups" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </Border>
+                <Border Style="{StaticResource FolderChipStyle}">
+                    <Label Text="+ Manage" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+                </Border>
+            </HorizontalStackLayout>
+        </ScrollView>
+
         <!-- Conversation list with pull-to-refresh -->
         <RefreshView
-            Grid.Row="2"
+            Grid.Row="3"
             Command="{Binding RefreshCommand}"
             IsRefreshing="{Binding IsLoading}"
             RefreshColor="{StaticResource Primary}">
@@ -225,16 +248,16 @@
 
         <!-- Loading overlay -->
         <ActivityIndicator
-            Grid.Row="2"
+            Grid.Row="3"
             IsRunning="{Binding IsLoading}"
             IsVisible="{Binding IsLoading}"
             VerticalOptions="Center"
             HorizontalOptions="Center" />
 
-        <!-- In-app notification banner (Phase H1) -->
+        <!-- In-app notification banner -->
         <controls:InAppNotificationBanner
             x:Name="NotificationBanner"
-            Grid.Row="2"
+            Grid.Row="3"
             IsVisible="False"
             VerticalOptions="Start"
             Margin="0,8,0,0"
@@ -242,7 +265,7 @@
 
         <!-- FAB: New Chat -->
         <Border
-            Grid.Row="2"
+            Grid.Row="3"
             StrokeShape="Ellipse"
             StrokeThickness="0"
             WidthRequest="58" HeightRequest="58"

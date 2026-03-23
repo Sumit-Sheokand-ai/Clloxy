@@ -14,40 +14,51 @@
 
     <CollectionView ItemsSource="{Binding Communities}" SelectionMode="None">
         <CollectionView.EmptyView>
-            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center"
+                                 Spacing="16" Padding="48,0">
                 <Label Text="No communities yet" FontSize="17" FontFamily="OpenSansSemibold"
-                       TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
+                       TextColor="{StaticResource TextPrimary}"
+                       HorizontalOptions="Center" HorizontalTextAlignment="Center" />
                 <Label Text="Create or join a community to connect groups together."
                        FontSize="13" TextColor="{StaticResource TextSecondary}"
-                       HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                       HorizontalOptions="Center" HorizontalTextAlignment="Center" Opacity="0.7" />
+                <Button Text="New Community" Command="{Binding CreateCommunityCommand}"
+                        HorizontalOptions="Center" Margin="0,8,0,0" />
             </VerticalStackLayout>
         </CollectionView.EmptyView>
         <CollectionView.ItemTemplate>
             <DataTemplate x:DataType="vm:CommunityItem">
-                <Grid ColumnDefinitions="60,*" Padding="16,10">
-                    <Grid.GestureRecognizers>
+                <!-- Premium glass-border community card -->
+                <Border Style="{StaticResource ChannelCardStyle}" Margin="12,6">
+                    <Border.GestureRecognizers>
                         <TapGestureRecognizer
                             Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CommunityListViewModel}}, Path=OpenCommunityCommand}"
                             CommandParameter="{Binding .}" />
-                    </Grid.GestureRecognizers>
-                    <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
-                            WidthRequest="46" HeightRequest="46">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#3A3480" Offset="0.0" />
-                                <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Label Text="{Binding Name, Converter={StaticResource InitialsConverter}}"
-                               TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
-                               HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
-                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="3">
-                        <Label Text="{Binding Name}" FontSize="15" FontFamily="OpenSansSemibold"
-                               TextColor="{StaticResource TextPrimary}" />
-                        <Label Text="{Binding Role}" FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                    </VerticalStackLayout>
-                </Grid>
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="60,*" ColumnSpacing="12">
+                        <!-- Community gradient avatar -->
+                        <Border Grid.Column="0" StrokeShape="RoundRectangle 14" StrokeThickness="0"
+                                WidthRequest="52" HeightRequest="52"
+                                VerticalOptions="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#2D2B52" Offset="0.0" />
+                                    <GradientStop Color="{StaticResource PrimaryDark}" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="{Binding Name, Converter={StaticResource InitialsConverter}}"
+                                   TextColor="White" FontSize="18" FontFamily="OpenSansSemibold"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="4">
+                            <Label Text="{Binding Name}" FontSize="15" FontFamily="OpenSansSemibold"
+                                   TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding Role}" FontSize="12"
+                                   TextColor="{StaticResource TextSecondary}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
             </DataTemplate>
         </CollectionView.ItemTemplate>
     </CollectionView>

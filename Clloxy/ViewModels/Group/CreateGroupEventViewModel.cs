@@ -1,8 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LinkUp.Services.Abstractions;
+using Clloxy.Services.Abstractions;
 
-namespace LinkUp.ViewModels.Group;
+namespace Clloxy.ViewModels.Group;
 
 [QueryProperty(nameof(GroupId), "groupId")]
 public partial class CreateGroupEventViewModel : ObservableObject

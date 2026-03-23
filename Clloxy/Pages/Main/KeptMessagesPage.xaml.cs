@@ -1,6 +1,6 @@
-using LinkUp.ViewModels.Chat;
+using Clloxy.ViewModels.Chat;
 
-namespace LinkUp.Pages.Main;
+namespace Clloxy.Pages.Main;
 
 public partial class KeptMessagesPage : ContentPage
 {

@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LinkUp.Services.Abstractions;
+using Clloxy.Services.Abstractions;
 
-namespace LinkUp.ViewModels.Channel;
+namespace Clloxy.ViewModels.Channel;
 
 public partial class StarredChannelPostItem : ObservableObject
 {

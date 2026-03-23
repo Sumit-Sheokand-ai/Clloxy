@@ -90,8 +90,9 @@
         <!-- Reply bar (shown when replying) -->
         <Border
             Grid.Row="3"
-            BackgroundColor="{StaticResource Surface}"
-            StrokeThickness="0"
+            BackgroundColor="{StaticResource Surface2}"
+            StrokeThickness="1"
+            Stroke="{StaticResource GlassBorder}"
             Padding="12,8"
             IsVisible="{Binding ReplyToMessage, Converter={StaticResource NullToBoolConverter}}">
             <Grid ColumnDefinitions="4,*,Auto" ColumnSpacing="10">

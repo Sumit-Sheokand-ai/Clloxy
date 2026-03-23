@@ -115,17 +115,127 @@
 
     <!-- ── Shell / Navigation ── -->
     <Style TargetType="Shell" ApplyToDerivedTypes="True">
-        <Setter Property="Shell.BackgroundColor" Value="#0E0C1E" />
+        <Setter Property="Shell.BackgroundColor" Value="#0B0B14" />
         <Setter Property="Shell.ForegroundColor" Value="{StaticResource TextOnPrimary}" />
         <Setter Property="Shell.TitleColor" Value="{StaticResource TextOnPrimary}" />
-        <Setter Property="Shell.TabBarBackgroundColor" Value="#0E0C1E" />
+        <Setter Property="Shell.TabBarBackgroundColor" Value="#0B0B14" />
         <Setter Property="Shell.TabBarForegroundColor" Value="{StaticResource Primary}" />
-        <Setter Property="Shell.TabBarUnselectedColor" Value="#5A567A" />
+        <Setter Property="Shell.TabBarUnselectedColor" Value="#4A4770" />
         <Setter Property="Shell.TabBarTitleColor" Value="{StaticResource Primary}" />
     </Style>
 
     <Style TargetType="Page" ApplyToDerivedTypes="True">
         <Setter Property="BackgroundColor" Value="{StaticResource Background}" />
+    </Style>
+
+    <!-- ── Gradient brush resources ── -->
+    <LinearGradientBrush x:Key="PrimaryGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
+        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="AvatarGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#3A3480" Offset="0.0" />
+        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+    </LinearGradientBrush>
+
+    <!-- ── Folder chip styles ── -->
+    <Style x:Key="FolderChipStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{StaticResource InputBorder}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface2}" />
+        <Setter Property="Padding" Value="14,7" />
+    </Style>
+
+    <Style x:Key="FolderChipActiveStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{StaticResource GlassBorder}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource GlassSurface}" />
+        <Setter Property="Padding" Value="14,7" />
+    </Style>
+
+    <!-- ── Unread badge ── -->
+    <Style x:Key="UnreadBadgeStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="Background" Value="{StaticResource PrimaryGradientBrush}" />
+        <Setter Property="Padding" Value="5,2" />
+        <Setter Property="MinimumWidthRequest" Value="22" />
+        <Setter Property="HeightRequest" Value="20" />
+        <Setter Property="HorizontalOptions" Value="End" />
+    </Style>
+
+    <!-- ── Premium message bubble styles ── -->
+    <Style x:Key="BubbleSentStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 16,16,4,16" />
+        <Setter Property="StrokeThickness" Value="0.5" />
+        <Setter Property="Stroke" Value="{StaticResource BubbleSentBorder}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource BubbleSent}" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="MaximumWidthRequest" Value="300" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="Margin" Value="48,2,6,2" />
+    </Style>
+
+    <Style x:Key="BubbleReceivedStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 16,16,16,4" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{StaticResource SurfaceDark}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource BubbleReceived}" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="MaximumWidthRequest" Value="300" />
+        <Setter Property="HorizontalOptions" Value="Start" />
+        <Setter Property="Margin" Value="6,2,48,2" />
+    </Style>
+
+    <!-- ── Channel card ── -->
+    <Style x:Key="ChannelCardStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="Stroke" Value="{StaticResource GlassBorder}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="Padding" Value="14" />
+        <Setter Property="Margin" Value="12,4" />
+    </Style>
+
+    <!-- ── Callback button ── -->
+    <Style x:Key="CallbackBtnStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="Ellipse" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="WidthRequest" Value="44" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- ── FAB style ── -->
+    <Style x:Key="FabStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="Ellipse" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="WidthRequest" Value="58" />
+        <Setter Property="HeightRequest" Value="58" />
+        <Setter Property="HorizontalOptions" Value="End" />
+        <Setter Property="VerticalOptions" Value="End" />
+        <Setter Property="Margin" Value="0,0,20,20" />
+        <Setter Property="Background" Value="{StaticResource PrimaryGradientBrush}" />
+    </Style>
+
+    <!-- ── Chat input pill ── -->
+    <Style x:Key="ChatInputPillStyle" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 24" />
+        <Setter Property="Stroke" Value="{StaticResource InputBorder}" />
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface2}" />
+        <Setter Property="Padding" Value="14,0" />
+    </Style>
+
+    <!-- ── Group list row ── -->
+    <Style x:Key="GroupRowStyle" TargetType="Grid">
+        <Setter Property="BackgroundColor" Value="{StaticResource Surface}" />
+        <Setter Property="MinimumHeightRequest" Value="72" />
+        <Setter Property="Padding" Value="16,12" />
     </Style>
 
 </ResourceDictionary>

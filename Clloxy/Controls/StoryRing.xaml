@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="Clloxy.Controls.StoryRing"
+    x:Name="self">
+
+    <Grid WidthRequest="56" HeightRequest="56">
+
+        <!-- Gradient ring — shown when IsUnseen=True -->
+        <Border
+            StrokeShape="Ellipse"
+            StrokeThickness="2.5"
+            BackgroundColor="Transparent"
+            WidthRequest="56" HeightRequest="56"
+            HorizontalOptions="Center" VerticalOptions="Center"
+            IsVisible="{Binding IsUnseen, Source={x:Reference self}}">
+            <Border.Stroke>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#6366F1" Offset="0.0" />
+                    <GradientStop Color="#818CF8" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Stroke>
+            <BoxView BackgroundColor="Transparent" />
+        </Border>
+
+        <!-- Muted ring — shown when IsUnseen=False -->
+        <Border
+            StrokeShape="Ellipse"
+            StrokeThickness="2"
+            Stroke="#3A3A5C"
+            BackgroundColor="Transparent"
+            WidthRequest="56" HeightRequest="56"
+            HorizontalOptions="Center" VerticalOptions="Center"
+            IsVisible="{Binding IsUnseen, Source={x:Reference self}, Converter={StaticResource InvertedBoolConverter}}">
+            <BoxView BackgroundColor="Transparent" />
+        </Border>
+
+        <!-- Inner gradient avatar circle -->
+        <Border
+            StrokeShape="Ellipse"
+            StrokeThickness="0"
+            WidthRequest="48" HeightRequest="48"
+            HorizontalOptions="Center" VerticalOptions="Center">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#3A3480" Offset="0.0" />
+                    <GradientStop Color="#6366F1" Offset="1.0" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Label
+                Text="{Binding Initials, Source={x:Reference self}}"
+                TextColor="White"
+                FontFamily="OpenSansSemibold"
+                FontSize="16"
+                HorizontalOptions="Center"
+                VerticalOptions="Center" />
+        </Border>
+    </Grid>
+</ContentView>

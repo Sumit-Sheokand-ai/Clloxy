@@ -2,8 +2,8 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:vm="clr-namespace:LinkUp.ViewModels.Chat"
-    x:Class="LinkUp.Pages.Main.KeptMessagesPage"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Chat"
+    x:Class="Clloxy.Pages.Main.KeptMessagesPage"
     x:DataType="vm:KeptMessagesViewModel"
     Title="Kept Messages"
     BackgroundColor="{StaticResource Background}">

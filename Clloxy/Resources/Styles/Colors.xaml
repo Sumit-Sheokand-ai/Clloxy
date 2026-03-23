@@ -51,4 +51,22 @@
     <Color x:Key="GlassBorder">#18FFFFFF</Color>   <!-- white ~9% -->
     <Color x:Key="GlowPrimary">#336366F1</Color>   <!-- primary 20% -->
 
+    <!-- ── Premium bubble refinements ── -->
+    <Color x:Key="BubbleSent">#211E3C</Color>
+    <Color x:Key="BubbleReceived">#121220</Color>
+    <Color x:Key="BubbleSentBorder">#14FFFFFF</Color>
+
+    <!-- ── Status story ring ── -->
+    <Color x:Key="StatusRingUnseen">#6366F1</Color>
+    <Color x:Key="StatusRingSeen">#3A3A5C</Color>
+
+    <!-- ── Tab bar (frosted dark) ── -->
+    <Color x:Key="TabBarBg">#0B0B14</Color>
+
+    <!-- ── Modal scrim ── -->
+    <Color x:Key="Scrim">#99000000</Color>
+
+    <!-- ── Secondary glow ── -->
+    <Color x:Key="GlowSecondary">#1406B6D4</Color>
+
 </ResourceDictionary>

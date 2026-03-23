@@ -200,6 +200,15 @@ namespace Clloxy.Converters
             => throw new NotImplementedException();
     }
 
+    // Bool → surface color: true = Surface2 (elevated/active), false = Surface (flat/inactive)
+    public class BoolToSurfaceConverter : IValueConverter
+    {
+        public object Convert(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => value is true ? Color.FromArgb("#16162A") : Color.FromArgb("#0E0E18");
+        public object ConvertBack(object? value, Type targetType, object? parameter, System.Globalization.CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
     // Bool → status ring color (unviewed = Primary, viewed = grey)
     public class BoolToStatusRingColorConverter : IValueConverter
     {

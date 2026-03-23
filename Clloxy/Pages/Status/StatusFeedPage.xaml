@@ -9,72 +9,135 @@
     Title="Status"
     BackgroundColor="{StaticResource Background}">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
 
-        <!-- My status card -->
+        <!-- My status card (premium gradient ring) -->
         <Border Grid.Row="0" BackgroundColor="{StaticResource Surface}"
-                StrokeThickness="0" Padding="16,12">
-            <Grid ColumnDefinitions="60,*,Auto">
-                <!-- Add/view own status ring -->
-                <Grid Grid.Column="0" WidthRequest="52" HeightRequest="52">
-                    <Border StrokeShape="Ellipse" StrokeThickness="2"
-                            Stroke="{StaticResource Primary}"
-                            WidthRequest="52" HeightRequest="52">
+                StrokeThickness="0" Padding="16,14">
+            <Grid ColumnDefinitions="68,*,Auto">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AddStatusCommand}" />
+                </Grid.GestureRecognizers>
+
+                <!-- My avatar with gradient ring -->
+                <Grid Grid.Column="0" WidthRequest="56" HeightRequest="56">
+                    <!-- Gradient ring -->
+                    <Border StrokeShape="Ellipse" StrokeThickness="2.5"
+                            WidthRequest="56" HeightRequest="56"
+                            BackgroundColor="Transparent">
+                        <Border.Stroke>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
+                                <GradientStop Color="{StaticResource Secondary}" Offset="1.0" />
+                            </LinearGradientBrush>
+                        </Border.Stroke>
+                        <BoxView BackgroundColor="Transparent" />
+                    </Border>
+                    <!-- Avatar fill -->
+                    <Border StrokeShape="Ellipse" StrokeThickness="0"
+                            WidthRequest="48" HeightRequest="48"
+                            HorizontalOptions="Center" VerticalOptions="Center">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                 <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.0" />
                                 <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
                             </LinearGradientBrush>
                         </Border.Background>
-                        <Label Text="{Binding MyInitials}" TextColor="White" FontSize="20"
+                        <Label Text="{Binding MyInitials}" TextColor="White" FontSize="18"
                                FontFamily="OpenSansSemibold" HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
-                    <Border BackgroundColor="{StaticResource Primary}" StrokeShape="Ellipse" StrokeThickness="0"
-                            WidthRequest="22" HeightRequest="22" HorizontalOptions="End" VerticalOptions="End">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Command="{Binding AddStatusCommand}" />
-                        </Border.GestureRecognizers>
-                        <Label Text="+" FontSize="16" FontFamily="OpenSansSemibold" TextColor="White"
+                    <!-- Add badge -->
+                    <Border BackgroundColor="{StaticResource Primary}"
+                            StrokeShape="Ellipse" StrokeThickness="0"
+                            WidthRequest="20" HeightRequest="20"
+                            HorizontalOptions="End" VerticalOptions="End">
+                        <Label Text="+" FontSize="14" FontFamily="OpenSansSemibold" TextColor="White"
                                HorizontalOptions="Center" VerticalOptions="Center" />
                     </Border>
                 </Grid>
 
-                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="2">
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="3">
                     <Label Text="My Status" FontSize="15" FontFamily="OpenSansSemibold"
                            TextColor="{StaticResource TextPrimary}" />
                     <Label Text="{Binding MyStatusSubtitle}" FontSize="12"
                            TextColor="{StaticResource TextSecondary}" />
                 </VerticalStackLayout>
+
+                <!-- Camera icon -->
+                <Border Grid.Column="2" StrokeShape="Ellipse" StrokeThickness="0"
+                        BackgroundColor="{StaticResource Surface2}"
+                        WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                    <Label Text="&#x1F4F7;" FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
             </Grid>
         </Border>
 
+        <!-- Section header -->
+        <Label Grid.Row="1" Text="RECENT UPDATES"
+               Style="{StaticResource SectionHeaderStyle}"
+               Margin="16,14,16,4" />
+
         <!-- Contacts status list -->
-        <CollectionView Grid.Row="1" ItemsSource="{Binding ContactStatuses}" SelectionMode="None">
+        <CollectionView Grid.Row="2" ItemsSource="{Binding ContactStatuses}" SelectionMode="None">
             <CollectionView.EmptyView>
-                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
-                    <Label Text="No status updates" FontSize="16" TextColor="{StaticResource TextSecondary}"
-                           HorizontalOptions="Center" />
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="16" Padding="32">
+                    <Label Text="No status updates yet" FontSize="16"
+                           TextColor="{StaticResource TextSecondary}"
+                           HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+                    <Label Text="Updates from your contacts will appear here"
+                           FontSize="13" TextColor="{StaticResource TextSecondary}"
+                           HorizontalOptions="Center" HorizontalTextAlignment="Center" Opacity="0.7" />
                 </VerticalStackLayout>
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="models:UserStatus">
-                    <Grid ColumnDefinitions="60,*" Padding="16,10">
+                    <Grid ColumnDefinitions="72,*" Padding="16,10">
                         <Grid.GestureRecognizers>
                             <TapGestureRecognizer
                                 Command="{Binding Source={RelativeSource AncestorType={x:Type vm:StatusFeedViewModel}}, Path=ViewStatusCommand}"
                                 CommandParameter="{Binding .}" />
                         </Grid.GestureRecognizers>
 
-                        <!-- Status ring (colored if unviewed) -->
-                        <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="2.5"
-                                Stroke="{Binding IsViewedByMe, Converter={StaticResource BoolToColorConverter}}"
-                                WidthRequest="50" HeightRequest="50">
-                            <Label Text="{Binding UserName, Converter={StaticResource InitialsConverter}}"
-                                   TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
+                        <!-- Premium story ring: gradient (unseen) or muted (seen) -->
+                        <Grid Grid.Column="0" WidthRequest="56" HeightRequest="56">
+                            <!-- Gradient ring (unviewed) -->
+                            <Border StrokeShape="Ellipse" StrokeThickness="2.5"
+                                    WidthRequest="56" HeightRequest="56"
+                                    BackgroundColor="Transparent"
+                                    IsVisible="{Binding IsViewedByMe, Converter={StaticResource InvertedBoolConverter}}">
+                                <Border.Stroke>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="{StaticResource Primary}" Offset="0.0" />
+                                        <GradientStop Color="{StaticResource Secondary}" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Stroke>
+                                <BoxView BackgroundColor="Transparent" />
+                            </Border>
+                            <!-- Muted ring (viewed) -->
+                            <Border StrokeShape="Ellipse" StrokeThickness="2"
+                                    Stroke="{StaticResource StatusRingSeen}"
+                                    WidthRequest="56" HeightRequest="56"
+                                    BackgroundColor="Transparent"
+                                    IsVisible="{Binding IsViewedByMe}">
+                                <BoxView BackgroundColor="Transparent" />
+                            </Border>
+                            <!-- Avatar -->
+                            <Border StrokeShape="Ellipse" StrokeThickness="0"
+                                    WidthRequest="48" HeightRequest="48"
+                                    HorizontalOptions="Center" VerticalOptions="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#3A3480" Offset="0.0" />
+                                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Label Text="{Binding UserName, Converter={StaticResource InitialsConverter}}"
+                                       TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
 
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="2">
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="3">
                             <Label Text="{Binding UserName}" FontSize="15" FontFamily="OpenSansSemibold"
                                    TextColor="{StaticResource TextPrimary}" />
                             <Label Text="{Binding CreatedAt, StringFormat='{0:HH:mm}'}"

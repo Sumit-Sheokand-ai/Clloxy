@@ -27,12 +27,7 @@
 
         <!-- Sent message (right-aligned) -->
         <Border
-            BackgroundColor="{StaticResource SentBubble}"
-            StrokeShape="RoundRectangle 16,16,4,16"
-            StrokeThickness="0"
-            Padding="12,8"
-            MaximumWidthRequest="300"
-            HorizontalOptions="End"
+            Style="{StaticResource BubbleSentStyle}"
             IsVisible="{Binding ShowSentBubble}">
             <VerticalStackLayout Spacing="4">
 
@@ -184,13 +179,7 @@
 
         <!-- Received message (left-aligned) -->
         <Border
-            BackgroundColor="{StaticResource ReceivedBubble}"
-            StrokeShape="RoundRectangle 16,16,16,4"
-            Stroke="{StaticResource SurfaceDark}"
-            StrokeThickness="1"
-            Padding="12,8"
-            MaximumWidthRequest="300"
-            HorizontalOptions="Start"
+            Style="{StaticResource BubbleReceivedStyle}"
             IsVisible="{Binding ShowReceivedBubble}">
             <VerticalStackLayout Spacing="4">
 

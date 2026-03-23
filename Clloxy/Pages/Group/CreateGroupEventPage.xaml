@@ -2,8 +2,8 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:vm="clr-namespace:LinkUp.ViewModels.Group"
-    x:Class="LinkUp.Pages.Group.CreateGroupEventPage"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Group"
+    x:Class="Clloxy.Pages.Group.CreateGroupEventPage"
     x:DataType="vm:CreateGroupEventViewModel"
     Title="New Event"
     BackgroundColor="{StaticResource Background}">

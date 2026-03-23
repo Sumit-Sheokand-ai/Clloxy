@@ -5,7 +5,8 @@
     xmlns:vm="clr-namespace:Clloxy.ViewModels.Group"
     x:Class="Clloxy.Pages.Group.GroupListPage"
     x:DataType="vm:GroupListViewModel"
-    Title="Groups">
+    Title="Groups"
+    BackgroundColor="{StaticResource Background}">
 
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="New Group" Command="{Binding CreateGroupCommand}" IconImageSource="add.png" />
@@ -15,15 +16,15 @@
         <!-- Search bar -->
         <Border
             Grid.Row="0"
-            StrokeShape="RoundRectangle 12"
-            Stroke="{StaticResource SurfaceDark}"
+            StrokeShape="RoundRectangle 16"
+            Stroke="{StaticResource InputBorder}"
             BackgroundColor="{StaticResource Surface}"
-            Margin="16,8"
-            Padding="12,0">
+            Margin="14,10,14,4"
+            Padding="14,0">
             <Entry
                 Text="{Binding SearchQuery}"
                 Placeholder="Search groups..."
-                HeightRequest="44" />
+                HeightRequest="46" />
         </Border>
 
         <!-- Empty state -->
@@ -32,9 +33,14 @@
             IsVisible="{Binding HasGroups, Converter={StaticResource InvertedBoolConverter}}"
             VerticalOptions="Center"
             HorizontalOptions="Center"
-            Spacing="12">
-            <Label Text="No groups yet" Style="{StaticResource SubtitleLabel}" HorizontalTextAlignment="Center" />
-            <Button Text="Create a Group" Command="{Binding CreateGroupCommand}" HorizontalOptions="Center" />
+            Spacing="16" Padding="48,0">
+            <Label Text="No groups yet" FontSize="17" FontFamily="OpenSansSemibold"
+                   TextColor="{StaticResource TextPrimary}" HorizontalTextAlignment="Center" />
+            <Label Text="Create a group to chat with multiple contacts"
+                   FontSize="13" TextColor="{StaticResource TextSecondary}"
+                   HorizontalTextAlignment="Center" Opacity="0.7" />
+            <Button Text="Create a Group" Command="{Binding CreateGroupCommand}"
+                    HorizontalOptions="Center" Margin="0,8,0,0" />
         </VerticalStackLayout>
 
         <!-- Group list -->
@@ -42,40 +48,54 @@
             Grid.Row="1"
             IsVisible="{Binding HasGroups}"
             ItemsSource="{Binding Groups}"
-            SelectionMode="Single"
-            SelectionChangedCommand="{Binding OpenGroupCommand}"
-            SelectionChangedCommandParameter="{Binding SelectedItem, Source={RelativeSource Self}}">
+            SelectionMode="None">
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:GroupSummary">
                     <VerticalStackLayout Spacing="0">
-                        <Grid Padding="16,12" ColumnDefinitions="64,*,Auto" BackgroundColor="{StaticResource Surface2}">
-                            <!-- Avatar with online dot overlay -->
-                            <Grid Grid.Column="0" WidthRequest="56" HeightRequest="56">
+                        <Grid Padding="16,12" ColumnDefinitions="68,*,Auto"
+                              BackgroundColor="{StaticResource Background}">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GroupListViewModel}}, Path=OpenGroupCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Grid.GestureRecognizers>
+
+                            <!-- Group avatar -->
+                            <Grid Grid.Column="0" WidthRequest="52" HeightRequest="52"
+                                  HorizontalOptions="Center" VerticalOptions="Center">
                                 <Border
                                     StrokeShape="Ellipse"
-                                    BackgroundColor="{StaticResource Primary}"
-                                    WidthRequest="48"
-                                    HeightRequest="48"
-                                    HorizontalOptions="Center"
-                                    VerticalOptions="Center">
+                                    StrokeThickness="0"
+                                    WidthRequest="52" HeightRequest="52"
+                                    HorizontalOptions="Center" VerticalOptions="Center">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#3A3480" Offset="0.0" />
+                                            <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                        </LinearGradientBrush>
+                                    </Border.Background>
                                     <Label
                                         Text="{Binding Name[0]}"
                                         TextColor="White"
                                         HorizontalOptions="Center"
                                         VerticalOptions="Center"
-                                        FontSize="18"
+                                        FontSize="20"
                                         FontFamily="OpenSansSemibold" />
                                 </Border>
                             </Grid>
 
                             <!-- Name + last message -->
-                            <VerticalStackLayout Grid.Column="1" Margin="4,0,0,0" VerticalOptions="Center" Spacing="2">
-                                <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" FontSize="15" TextColor="{StaticResource TextPrimary}" />
+                            <VerticalStackLayout Grid.Column="1" Margin="12,0,8,0"
+                                                 VerticalOptions="Center" Spacing="4">
+                                <Label Text="{Binding Name}"
+                                       FontFamily="OpenSansSemibold" FontSize="15"
+                                       TextColor="{StaticResource TextPrimary}" />
                                 <Label
                                     Text="{Binding LastMessage}"
                                     TextColor="{StaticResource TextSecondary}"
                                     FontSize="13"
-                                    LineBreakMode="TailTruncation" />
+                                    LineBreakMode="TailTruncation"
+                                    MaxLines="1" />
                             </VerticalStackLayout>
 
                             <!-- Time -->
@@ -83,11 +103,11 @@
                                 Grid.Column="2"
                                 Text="{Binding LastMessageTime, StringFormat='{0:HH:mm}'}"
                                 TextColor="{StaticResource TextSecondary}"
-                                FontSize="12"
-                                VerticalOptions="Start" />
+                                FontSize="11"
+                                VerticalOptions="Start"
+                                Margin="0,2,0,0" />
                         </Grid>
-                        <!-- Divider -->
-                        <BoxView HeightRequest="1" BackgroundColor="{StaticResource SurfaceDark}" Margin="16,0" />
+                        <BoxView Style="{StaticResource DividerStyle}" Margin="80,0,0,0" />
                     </VerticalStackLayout>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

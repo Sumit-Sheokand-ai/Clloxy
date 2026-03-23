@@ -1,6 +1,6 @@
-using LinkUp.ViewModels.Settings;
+using Clloxy.ViewModels.Settings;
 
-namespace LinkUp.Pages.Settings;
+namespace Clloxy.Pages.Settings;
 
 public partial class QuickRepliesPage : ContentPage
 {

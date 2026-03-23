@@ -9,59 +9,80 @@
     Title="Calls"
     BackgroundColor="{StaticResource Background}">
 
-    <CollectionView ItemsSource="{Binding CallLogs}" SelectionMode="None">
-        <CollectionView.EmptyView>
-            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="12" Padding="32">
-                <Label Text="No call history" FontSize="17" FontFamily="OpenSansSemibold"
-                       TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
-                <Label Text="Your call history will appear here."
-                       FontSize="13" TextColor="{StaticResource TextSecondary}" HorizontalOptions="Center" />
-            </VerticalStackLayout>
-        </CollectionView.EmptyView>
-        <CollectionView.ItemTemplate>
-            <DataTemplate x:DataType="models:CallLogEntry">
-                <Grid ColumnDefinitions="60,*,Auto" Padding="16,10">
-                    <!-- Avatar -->
-                    <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
-                            WidthRequest="46" HeightRequest="46">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                <GradientStop Color="#3A3480" Offset="0.0" />
-                                <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        <Label Text="{Binding PeerName, Converter={StaticResource InitialsConverter}}"
-                               TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
-                               HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
+    <Grid RowDefinitions="Auto,*">
 
-                    <!-- Info -->
-                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Margin="12,0" Spacing="4">
-                        <Label Text="{Binding PeerName}" FontSize="15" FontFamily="OpenSansSemibold"
-                               TextColor="{StaticResource TextPrimary}" />
-                        <HorizontalStackLayout Spacing="6">
-                            <Label Text="{Binding IsVideo, Converter={StaticResource BoolToCallIconConverter}}"
-                                   FontSize="12" TextColor="{StaticResource TextSecondary}" />
-                            <Label Text="{Binding StartedAt, StringFormat='{0:MMM d, HH:mm}'}"
-                                   FontSize="12"
-                                   TextColor="{Binding IsMissed, Converter={StaticResource BoolToMissedColorConverter}}" />
-                        </HorizontalStackLayout>
+        <!-- Filter chip strip -->
+        <HorizontalStackLayout Grid.Row="0" Spacing="8" Padding="14,10"
+                               BackgroundColor="{StaticResource Background}">
+            <Border Style="{StaticResource FolderChipActiveStyle}">
+                <Label Text="All" FontSize="13" FontFamily="OpenSansSemibold"
+                       TextColor="{StaticResource Primary}" />
+            </Border>
+            <Border Style="{StaticResource FolderChipStyle}">
+                <Label Text="Missed" FontSize="13" TextColor="{StaticResource TextSecondary}" />
+            </Border>
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding CallLogs}" SelectionMode="None">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="16" Padding="32">
+                    <Label Text="No call history" FontSize="17" FontFamily="OpenSansSemibold"
+                           TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
+                    <Label Text="Your call history will appear here."
+                           FontSize="13" TextColor="{StaticResource TextSecondary}"
+                           HorizontalOptions="Center" Opacity="0.7" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:CallLogEntry">
+                    <VerticalStackLayout Spacing="0">
+                        <Grid ColumnDefinitions="64,*,Auto" Padding="16,12">
+                            <!-- Avatar -->
+                            <Border Grid.Column="0" StrokeShape="Ellipse" StrokeThickness="0"
+                                    WidthRequest="48" HeightRequest="48"
+                                    VerticalOptions="Center">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#3A3480" Offset="0.0" />
+                                        <GradientStop Color="{StaticResource Primary}" Offset="1.0" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Label Text="{Binding PeerName, Converter={StaticResource InitialsConverter}}"
+                                       TextColor="White" FontSize="16" FontFamily="OpenSansSemibold"
+                                       HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+
+                            <!-- Info -->
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center"
+                                                 Margin="12,0" Spacing="5">
+                                <Label Text="{Binding PeerName}" FontSize="15" FontFamily="OpenSansSemibold"
+                                       TextColor="{StaticResource TextPrimary}" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <Label Text="{Binding IsVideo, Converter={StaticResource BoolToCallIconConverter}}"
+                                           FontSize="13" TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center" />
+                                    <Label Text="{Binding StartedAt, StringFormat='{0:MMM d, HH:mm}'}"
+                                           FontSize="13"
+                                           TextColor="{Binding IsMissed, Converter={StaticResource BoolToMissedColorConverter}}"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+
+                            <!-- Call back button -->
+                            <Border Grid.Column="2" Style="{StaticResource CallbackBtnStyle}">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CallsViewModel}}, Path=CallBackCommand}"
+                                        CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Label Text="{Binding IsVideo, Converter={StaticResource BoolToCallIconConverter}}"
+                                       FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Border>
+                        </Grid>
+                        <BoxView Style="{StaticResource DividerStyle}" Margin="78,0,16,0" />
                     </VerticalStackLayout>
-
-                    <!-- Call back button -->
-                    <Border Grid.Column="2" StrokeShape="Ellipse" StrokeThickness="0"
-                            BackgroundColor="{StaticResource Surface}" WidthRequest="40" HeightRequest="40"
-                            VerticalOptions="Center">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer
-                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CallsViewModel}}, Path=CallBackCommand}"
-                                CommandParameter="{Binding .}" />
-                        </Border.GestureRecognizers>
-                        <Label Text="{Binding IsVideo, Converter={StaticResource BoolToCallIconConverter}}"
-                               FontSize="18" HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
-                </Grid>
-            </DataTemplate>
-        </CollectionView.ItemTemplate>
-    </CollectionView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
 </ContentPage>

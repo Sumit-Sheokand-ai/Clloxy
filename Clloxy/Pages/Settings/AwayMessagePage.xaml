@@ -2,8 +2,8 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:vm="clr-namespace:LinkUp.ViewModels.Settings"
-    x:Class="LinkUp.Pages.Settings.AwayMessagePage"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Settings"
+    x:Class="Clloxy.Pages.Settings.AwayMessagePage"
     x:DataType="vm:AwayMessageViewModel"
     Title="Away Message"
     BackgroundColor="{StaticResource Background}">

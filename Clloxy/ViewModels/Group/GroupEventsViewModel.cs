@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using LinkUp.Services.Abstractions;
+using Clloxy.Services.Abstractions;
 
-namespace LinkUp.ViewModels.Group;
+namespace Clloxy.ViewModels.Group;
 
 public partial class GroupEventItem : ObservableObject
 {

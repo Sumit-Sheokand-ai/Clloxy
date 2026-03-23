@@ -1,24 +1,24 @@
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using Plugin.Fingerprint;
-using LinkUp.Services;
-using LinkUp.Services.Abstractions;
-using LinkUp.Database;
-using LinkUp.ViewModels.Auth;
-using LinkUp.ViewModels.Chat;
-using LinkUp.ViewModels.Call;
-using LinkUp.ViewModels.Group;
-using LinkUp.ViewModels.Settings;
-using LinkUp.ViewModels.Status;
-using LinkUp.ViewModels.Channel;
-using LinkUp.Pages.Auth;
-using LinkUp.Pages.Main;
-using LinkUp.Pages.Call;
-using LinkUp.Pages.Group;
-using LinkUp.Pages.Settings;
-using LinkUp.Pages.Status;
+using Clloxy.Services;
+using Clloxy.Services.Abstractions;
+using Clloxy.Database;
+using Clloxy.ViewModels.Auth;
+using Clloxy.ViewModels.Chat;
+using Clloxy.ViewModels.Call;
+using Clloxy.ViewModels.Group;
+using Clloxy.ViewModels.Settings;
+using Clloxy.ViewModels.Status;
+using Clloxy.ViewModels.Channel;
+using Clloxy.Pages.Auth;
+using Clloxy.Pages.Main;
+using Clloxy.Pages.Call;
+using Clloxy.Pages.Group;
+using Clloxy.Pages.Settings;
+using Clloxy.Pages.Status;
 
-namespace LinkUp
+namespace Clloxy
 {
     public static class MauiProgram
     {

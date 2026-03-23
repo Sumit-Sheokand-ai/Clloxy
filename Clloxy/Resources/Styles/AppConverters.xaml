@@ -6,6 +6,7 @@
     xmlns:conv="clr-namespace:Clloxy.Converters">
 
     <conv:BoolToStringConverter x:Key="BoolToStringConverter" />
+    <conv:BoolToSurfaceConverter x:Key="BoolToSurfaceConverter" />
     <conv:NullToBoolConverter x:Key="NullToBoolConverter" />
     <conv:InvertedBoolConverter x:Key="InvertedBoolConverter" />
     <conv:GreaterThanZeroConverter x:Key="GreaterThanZeroConverter" />

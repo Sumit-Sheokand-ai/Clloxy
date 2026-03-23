@@ -1,6 +1,6 @@
-using LinkUp.ViewModels.Channel;
+using Clloxy.ViewModels.Channel;
 
-namespace LinkUp.Pages.Main;
+namespace Clloxy.Pages.Main;
 
 public partial class StarredChannelUpdatesPage : ContentPage
 {

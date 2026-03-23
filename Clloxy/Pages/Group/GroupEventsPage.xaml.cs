@@ -1,6 +1,6 @@
-using LinkUp.ViewModels.Group;
+using Clloxy.ViewModels.Group;
 
-namespace LinkUp.Pages.Group;
+namespace Clloxy.Pages.Group;
 
 public partial class GroupEventsPage : ContentPage
 {

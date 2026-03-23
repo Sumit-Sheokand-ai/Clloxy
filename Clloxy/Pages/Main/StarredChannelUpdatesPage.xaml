@@ -2,8 +2,8 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:vm="clr-namespace:LinkUp.ViewModels.Channel"
-    x:Class="LinkUp.Pages.Main.StarredChannelUpdatesPage"
+    xmlns:vm="clr-namespace:Clloxy.ViewModels.Channel"
+    x:Class="Clloxy.Pages.Main.StarredChannelUpdatesPage"
     x:DataType="vm:StarredChannelUpdatesViewModel"
     Title="Starred Updates"
     BackgroundColor="{StaticResource Background}">
