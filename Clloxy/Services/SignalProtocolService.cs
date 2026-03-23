@@ -122,13 +122,13 @@ namespace Clloxy.Services
                 // DH4 = X25519(EKa_priv, OPKb)
                 var dh4 = X25519Agreement(ekPair.PrivateKey, bundle.OneTimePreKey);
                 var concat = ConcatBytes(dh1, dh2, dh3, dh4);
-                masterSecret = HkdfSha256(concat, new byte[32], Encoding.UTF8.GetBytes("Clloxy X3DH v1"), 64);
+                masterSecret = HkdfSha256(concat, new byte[32], Encoding.UTF8.GetBytes("LinkUp X3DH v1"), 64);
                 opkId = bundle.OneTimePreKeyId;
             }
             else
             {
                 var concat = ConcatBytes(dh1, dh2, dh3);
-                masterSecret = HkdfSha256(concat, new byte[32], Encoding.UTF8.GetBytes("Clloxy X3DH v1"), 64);
+                masterSecret = HkdfSha256(concat, new byte[32], Encoding.UTF8.GetBytes("LinkUp X3DH v1"), 64);
             }
 
             // Initial DH ratchet step (per Signal Double Ratchet spec):
@@ -136,7 +136,7 @@ namespace Clloxy.Services
             var ratchetPair = GenerateX25519KeyPair();
             var dhRatchet = X25519Agreement(ratchetPair.PrivateKey, bundle.SignedPreKey);
             var ratchetKdf = HkdfSha256(dhRatchet, masterSecret[..32],
-                Encoding.UTF8.GetBytes("Clloxy Ratchet"), 64);
+                Encoding.UTF8.GetBytes("LinkUp Ratchet"), 64);
             var rootKey = ratchetKdf[..32];
             var sendChainKey = ratchetKdf[32..];
 
@@ -243,20 +243,20 @@ namespace Clloxy.Services
                 {
                     var dh4 = X25519Agreement(Convert.FromBase64String(opkPrivB64), senderEphemeralKey);
                     masterSecret = HkdfSha256(ConcatBytes(dh1, dh2, dh3, dh4), new byte[32],
-                        Encoding.UTF8.GetBytes("Clloxy X3DH v1"), 64);
+                        Encoding.UTF8.GetBytes("LinkUp X3DH v1"), 64);
                     // OPK is one-time — delete after use
                     await _secureStorage.SetAsync($"signal.otpk_{opkId}_priv", "");
                 }
                 else
                 {
                     masterSecret = HkdfSha256(ConcatBytes(dh1, dh2, dh3), new byte[32],
-                        Encoding.UTF8.GetBytes("Clloxy X3DH v1"), 64);
+                        Encoding.UTF8.GetBytes("LinkUp X3DH v1"), 64);
                 }
             }
             else
             {
                 masterSecret = HkdfSha256(ConcatBytes(dh1, dh2, dh3), new byte[32],
-                    Encoding.UTF8.GetBytes("Clloxy X3DH v1"), 64);
+                    Encoding.UTF8.GetBytes("LinkUp X3DH v1"), 64);
             }
 
             // Receiver session: rootKey = masterSecret[0..32].
@@ -364,7 +364,7 @@ namespace Clloxy.Services
         {
             // DH with our current ratchet private key and new peer ratchet pub
             var dhResult = X25519Agreement(session.RatchetPrivKey, newPeerRatchetPub);
-            var kdfOut = HkdfSha256(dhResult, session.RootKey, Encoding.UTF8.GetBytes("Clloxy Ratchet"), 64);
+            var kdfOut = HkdfSha256(dhResult, session.RootKey, Encoding.UTF8.GetBytes("LinkUp Ratchet"), 64);
             session.RootKey = kdfOut[..32];
             session.RecvChainKey = kdfOut[32..];
             session.PeerRatchetPubKey = newPeerRatchetPub;
@@ -372,7 +372,7 @@ namespace Clloxy.Services
             // Generate new send ratchet key pair
             var newRatchet = GenerateX25519KeyPair();
             var dhResult2 = X25519Agreement(newRatchet.PrivateKey, newPeerRatchetPub);
-            var kdfOut2 = HkdfSha256(dhResult2, session.RootKey, Encoding.UTF8.GetBytes("Clloxy Ratchet"), 64);
+            var kdfOut2 = HkdfSha256(dhResult2, session.RootKey, Encoding.UTF8.GetBytes("LinkUp Ratchet"), 64);
             session.RootKey = kdfOut2[..32];
             session.SendChainKey = kdfOut2[32..];
             session.RatchetPrivKey = newRatchet.PrivateKey;
@@ -391,7 +391,7 @@ namespace Clloxy.Services
         {
             var senderKeySecret = new byte[32];
             _rng.NextBytes(senderKeySecret);
-            var chainKey = HkdfSha256(senderKeySecret, Encoding.UTF8.GetBytes(groupId), Encoding.UTF8.GetBytes("Clloxy SenderKey"), 32);
+            var chainKey = HkdfSha256(senderKeySecret, Encoding.UTF8.GetBytes(groupId), Encoding.UTF8.GetBytes("LinkUp SenderKey"), 32);
 
             var session = new SenderKeySession
             {
