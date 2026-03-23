@@ -26,40 +26,16 @@ namespace LinkUp.ViewModels.Settings
             IsGenerating = true;
             try
             {
-                var me = await _apiClient.GetAsync<MeResponse>("/api/users/me");
+                var me = await _apiClient.GetDataAsync<MeResponse>("/api/users/me");
                 if (me == null) return;
 
                 PhoneNumber = me.Phone ?? string.Empty;
                 var qrContent = $"linkup://add?phone={Uri.EscapeDataString(me.Phone ?? "")}";
 
-                // Use ZXing.Net.Maui to generate QR bitmap
-                // Since ZXing integration needs platform-specific init, we use a simple
-                // URL-based approach if ZXing is unavailable, or generate locally.
-                // For now we use the ZXing BarcodeWriter approach:
-                try
-                {
-                    var writer = new ZXing.Net.Maui.BarcodeGeneratorOptions
-                    {
-                        Format = ZXing.Net.Maui.BarcodeFormat.QrCode,
-                        Width = 400,
-                        Height = 400,
-                    };
-                    // ZXing.Net.Maui renders via BarcodeGeneratorView in XAML;
-                    // for programmatic use we fall back to saving a PNG via ZXing core.
-                    var barcodeWriter = new ZXing.BarcodeWriter
-                    {
-                        Format = ZXing.BarcodeFormat.QR_CODE,
-                        Options = new ZXing.Common.EncodingOptions { Width = 400, Height = 400 },
-                    };
-                    // ZXing.BarcodeWriter<SKBitmap> is not available cross-platform here,
-                    // so we just store the URL and surface it as a label fallback.
-                    // The actual QR rendering happens on Android via BarcodeGeneratorView.
-                    System.Diagnostics.Debug.WriteLine($"[QR] Content: {qrContent}");
-                }
-                catch
-                {
-                    // ZXing programmatic path not available — user must rely on XAML BarcodeGeneratorView
-                }
+                // Store QR content for display via XAML BarcodeGeneratorView (ZXing.Net.Maui)
+                // Programmatic QR generation is handled in the View via BarcodeGeneratorView binding.
+                System.Diagnostics.Debug.WriteLine($"[QR] Content: {qrContent}");
+                QrCodeImageSource = null; // rendered in XAML via BarcodeGeneratorView
 
                 HasQrCode = true;
             }

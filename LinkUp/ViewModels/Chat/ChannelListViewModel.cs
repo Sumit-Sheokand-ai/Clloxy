@@ -43,7 +43,7 @@ namespace LinkUp.ViewModels.Chat
         {
             try
             {
-                var response = await _apiClient.GetAsync<ChannelListResponse>("/api/channels?type=following");
+                var response = await _apiClient.GetDataAsync<ChannelListResponse>("/api/channels?type=following");
                 Channels = new ObservableCollection<ChannelItem>(
                     response?.Channels?.Select(c => new ChannelItem
                     {
@@ -58,7 +58,7 @@ namespace LinkUp.ViewModels.Chat
         {
             try
             {
-                var response = await _apiClient.GetAsync<DiscoverChannelListResponse>("/api/channels");
+                var response = await _apiClient.GetDataAsync<DiscoverChannelListResponse>("/api/channels");
                 Channels = new ObservableCollection<ChannelItem>(
                     response?.Channels?.Select(c => new ChannelItem
                     {

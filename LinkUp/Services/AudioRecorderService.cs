@@ -43,10 +43,10 @@ namespace LinkUp.Services
 
             _isRecording = false;
 
-            var result = await _recorder.StopAsync();
+            await _recorder.StopAsync();
             _recorder = null;
 
-            int durationSeconds = (int)Math.Max(1, result.Duration.TotalSeconds);
+            int durationSeconds = (int)Math.Max(1, (DateTime.UtcNow - _recordingStartedAt).TotalSeconds);
 
             byte[] audioBytes;
             if (File.Exists(_tempFilePath))

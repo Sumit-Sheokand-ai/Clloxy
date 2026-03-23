@@ -502,7 +502,7 @@ namespace LinkUp.Services
                     .FirstOrDefaultAsync();
 
                 if (existing == null)
-                    await db.InsertAsync(new SignalSessionRecord { PeerId = peerId, SessionData = data });
+                    await db.InsertAsync(new SignalSessionRecord { Id = peerId, PeerId = peerId, SessionData = data });
                 else
                 {
                     existing.SessionData = data;

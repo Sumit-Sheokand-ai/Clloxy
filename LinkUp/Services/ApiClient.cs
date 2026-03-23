@@ -103,13 +103,13 @@ namespace LinkUp.Services
         public async Task<T?> GetDataAsync<T>(string endpoint)
         {
             var result = await GetAsync<T>(endpoint);
-            return result.IsSuccess ? result.Data : default;
+            return result.Success ? result.Data : default;
         }
 
         public async Task<T?> PostDataAsync<T>(string endpoint, object? body = null)
         {
             var result = await PostAsync<T>(endpoint, body);
-            return result.IsSuccess ? result.Data : default;
+            return result.Success ? result.Data : default;
         }
 
         public async Task PostVoidAsync(string endpoint, object? body = null)

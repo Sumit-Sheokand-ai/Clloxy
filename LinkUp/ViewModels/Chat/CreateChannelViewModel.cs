@@ -24,7 +24,7 @@ namespace LinkUp.ViewModels.Chat
             IsBusy = true;
             try
             {
-                var response = await _apiClient.PostAsync<CreateChannelResponse>("/api/channels", new
+                var response = await _apiClient.PostDataAsync<CreateChannelResponse>("/api/channels", new
                 {
                     name = Name,
                     description = string.IsNullOrWhiteSpace(Description) ? null : Description,

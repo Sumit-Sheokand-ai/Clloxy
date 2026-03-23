@@ -48,7 +48,7 @@ namespace LinkUp.ViewModels.Chat
         {
             try
             {
-                var profile = await _apiClient.GetAsync<ProfileResponse>($"/api/users/{PeerId}/profile");
+                var profile = await _apiClient.GetDataAsync<ProfileResponse>($"/api/users/{PeerId}/profile");
                 if (profile != null)
                 {
                     DisplayName = profile.DisplayName;

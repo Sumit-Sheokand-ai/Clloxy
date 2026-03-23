@@ -227,7 +227,7 @@ namespace LinkUp.ViewModels.Settings
                     var url = $"/api/messages/export?peerId={Uri.EscapeDataString(PeerId)}"
                               + (before != null ? $"&before={Uri.EscapeDataString(before)}" : "");
 
-                    var response = await _apiClient.GetAsync<ExportResponse>(url);
+                    var response = await _apiClient.GetDataAsync<ExportResponse>(url);
                     if (response?.Messages == null || response.Messages.Count == 0) break;
 
                     allMessages.AddRange(response.Messages);

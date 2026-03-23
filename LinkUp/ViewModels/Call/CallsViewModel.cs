@@ -26,7 +26,7 @@ namespace LinkUp.ViewModels.Call
             IsLoading = true;
             try
             {
-                var response = await _apiClient.GetAsync<CallHistoryResponse>("/api/calls/history");
+                var response = await _apiClient.GetDataAsync<CallHistoryResponse>("/api/calls/history");
                 if (response?.Calls != null)
                 {
                     CallLogs = new ObservableCollection<CallLogEntry>(

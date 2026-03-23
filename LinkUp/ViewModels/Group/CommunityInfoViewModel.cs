@@ -26,7 +26,7 @@ namespace LinkUp.ViewModels.Group
         {
             try
             {
-                var info = await _apiClient.GetAsync<CommunityInfoResponse>($"/api/communities/{CommunityId}");
+                var info = await _apiClient.GetDataAsync<CommunityInfoResponse>($"/api/communities/{CommunityId}");
                 if (info == null) return;
                 Name = info.Name;
                 Description = info.Description;

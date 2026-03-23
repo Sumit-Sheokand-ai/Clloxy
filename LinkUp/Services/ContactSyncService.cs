@@ -31,7 +31,7 @@ namespace LinkUp.Services
                 var status = await Permissions.RequestAsync<Permissions.ContactsRead>();
                 if (status != PermissionStatus.Granted) return;
 
-                var deviceContacts = await Contacts.Default.GetAllAsync();
+                var deviceContacts = await Microsoft.Maui.ApplicationModel.Communication.Contacts.Default.GetAllAsync();
                 var hashes = deviceContacts
                     .SelectMany(c => c.Phones)
                     .Select(p => NormalizePhone(p.PhoneNumber))

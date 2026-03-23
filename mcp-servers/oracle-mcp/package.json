@@ -1,7 +1,7 @@
 {
-  "name": "linkup-oracle-mcp",
+  "name": "clloxy-oracle-mcp",
   "version": "1.0.0",
-  "description": "MCP server for LinkUp Oracle DB",
+  "description": "MCP server for Clloxy Oracle DB",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

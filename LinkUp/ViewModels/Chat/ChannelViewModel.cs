@@ -28,14 +28,14 @@ namespace LinkUp.ViewModels.Chat
         {
             try
             {
-                var info = await _apiClient.GetAsync<ChannelInfoResponse>($"/api/channels/{ChannelId}");
+                var info = await _apiClient.GetDataAsync<ChannelInfoResponse>($"/api/channels/{ChannelId}");
                 if (info != null)
                 {
                     ChannelName = info.Name;
                     IsOwner = info.IsOwner;
                 }
 
-                var postsResp = await _apiClient.GetAsync<ChannelPostsResponse>($"/api/channels/{ChannelId}/posts");
+                var postsResp = await _apiClient.GetDataAsync<ChannelPostsResponse>($"/api/channels/{ChannelId}/posts");
                 if (postsResp?.Posts != null)
                 {
                     Posts = new ObservableCollection<ChannelPost>(

@@ -22,7 +22,7 @@ namespace LinkUp.ViewModels.Group
             if (string.IsNullOrWhiteSpace(Name)) return;
             try
             {
-                var response = await _apiClient.PostAsync<CreateResponse>("/api/communities", new
+                var response = await _apiClient.PostDataAsync<CreateResponse>("/api/communities", new
                 {
                     name = Name,
                     description = string.IsNullOrWhiteSpace(Description) ? null : Description,

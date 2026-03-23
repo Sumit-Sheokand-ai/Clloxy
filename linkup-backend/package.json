@@ -1,7 +1,7 @@
 {
-  "name": "linkup-backend",
+  "name": "clloxy-backend",
   "version": "1.0.0",
-  "description": "LinkUp secure messaging backend",
+  "description": "Clloxy secure messaging backend",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

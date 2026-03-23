@@ -26,7 +26,7 @@ namespace LinkUp.ViewModels.Chat
             IsLoading = true;
             try
             {
-                var response = await _apiClient.GetAsync<StarredMessagesResponse>("/api/messages/starred");
+                var response = await _apiClient.GetDataAsync<StarredMessagesResponse>("/api/messages/starred");
                 if (response?.Messages != null)
                 {
                     StarredMessages = new ObservableCollection<ChatMessage>(

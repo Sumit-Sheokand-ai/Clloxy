@@ -47,7 +47,7 @@ namespace LinkUp.ViewModels.Group
         {
             try
             {
-                var info = await _apiClient.GetAsync<GroupInfoResponse>($"/api/groups/{GroupId}");
+                var info = await _apiClient.GetDataAsync<GroupInfoResponse>($"/api/groups/{GroupId}");
                 if (info != null)
                 {
                     GroupName = info.Name;
@@ -125,7 +125,7 @@ namespace LinkUp.ViewModels.Group
         {
             try
             {
-                var response = await _apiClient.PostAsync<InviteTokenResponse>(
+                var response = await _apiClient.PostDataAsync<InviteTokenResponse>(
                     $"/api/groups/{GroupId}/invite-link", new { });
                 if (response?.InviteToken != null)
                 {

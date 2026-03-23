@@ -26,7 +26,7 @@ namespace LinkUp.ViewModels.Chat
         {
             try
             {
-                var response = await _apiClient.GetAsync<MyPacksResponse>("/api/stickers/my-packs");
+                var response = await _apiClient.GetDataAsync<MyPacksResponse>("/api/stickers/my-packs");
                 if (response?.Packs == null) return;
 
                 Packs = new ObservableCollection<StickerPack>(

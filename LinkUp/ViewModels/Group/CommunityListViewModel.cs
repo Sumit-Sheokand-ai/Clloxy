@@ -21,7 +21,7 @@ namespace LinkUp.ViewModels.Group
         {
             try
             {
-                var response = await _apiClient.GetAsync<CommunitiesResponse>("/api/communities");
+                var response = await _apiClient.GetDataAsync<CommunitiesResponse>("/api/communities");
                 Communities = new ObservableCollection<CommunityItem>(
                     response?.Communities?.Select(c => new CommunityItem
                     {

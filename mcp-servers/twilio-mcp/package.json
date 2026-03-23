@@ -1,7 +1,7 @@
 {
-  "name": "linkup-twilio-mcp",
+  "name": "clloxy-twilio-mcp",
   "version": "1.0.0",
-  "description": "MCP server for LinkUp Twilio integration",
+  "description": "MCP server for Clloxy Twilio integration",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",

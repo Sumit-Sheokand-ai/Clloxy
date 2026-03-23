@@ -16,6 +16,9 @@ namespace LinkUp.Database.Models
         public string UserId { get; set; } = string.Empty;
         public string DeviceId { get; set; } = string.Empty;
 
+        /// <summary>Peer identifier used to look up pairwise sessions.</summary>
+        public string PeerId { get; set; } = string.Empty;
+
         /// <summary>
         /// Serialized Signal session state (from libsignal SessionStore.StoreSession).
         /// Opaque bytes — managed entirely by the Signal Protocol library.

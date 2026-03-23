@@ -46,9 +46,9 @@ namespace LinkUp.ViewModels.Chat
             {
                 var encodedQ = Uri.EscapeDataString(q);
                 var (contacts, groups, channels) = await (
-                    _apiClient.GetAsync<ContactsResult>($"/api/search/contacts?q={encodedQ}"),
-                    _apiClient.GetAsync<GroupsResult>($"/api/search/groups?q={encodedQ}"),
-                    _apiClient.GetAsync<ChannelsResult>($"/api/search/channels?q={encodedQ}")
+                    _apiClient.GetDataAsync<ContactsResult>($"/api/search/contacts?q={encodedQ}"),
+                    _apiClient.GetDataAsync<GroupsResult>($"/api/search/groups?q={encodedQ}"),
+                    _apiClient.GetDataAsync<ChannelsResult>($"/api/search/channels?q={encodedQ}")
                 ).WhenAll();
 
                 var items = new List<SearchResultItem>();

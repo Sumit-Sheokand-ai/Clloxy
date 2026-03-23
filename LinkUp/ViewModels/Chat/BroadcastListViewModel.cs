@@ -25,7 +25,7 @@ namespace LinkUp.ViewModels.Chat
             IsLoading = true;
             try
             {
-                var response = await _apiClient.GetAsync<BroadcastListResponse>("/api/broadcast");
+                var response = await _apiClient.GetDataAsync<BroadcastListResponse>("/api/broadcast");
                 if (response?.Lists != null)
                 {
                     BroadcastLists = new ObservableCollection<BroadcastListItem>(
@@ -53,7 +53,7 @@ namespace LinkUp.ViewModels.Chat
 
             try
             {
-                var response = await _apiClient.PostAsync<CreateResponse>("/api/broadcast", new
+                var response = await _apiClient.PostDataAsync<CreateResponse>("/api/broadcast", new
                 {
                     name,
                     recipientIds = new string[] { },

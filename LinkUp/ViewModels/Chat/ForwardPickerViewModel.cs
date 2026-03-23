@@ -45,7 +45,7 @@ namespace LinkUp.ViewModels.Chat
             // Load conversations from API
             try
             {
-                var response = await _apiClient.GetAsync<List<Conversation>>("/api/conversations");
+                var response = await _apiClient.GetDataAsync<List<Conversation>>("/api/conversations");
                 _allConversations = response ?? new List<Conversation>();
                 FilteredConversations = new ObservableCollection<Conversation>(_allConversations);
             }

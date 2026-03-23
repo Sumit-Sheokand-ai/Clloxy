@@ -130,7 +130,7 @@ namespace LinkUp.ViewModels.Chat
         {
             try
             {
-                var response = await _apiClient.GetAsync<MessageHistoryResponse>(
+                var response = await _apiClient.GetDataAsync<MessageHistoryResponse>(
                     $"/api/messages/history?peerId={PeerId}&limit=50");
                 if (response?.Messages != null)
                 {
